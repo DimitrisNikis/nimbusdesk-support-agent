@@ -23,6 +23,7 @@ services:
       PGDATABASE: nimbusdesk
       PGUSER: nimbus_api
       PGPASSWORD: ${NIMBUSDESK_DB_PASSWORD:-nimbus_api_local}
+      NIMBUSDESK_TOKENS: ${NIMBUSDESK_TOKENS:-}
     depends_on:
       db:
         condition: service_healthy

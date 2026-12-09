@@ -3,6 +3,8 @@ set -euo pipefail
 
 export COMPOSE_PROJECT_NAME="nimbusdesk-seedcheck-$(date +%s)-$$"
 export NIMBUSDESK_PORT=0
+export NIMBUSDESK_TOKENS='{"test-alice":"alice"}'
+
 trap 'docker compose down --volumes' EXIT
 
 db_sql() {
@@ -12,6 +14,7 @@ db_sql() {
 
 make up
 make seed
+docker compose exec -T nimbusdesk python - < tests/check_account.py
 
 db_sql <<'SQL'
 INSERT INTO nimbus.tickets (
