@@ -2,6 +2,7 @@
 set -euo pipefail
 
 export COMPOSE_PROJECT_NAME="nimbusdesk-seedcheck-$(date +%s)-$$"
+export NIMBUSDESK_PORT=0
 trap 'docker compose down --volumes' EXIT
 
 db_sql() {

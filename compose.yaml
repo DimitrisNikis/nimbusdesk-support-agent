@@ -5,6 +5,7 @@ services:
       POSTGRES_DB: nimbusdesk
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nimbusdesk_local}
+      NIMBUSDESK_DB_PASSWORD: ${NIMBUSDESK_DB_PASSWORD:-nimbus_api_local}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./data/service_state.json:/fixtures/service_state.json:ro
@@ -13,6 +14,29 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  nimbusdesk:
+    build: ./nimbusdesk
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: nimbusdesk
+      PGUSER: nimbus_api
+      PGPASSWORD: ${NIMBUSDESK_DB_PASSWORD:-nimbus_api_local}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${NIMBUSDESK_PORT:-8001}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=4).close()"
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   postgres_data:
