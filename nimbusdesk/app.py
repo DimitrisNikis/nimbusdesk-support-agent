@@ -155,3 +155,54 @@ def prepare_ticket():
         ).fetchone()
 
     return proposal, 201
+
+
+@app.post("/ticket-proposals/<uuid:proposal_id>/confirm")
+def confirm_ticket(proposal_id):
+    user_id = current_user_id()
+    key = request.headers.get("Idempotency-Key", "").strip()
+
+    if not key or len(key) > 128:
+        return {"error": "invalid_idempotency_key"}, 400
+    if request.get_data():
+        return {"error": "confirmation_body_must_be_empty"}, 400
+
+    with psycopg.connect(connect_timeout=3, row_factory=dict_row) as conn:
+        created = conn.execute(
+            """
+            INSERT INTO nimbus.tickets (
+                ticket_id, user_id, tenant_id, service_id, subject,
+                description, priority, status, proposal_id, idempotency_key
+            )
+            SELECT 'T-' || gen_random_uuid()::text,
+                   p.user_id, p.tenant_id, p.service_id, p.subject,
+                   p.description, p.priority, 'open', p.proposal_id, %s
+            FROM nimbus.ticket_proposals AS p
+            WHERE p.proposal_id = %s AND p.user_id = %s
+            ON CONFLICT DO NOTHING
+            RETURNING ticket_id
+            """,
+            (key, proposal_id, user_id),
+        ).fetchone()
+
+        if created is not None:
+            return created, 201
+
+        previous = conn.execute(
+            """
+            SELECT t.ticket_id
+            FROM nimbus.ticket_proposals AS p
+            LEFT JOIN nimbus.tickets AS t
+                ON t.proposal_id = p.proposal_id
+               AND t.user_id = p.user_id
+               AND t.idempotency_key = %s
+            WHERE p.proposal_id = %s AND p.user_id = %s
+            """,
+            (key, proposal_id, user_id),
+        ).fetchone()
+
+    if previous is None:
+        return {"error": "proposal_not_found"}, 404
+    if previous["ticket_id"] is None:
+        return {"error": "confirmation_conflict"}, 409
+    return previous, 200

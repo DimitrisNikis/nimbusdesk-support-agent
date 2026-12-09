@@ -93,3 +93,16 @@ CREATE TABLE IF NOT EXISTS nimbus.ticket_proposals (
 );
 
 GRANT SELECT, INSERT ON nimbus.ticket_proposals TO nimbus_api;
+
+ALTER TABLE nimbus.tickets
+    ADD COLUMN IF NOT EXISTS proposal_id uuid
+        REFERENCES nimbus.ticket_proposals (proposal_id),
+    ADD COLUMN IF NOT EXISTS idempotency_key text;
+
+CREATE UNIQUE INDEX IF NOT EXISTS tickets_proposal_idx
+ON nimbus.tickets (proposal_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS tickets_user_idempotency_idx
+ON nimbus.tickets (user_id, idempotency_key);
+
+GRANT INSERT ON nimbus.tickets TO nimbus_api;

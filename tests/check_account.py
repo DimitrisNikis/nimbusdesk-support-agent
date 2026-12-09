@@ -125,4 +125,55 @@ with psycopg.connect(connect_timeout=3, autocommit=True) as db:
     assert after == before, (before, after)
 
 print("PASS: Alice's proposal was saved without creating a ticket")
+
+
+def confirm(token, key):
+    conn.request(
+        "POST",
+        f"/ticket-proposals/{proposal_id}/confirm",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Idempotency-Key": key,
+        },
+    )
+    response = conn.getresponse()
+    return response.status, json.load(response)
+
+
+status, result = confirm("test-olga", "confirm-1")
+assert status == 404, (status, result)
+assert result == {"error": "proposal_not_found"}, result
+print("PASS: Olga cannot confirm Alice's proposal")
+
+status, first = confirm("test-alice", "confirm-1")
+assert status == 201, (status, first)
+ticket_id = first["ticket_id"]
+
+status, repeated = confirm("test-alice", "confirm-1")
+assert status == 200, (status, repeated)
+assert repeated == {"ticket_id": ticket_id}, repeated
+
+status, conflict = confirm("test-alice", "confirm-2")
+assert status == 409, (status, conflict)
+assert conflict == {"error": "confirmation_conflict"}, conflict
+
+with psycopg.connect(connect_timeout=3) as db:
+    total = db.execute(count_tickets).fetchone()[0]
+    saved = db.execute(
+        """
+        SELECT ticket_id, user_id, tenant_id, service_id,
+               subject, description, priority, status
+        FROM nimbus.tickets
+        WHERE proposal_id = %s
+        """,
+        (proposal_id,),
+    ).fetchall()
+
+assert total == after + 1, (after, total)
+assert saved == [(
+    ticket_id, "alice", "aurora", draft["service_id"],
+    draft["subject"], draft["description"], draft["priority"], "open",
+)], saved
+print("PASS: repeated confirmation returned the same ticket_id and created one ticket")
+
 conn.close()
