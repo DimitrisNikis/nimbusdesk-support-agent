@@ -82,3 +82,26 @@ def get_service_status(service_id):
     if result["service_id"] is None:
         return {"error": "service_not_found"}, 404
     return result
+
+
+@app.get("/tickets/<ticket_id>")
+def get_ticket(ticket_id):
+    user_id = current_user_id()
+    ticket = fetch_one(
+        """
+        SELECT t.ticket_id, t.user_id, t.tenant_id, t.service_id,
+               t.subject, t.description, t.priority, t.status
+        FROM nimbus.identities AS i
+        LEFT JOIN nimbus.tickets AS t
+            ON t.ticket_id = %s
+           AND t.tenant_id = i.tenant_id
+           AND (t.user_id = i.user_id OR i.role = 'operator')
+        WHERE i.user_id = %s
+        """,
+        (ticket_id, user_id),
+    )
+    if ticket is None:
+        abort(401)
+    if ticket["ticket_id"] is None:
+        return {"error": "ticket_not_found"}, 404
+    return ticket

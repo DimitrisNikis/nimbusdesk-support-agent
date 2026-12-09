@@ -45,5 +45,30 @@ for token, region, status, incident_id in [
 
     print(f"PASS: upload in {region}: {status}, incident={incident_id}")
 
+for token, ticket_id, owner, status in [
+    ("test-alice", "T100", "alice", "open"),
+    ("test-alice", "T101", None, None),
+    ("test-olga", "T101", "anton", "in_progress"),
+    ("test-olga", "T200", None, None),
+]:
+    conn.request(
+        "GET",
+        f"/tickets/{ticket_id}",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    response = conn.getresponse()
+    result = json.load(response)
+
+    if owner is None:
+        assert response.status == 404, (response.status, result)
+        assert result == {"error": "ticket_not_found"}, result
+    else:
+        assert response.status == 200, (response.status, result)
+        assert result["ticket_id"] == ticket_id, result
+        assert result["user_id"] == owner, result
+        assert result["status"] == status, result
+
+    print(f"PASS: {token} GET /tickets/{ticket_id} -> {response.status}")
+
 conn.close()
 print("PASS: /account returns Aurora for Alice and 401 without a token")

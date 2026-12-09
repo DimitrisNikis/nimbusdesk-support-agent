@@ -3,7 +3,7 @@ set -euo pipefail
 
 export COMPOSE_PROJECT_NAME="nimbusdesk-seedcheck-$(date +%s)-$$"
 export NIMBUSDESK_PORT=0
-export NIMBUSDESK_TOKENS='{"test-alice":"alice","test-boris":"boris"}'
+export NIMBUSDESK_TOKENS='{"test-alice":"alice","test-boris":"boris","test-olga":"olga"}'
 
 trap 'docker compose down --volumes' EXIT
 
