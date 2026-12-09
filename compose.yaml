@@ -53,6 +53,8 @@ services:
       PGDATABASE: nimbusdesk
       PGUSER: rag_indexer
       PGPASSWORD: ${RAG_INDEX_PASSWORD:-rag_index_local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini-2026-03-17}
     volumes:
       - model_cache:/model-cache
 

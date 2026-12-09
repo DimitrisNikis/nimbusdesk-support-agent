@@ -1,5 +1,6 @@
 import argparse
 import json
+from functools import cache
 
 import psycopg
 from psycopg.rows import dict_row
@@ -7,33 +8,71 @@ from psycopg.rows import dict_row
 from encoder import MODEL_ID, load_model
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("user_id")
-parser.add_argument("question")
-parser.add_argument("--top-k", type=int, default=3)
-args = parser.parse_args()
+get_encoder = cache(load_model)
 
-if args.top_k < 1:
-    parser.error("--top-k must be positive")
 
-model = load_model()
-query_vector = model.encode(
-    f"query: {args.question}",
-    normalize_embeddings=True,
-)
+def search_knowledge(query: str, *, user_id: str, top_k: int = 3) -> dict:
+    if not isinstance(query, str) or not query.strip():
+        raise ValueError("query must be a non-empty string")
+    if type(top_k) is not int or top_k < 1:
+        raise ValueError("top_k must be a positive integer")
 
-with psycopg.connect(connect_timeout=5, row_factory=dict_row) as conn:
-    rows = conn.execute(
-        """
-        SELECT document_id, version, chunk_id, score
-        FROM rag.search_chunks(%s, %s::vector, %s, %s)
-        ORDER BY score DESC, document_id, version, chunk_id
-        """,
-        (args.user_id, json.dumps(query_vector.tolist()), MODEL_ID, args.top_k),
-    ).fetchall()
-
-for rank, row in enumerate(rows, start=1):
-    print(
-        f"{rank}. {row['document_id']} v{row['version']} "
-        f"chunk={row['chunk_id']} score={row['score']:.4f}"
+    query_vector = get_encoder().encode(
+        f"query: {query.strip()}",
+        normalize_embeddings=True,
     )
+
+    with psycopg.connect(connect_timeout=5, row_factory=dict_row) as conn:
+        rows = conn.execute(
+            """
+            SELECT document_id, version, chunk_id, title, chunk_text, score
+            FROM rag.search_chunks(%s, %s::vector, %s, %s)
+            ORDER BY score DESC, document_id, version, chunk_id
+            """,
+            (user_id, json.dumps(query_vector.tolist()), MODEL_ID, top_k),
+        ).fetchall()
+
+    return {
+        "chunks": [
+            {
+                "source": {
+                    "document_id": row["document_id"],
+                    "version": row["version"],
+                },
+                "chunk_id": row["chunk_id"],
+                "title": row["title"],
+                "text": row["chunk_text"],
+                "score": row["score"],
+            }
+            for row in rows
+        ]
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("user_id")
+    parser.add_argument("question")
+    parser.add_argument("--top-k", type=int, default=3)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    try:
+        result = search_knowledge(args.question, user_id=args.user_id, top_k=args.top_k)
+    except ValueError as error:
+        parser.error(str(error))
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return
+
+    for rank, chunk in enumerate(result["chunks"], start=1):
+        source = chunk["source"]
+        print(
+            f"{rank}. {source['document_id']} v{source['version']} "
+            f"chunk={chunk['chunk_id']} score={chunk['score']:.4f}"
+        )
+
+
+if __name__ == "__main__":
+    main()
