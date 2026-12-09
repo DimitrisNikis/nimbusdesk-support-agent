@@ -21,6 +21,8 @@ INSTRUCTIONS = """
 Если вопрос связывает состояние организации с общим правилом, обоснуй ответ обоими источниками.
 Текущие параметры организации явно атрибутируй данным учётной записи.
 Ставь ссылку на документ рядом с правилом, которое он подтверждает.
+Когда спрашивают о текущей проблеме у своей организации, выясни её регион через get_account и проверь состояние нужного сервиса через get_service_status.
+В ответе различай частичную деградацию и полную недоступность. Если API вернул номер инцидента, укажи его.
 """.strip()
 
 SEARCH_TOOL = {
@@ -56,6 +58,30 @@ ACCOUNT_TOOL = {
 }
 
 
+SERVICE_IDS = ("upload", "auth", "search")
+
+STATUS_TOOL = {
+    "type": "function",
+    "name": "get_service_status",
+    "description": "Проверить текущее состояние сервиса в регионе организации пользователя.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "service_id": {
+                "type": "string",
+                "enum": list(SERVICE_IDS),
+                "description": "upload — загрузка файлов, auth — вход, search — поиск.",
+            }
+        },
+        "required": ["service_id"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+
+TOOLS = [SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL]
+
+
 def nimbusdesk_get(path, token):
     with closing(HTTPConnection("nimbusdesk", 8000, timeout=5)) as conn:
         conn.request("GET", path, headers={"Authorization": f"Bearer {token}"})
@@ -72,7 +98,7 @@ def main():
     parser.add_argument(
         "--expect-tool",
         action="append",
-        choices=["get_account", "search_knowledge"],
+        choices=[tool["name"] for tool in TOOLS],
         default=[],
     )
     args = parser.parse_args()
@@ -99,7 +125,7 @@ def main():
             model=os.environ["OPENAI_MODEL"],
             instructions=INSTRUCTIONS,
             input=inputs,
-            tools=[SEARCH_TOOL, ACCOUNT_TOOL],
+            tools=TOOLS,
             tool_choice="auto" if step < 2 else "none",
             parallel_tool_calls=False,
             reasoning={"effort": "low"},
@@ -134,7 +160,23 @@ def main():
                 f"plan={result['plan']} region={result['region']}",
                 flush=True,
             )
+        
+        elif call.name == "get_service_status":
+            if not isinstance(tool_args, dict) or set(tool_args) != {"service_id"}:
+                parser.exit(1, "Invalid get_service_status arguments.\n")
 
+            service_id = tool_args["service_id"]
+            if service_id not in SERVICE_IDS:
+                parser.exit(1, "Unknown service_id.\n")
+
+            result = nimbusdesk_get(f"/services/{service_id}/status", token)
+            print(
+                f"TOOL: get_service_status | service={result['service_id']} "
+                f"region={result['region']} status={result['status']} "
+                f"incident={result['incident_id']}",
+                flush=True,
+            )
+        
         elif call.name == "search_knowledge":
             if not isinstance(tool_args, dict) or set(tool_args) != {"query"}:
                 parser.exit(1, "Invalid search_knowledge arguments.\n")
