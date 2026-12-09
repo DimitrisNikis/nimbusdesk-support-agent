@@ -78,4 +78,4 @@ FROM jsonb_populate_recordset(
 ON CONFLICT (ticket_id) DO NOTHING;
 
 GRANT USAGE ON SCHEMA nimbus TO nimbus_api;
-GRANT SELECT ON nimbus.identities, nimbus.accounts TO nimbus_api;
+GRANT SELECT ON nimbus.identities, nimbus.accounts, nimbus.service_statuses TO nimbus_api;
