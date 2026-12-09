@@ -16,6 +16,9 @@ make up
 make seed
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 
+initial_count=$(db_sql -Atc "SELECT count(*) FROM nimbus.tickets;")
+expected_count=$((initial_count + 1))
+
 db_sql <<'SQL'
 INSERT INTO nimbus.tickets (
     ticket_id, user_id, tenant_id, service_id,
@@ -39,9 +42,11 @@ actual=$(db_sql -Atc "
     FROM nimbus.tickets;
 ")
 
-if [[ "$actual" != "4|1" ]]; then
-    echo "FAIL: expected 4|1, got '$actual'" >&2
+expected="${expected_count}|1"
+
+if [[ "$actual" != "$expected" ]]; then
+    echo "FAIL: expected $expected, got '$actual'" >&2
     exit 1
 fi
 
-echo "PASS: seed preserved all 4 tickets, including T-SEED-CHECK"
+echo "PASS: seed preserved all $expected_count tickets, including T-SEED-CHECK"

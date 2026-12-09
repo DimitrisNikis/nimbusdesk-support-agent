@@ -79,3 +79,17 @@ ON CONFLICT (ticket_id) DO NOTHING;
 
 GRANT USAGE ON SCHEMA nimbus TO nimbus_api;
 GRANT SELECT ON nimbus.identities, nimbus.accounts, nimbus.service_statuses, nimbus.tickets TO nimbus_api;
+
+CREATE TABLE IF NOT EXISTS nimbus.ticket_proposals (
+    proposal_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id text NOT NULL,
+    tenant_id text NOT NULL,
+    service_id text NOT NULL,
+    subject text NOT NULL,
+    description text NOT NULL,
+    priority text NOT NULL CHECK (priority IN ('P1', 'P2', 'P3')),
+    FOREIGN KEY (user_id, tenant_id)
+        REFERENCES nimbus.identities (user_id, tenant_id)
+);
+
+GRANT SELECT, INSERT ON nimbus.ticket_proposals TO nimbus_api;

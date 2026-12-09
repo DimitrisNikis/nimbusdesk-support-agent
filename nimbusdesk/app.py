@@ -105,3 +105,53 @@ def get_ticket(ticket_id):
     if ticket["ticket_id"] is None:
         return {"error": "ticket_not_found"}, 404
     return ticket
+
+
+@app.post("/ticket-proposals")
+def prepare_ticket():
+    user_id = current_user_id()
+    data = request.get_json(silent=True)
+    fields = ("service_id", "subject", "description", "priority")
+
+    if not isinstance(data, dict) or set(data) != set(fields):
+        return {"error": "invalid_proposal_fields"}, 400
+
+    if any(not isinstance(data[key], str) or not data[key].strip() for key in fields):
+        return {"error": "invalid_proposal_fields"}, 400
+
+    service_id, subject, description, priority = (data[key].strip() for key in fields)
+    if priority not in ("P1", "P2", "P3"):
+        return {"error": "invalid_priority"}, 400
+
+    with psycopg.connect(connect_timeout=3, row_factory=dict_row) as conn:
+        owner = conn.execute(
+            """
+            SELECT i.tenant_id, s.status
+            FROM nimbus.identities AS i
+            JOIN nimbus.accounts AS a ON a.tenant_id = i.tenant_id
+            LEFT JOIN nimbus.service_statuses AS s
+                ON s.region = a.region AND s.service_id = %s
+            WHERE i.user_id = %s
+            """,
+            (service_id, user_id),
+        ).fetchone()
+
+        if owner is None:
+            abort(401)
+        if owner["status"] is None:
+            return {"error": "service_not_found"}, 404
+        if priority == "P1" and owner["status"] != "outage":
+            return {"error": "outage_required_for_p1"}, 400
+
+        proposal = conn.execute(
+            """
+            INSERT INTO nimbus.ticket_proposals
+                (user_id, tenant_id, service_id, subject, description, priority)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING proposal_id::text, user_id, tenant_id,
+                      service_id, subject, description, priority
+            """,
+            (user_id, owner["tenant_id"], service_id, subject, description, priority),
+        ).fetchone()
+
+    return proposal, 201

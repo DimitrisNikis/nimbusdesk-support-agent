@@ -1,5 +1,8 @@
 import json
 from http.client import HTTPConnection
+from uuid import UUID
+import psycopg
+
 
 conn = HTTPConnection("127.0.0.1", 8000, timeout=5)
 
@@ -24,6 +27,8 @@ error = json.load(response)
 assert response.status == 401, (response.status, error)
 assert response.getheader("WWW-Authenticate") == "Bearer"
 assert error == {"error": "unauthorized"}, error
+print("PASS: /account returns Aurora for Alice and 401 without a token")
+
 
 for token, region, status, incident_id in [
     ("test-alice", "eu", "degraded", "INC-17"),
@@ -44,6 +49,7 @@ for token, region, status, incident_id in [
     ), result
 
     print(f"PASS: upload in {region}: {status}, incident={incident_id}")
+
 
 for token, ticket_id, owner, status in [
     ("test-alice", "T100", "alice", "open"),
@@ -70,5 +76,53 @@ for token, ticket_id, owner, status in [
 
     print(f"PASS: {token} GET /tickets/{ticket_id} -> {response.status}")
 
+
+draft = {
+    "service_id": "upload",
+    "subject": "Slow upload",
+    "description": "File uploads are taking longer than usual.",
+    "priority": "P2",
+}
+
+with psycopg.connect(connect_timeout=3, autocommit=True) as db:
+    count_tickets = "SELECT count(*) FROM nimbus.tickets"
+    before = db.execute(count_tickets).fetchone()[0]
+
+    conn.request(
+        "POST",
+        "/ticket-proposals",
+        body=json.dumps(draft),
+        headers={
+            "Authorization": "Bearer test-alice",
+            "Content-Type": "application/json",
+        },
+    )
+    response = conn.getresponse()
+    proposal = json.load(response)
+
+    assert response.status == 201, (response.status, proposal)
+    raw_id = proposal.pop("proposal_id", None)
+    assert isinstance(raw_id, str), f"Expected proposal_id string, got {raw_id!r}"
+    proposal_id = UUID(raw_id)
+
+    expected = {"user_id": "alice", "tenant_id": "aurora", **draft}
+    assert proposal == expected, proposal
+
+    saved = db.execute(
+        """
+        SELECT user_id, tenant_id, service_id, subject, description, priority
+        FROM nimbus.ticket_proposals
+        WHERE proposal_id = %s
+        """,
+        (proposal_id,),
+    ).fetchone()
+    assert saved == (
+        "alice", "aurora", draft["service_id"], draft["subject"],
+        draft["description"], draft["priority"],
+    ), saved
+
+    after = db.execute(count_tickets).fetchone()[0]
+    assert after == before, (before, after)
+
+print("PASS: Alice's proposal was saved without creating a ticket")
 conn.close()
-print("PASS: /account returns Aurora for Alice and 401 without a token")
