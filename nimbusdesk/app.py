@@ -107,8 +107,27 @@ def get_ticket(ticket_id):
     return ticket
 
 
+def lock_active_proposal(conn, proposal_id, user_id):
+    proposal = conn.execute(
+        """
+        SELECT superseded_by
+        FROM nimbus.ticket_proposals
+        WHERE proposal_id = %s AND user_id = %s
+        FOR UPDATE
+        """,
+        (proposal_id, user_id),
+    ).fetchone()
+
+    if proposal is None:
+        return {"error": "proposal_not_found"}, 404
+    if proposal["superseded_by"] is not None:
+        return {"error": "proposal_superseded"}, 409
+    return None
+
+
 @app.post("/ticket-proposals")
-def prepare_ticket():
+@app.post("/ticket-proposals/<uuid:proposal_id>/revisions")
+def prepare_ticket(proposal_id=None):
     user_id = current_user_id()
     data = request.get_json(silent=True)
     fields = ("service_id", "subject", "description", "priority")
@@ -143,6 +162,18 @@ def prepare_ticket():
         if priority == "P1" and owner["status"] != "outage":
             return {"error": "outage_required_for_p1"}, 400
 
+        if proposal_id is not None:
+            error = lock_active_proposal(conn, proposal_id, user_id)
+            if error is not None:
+                return error
+
+            confirmed = conn.execute(
+                "SELECT 1 FROM nimbus.tickets WHERE proposal_id = %s",
+                (proposal_id,),
+            ).fetchone()
+            if confirmed is not None:
+                return {"error": "proposal_already_confirmed"}, 409
+
         proposal = conn.execute(
             """
             INSERT INTO nimbus.ticket_proposals
@@ -153,6 +184,16 @@ def prepare_ticket():
             """,
             (user_id, owner["tenant_id"], service_id, subject, description, priority),
         ).fetchone()
+
+        if proposal_id is not None:
+            conn.execute(
+                """
+                UPDATE nimbus.ticket_proposals
+                SET superseded_by = %s
+                WHERE proposal_id = %s AND user_id = %s
+                """,
+                (proposal["proposal_id"], proposal_id, user_id),
+            )
 
     return proposal, 201
 
@@ -168,6 +209,10 @@ def confirm_ticket(proposal_id):
         return {"error": "confirmation_body_must_be_empty"}, 400
 
     with psycopg.connect(connect_timeout=3, row_factory=dict_row) as conn:
+        error = lock_active_proposal(conn, proposal_id, user_id)
+        if error is not None:
+            return error
+
         created = conn.execute(
             """
             INSERT INTO nimbus.tickets (
@@ -190,19 +235,13 @@ def confirm_ticket(proposal_id):
 
         previous = conn.execute(
             """
-            SELECT t.ticket_id
-            FROM nimbus.ticket_proposals AS p
-            LEFT JOIN nimbus.tickets AS t
-                ON t.proposal_id = p.proposal_id
-               AND t.user_id = p.user_id
-               AND t.idempotency_key = %s
-            WHERE p.proposal_id = %s AND p.user_id = %s
+            SELECT ticket_id
+            FROM nimbus.tickets
+            WHERE proposal_id = %s AND user_id = %s AND idempotency_key = %s
             """,
-            (key, proposal_id, user_id),
+            (proposal_id, user_id, key),
         ).fetchone()
 
     if previous is None:
-        return {"error": "proposal_not_found"}, 404
-    if previous["ticket_id"] is None:
         return {"error": "confirmation_conflict"}, 409
     return previous, 200

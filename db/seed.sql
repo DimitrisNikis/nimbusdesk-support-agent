@@ -106,3 +106,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS tickets_user_idempotency_idx
 ON nimbus.tickets (user_id, idempotency_key);
 
 GRANT INSERT ON nimbus.tickets TO nimbus_api;
+
+ALTER TABLE nimbus.ticket_proposals
+    ADD COLUMN IF NOT EXISTS superseded_by uuid
+        REFERENCES nimbus.ticket_proposals (proposal_id);
+
+GRANT UPDATE (superseded_by) ON nimbus.ticket_proposals TO nimbus_api;

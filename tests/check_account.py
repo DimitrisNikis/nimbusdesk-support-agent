@@ -127,7 +127,7 @@ with psycopg.connect(connect_timeout=3, autocommit=True) as db:
 print("PASS: Alice's proposal was saved without creating a ticket")
 
 
-def confirm(token, key):
+def confirm(token, key, proposal_id):
     conn.request(
         "POST",
         f"/ticket-proposals/{proposal_id}/confirm",
@@ -140,20 +140,51 @@ def confirm(token, key):
     return response.status, json.load(response)
 
 
-status, result = confirm("test-olga", "confirm-1")
+original_id = proposal_id
+draft = {**draft, "description": "Only the file report.csv is affected."}
+
+conn.request(
+    "POST",
+    f"/ticket-proposals/{original_id}/revisions",
+    body=json.dumps(draft),
+    headers={
+        "Authorization": "Bearer test-alice",
+        "Content-Type": "application/json",
+    },
+)
+response = conn.getresponse()
+revision = json.load(response)
+
+assert response.status == 201, (response.status, revision)
+proposal_id = UUID(revision.pop("proposal_id"))
+assert proposal_id != original_id
+assert revision == {"user_id": "alice", "tenant_id": "aurora", **draft}, revision
+
+status, result = confirm("test-alice", "stale-1", original_id)
+assert status == 409, (status, result)
+assert result == {"error": "proposal_superseded"}, result
+
+with psycopg.connect(connect_timeout=3) as db:
+    total = db.execute(count_tickets).fetchone()[0]
+    assert total == after, (after, total)
+
+print("PASS: revised proposal rejected the old ID and created no ticket")
+
+
+status, result = confirm("test-olga", "confirm-1", proposal_id)
 assert status == 404, (status, result)
 assert result == {"error": "proposal_not_found"}, result
 print("PASS: Olga cannot confirm Alice's proposal")
 
-status, first = confirm("test-alice", "confirm-1")
+status, first = confirm("test-alice", "confirm-1", proposal_id)
 assert status == 201, (status, first)
 ticket_id = first["ticket_id"]
 
-status, repeated = confirm("test-alice", "confirm-1")
+status, repeated = confirm("test-alice", "confirm-1", proposal_id)
 assert status == 200, (status, repeated)
 assert repeated == {"ticket_id": ticket_id}, repeated
 
-status, conflict = confirm("test-alice", "confirm-2")
+status, conflict = confirm("test-alice", "confirm-2", proposal_id)
 assert status == 409, (status, conflict)
 assert conflict == {"error": "confirmation_conflict"}, conflict
 
