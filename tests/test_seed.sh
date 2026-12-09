@@ -15,6 +15,7 @@ db_sql() {
 make up
 make seed
 docker compose exec -T nimbusdesk python - < tests/check_account.py
+docker compose exec -T nimbusdesk python - < tests/check_lost_response.py
 
 initial_count=$(db_sql -Atc "SELECT count(*) FROM nimbus.tickets;")
 expected_count=$((initial_count + 1))
