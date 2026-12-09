@@ -9,6 +9,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./data/service_state.json:/fixtures/service_state.json:ro
+      - ./data/knowledge.jsonl:/fixtures/knowledge.jsonl:ro
+      - ./db:/init-sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "nimbusdesk"]
       interval: 3s
@@ -39,5 +41,15 @@ services:
       timeout: 5s
       retries: 10
 
+  rag:
+    build: ./rag
+    profiles: ["rag"]
+    environment:
+      HF_HOME: /model-cache
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - model_cache:/model-cache
+
 volumes:
   postgres_data:
+  model_cache:
