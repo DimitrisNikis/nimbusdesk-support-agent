@@ -110,3 +110,68 @@ FROM incoming_chunks
 ON CONFLICT (document_id, version, chunk_id) DO UPDATE
 SET chunk_text = EXCLUDED.chunk_text
 WHERE c.chunk_text IS DISTINCT FROM EXCLUDED.chunk_text;
+
+CREATE TABLE IF NOT EXISTS rag.chunk_embeddings (
+    document_id text NOT NULL,
+    version integer NOT NULL,
+    chunk_id integer NOT NULL,
+    model_id text NOT NULL,
+    input_hash text NOT NULL,
+    embedding vector(384) NOT NULL,
+    PRIMARY KEY (document_id, version, chunk_id, model_id),
+    FOREIGN KEY (document_id, version, chunk_id)
+        REFERENCES rag.chunks (document_id, version, chunk_id)
+        ON DELETE CASCADE
+);
+
+CREATE OR REPLACE VIEW rag.embedding_inputs AS
+SELECT src.*,
+       encode(sha256(convert_to(src.passage, 'UTF8')), 'hex') AS input_hash
+FROM (
+    SELECT c.document_id, c.version, c.chunk_id,
+           'passage: ' || d.title || E'\n' || c.chunk_text AS passage
+    FROM rag.chunks AS c
+    JOIN rag.documents AS d USING (document_id, version)
+    WHERE d.status = 'current'
+) AS src;
+
+GRANT USAGE ON SCHEMA rag TO rag_indexer;
+GRANT SELECT ON rag.embedding_inputs TO rag_indexer;
+GRANT SELECT, INSERT, UPDATE ON rag.chunk_embeddings TO rag_indexer;
+
+CREATE OR REPLACE FUNCTION rag.search_chunks(
+    p_user_id text,
+    p_query public.vector,
+    p_model_id text,
+    p_k integer
+)
+RETURNS TABLE (
+    document_id text,
+    version integer,
+    chunk_id integer,
+    title text,
+    chunk_text text,
+    score double precision
+)
+LANGUAGE sql
+STABLE
+STRICT
+SECURITY DEFINER
+SET search_path = pg_catalog, pg_temp
+AS $$
+    SELECT e.document_id, e.version, e.chunk_id, d.title, c.chunk_text,
+           1.0 - (e.embedding OPERATOR(public.<=>) p_query) AS score
+    FROM rag.visible_documents_for(p_user_id) AS d
+    JOIN rag.chunks AS c USING (document_id, version)
+    JOIN rag.chunk_embeddings AS e USING (document_id, version, chunk_id)
+    JOIN rag.embedding_inputs AS i USING (document_id, version, chunk_id)
+    WHERE e.model_id = p_model_id
+      AND e.input_hash = i.input_hash
+    ORDER BY e.embedding OPERATOR(public.<=>) p_query,
+             e.document_id, e.version, e.chunk_id
+    LIMIT greatest(p_k, 0);
+$$;
+
+REVOKE ALL ON FUNCTION rag.search_chunks(text, public.vector, text, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION rag.search_chunks(text, public.vector, text, integer)
+TO rag_indexer;

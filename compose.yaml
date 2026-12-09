@@ -6,6 +6,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nimbusdesk_local}
       NIMBUSDESK_DB_PASSWORD: ${NIMBUSDESK_DB_PASSWORD:-nimbus_api_local}
+      RAG_INDEX_PASSWORD: ${RAG_INDEX_PASSWORD:-rag_index_local}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./data/service_state.json:/fixtures/service_state.json:ro
@@ -47,6 +48,11 @@ services:
     environment:
       HF_HOME: /model-cache
       HF_TOKEN: ${HF_TOKEN:-}
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: nimbusdesk
+      PGUSER: rag_indexer
+      PGPASSWORD: ${RAG_INDEX_PASSWORD:-rag_index_local}
     volumes:
       - model_cache:/model-cache
 

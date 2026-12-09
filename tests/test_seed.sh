@@ -14,6 +14,8 @@ db_sql() {
 
 make up
 make seed
+db_sql < tests/check_rag.sql
+echo "PASS: pgvector top-1 respects tenant and operator access"
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 docker compose exec -T nimbusdesk python - < tests/check_lost_response.py
 

@@ -1,18 +1,14 @@
 import json
 import sys
 
-from sentence_transformers import SentenceTransformer
+from encoder import load_model
 
 
 chunks = [json.loads(line) for line in sys.stdin.buffer if line.strip()]
 if not chunks:
     raise SystemExit("No visible chunks received from PostgreSQL")
 
-model = SentenceTransformer(
-    "intfloat/multilingual-e5-small",
-    revision="fd1525a9fd15316a2d503bf26ab031a61d056e98",
-    device="cpu",
-)
+model = load_model()
 
 question = "Можно ли на тарифе Team загрузить файл размером 800 МиБ?"
 passages = [f"passage: {c['title']}\n{c['chunk_text']}" for c in chunks]

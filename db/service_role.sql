@@ -8,3 +8,14 @@ WHERE NOT EXISTS (
 
 ALTER ROLE nimbus_api PASSWORD :'service_password';
 GRANT CONNECT ON DATABASE nimbusdesk TO nimbus_api;
+
+\getenv indexer_password RAG_INDEX_PASSWORD
+
+SELECT 'CREATE ROLE rag_indexer LOGIN'
+WHERE NOT EXISTS (
+    SELECT 1 FROM pg_roles WHERE rolname = 'rag_indexer'
+)
+\gexec
+
+ALTER ROLE rag_indexer PASSWORD :'indexer_password';
+GRANT CONNECT ON DATABASE nimbusdesk TO rag_indexer;
