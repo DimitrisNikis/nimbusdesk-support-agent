@@ -30,6 +30,11 @@ def current_user_id():
     abort(401)
 
 
+@app.get("/me")
+def get_identity():
+    return {"user_id": current_user_id()}
+
+
 @app.errorhandler(401)
 def unauthorized(_error):
     return {"error": "unauthorized"}, 401, {"WWW-Authenticate": "Bearer"}
