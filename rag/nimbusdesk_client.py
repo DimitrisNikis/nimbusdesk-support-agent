@@ -1,0 +1,39 @@
+import json
+from contextlib import closing
+from http.client import HTTPConnection
+
+
+def nimbusdesk_request(
+    method, path, token, *, payload=None, success=(200,), not_found_error=None,
+    idempotency_key=None,
+):
+    headers = {"Authorization": f"Bearer {token}"}
+    if idempotency_key is not None:
+        headers["Idempotency-Key"] = idempotency_key
+
+    body = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+
+    with closing(HTTPConnection("nimbusdesk", 8000, timeout=5)) as conn:
+        conn.request(method, path, body=body, headers=headers)
+        response = conn.getresponse()
+        data = None
+        if response.headers.get_content_type() == "application/json":
+            data = json.load(response)
+
+        if response.status in success and isinstance(data, dict):
+            return response.status, data
+
+        if response.status == 404 and not_found_error is not None:
+            if data == {"error": not_found_error}:
+                return response.status, data
+
+        detail = data.get("error", "unexpected_response") if isinstance(data, dict) else "unexpected_response"
+        raise RuntimeError(f"NimbusDesk {method} {path}: HTTP {response.status} ({detail})")
+
+
+def nimbusdesk_get(path, token, *, not_found_error=None):
+    _, data = nimbusdesk_request("GET", path, token, not_found_error=not_found_error)
+    return data

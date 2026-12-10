@@ -7,6 +7,6 @@ RUN pip install --no-cache-dir sentence-transformers==5.1.2 transformers==4.57.1
 RUN pip install --no-cache-dir "psycopg[binary]==3.2.13"
 RUN pip install --no-cache-dir openai==2.15.0
 
-COPY encoder.py check_embeddings.py index_embeddings.py search.py agent.py ./
+COPY encoder.py check_embeddings.py index_embeddings.py search.py agent.py nimbusdesk_client.py confirm.py ./
 
 CMD ["python", "check_embeddings.py"]

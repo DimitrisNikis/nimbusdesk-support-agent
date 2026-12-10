@@ -2,12 +2,11 @@ import argparse
 import json
 import os
 import re
-from contextlib import closing
-from http.client import HTTPConnection
 
 from openai import OpenAI
 
 from search import search_knowledge
+from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 
 
 INSTRUCTIONS = """
@@ -143,34 +142,6 @@ PREPARE_TOOL = {
 TOOLS = [SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL, TICKET_TOOL, PREPARE_TOOL]
 
 
-def nimbusdesk_request(method, path, token, *, payload=None, not_found_error=None):
-    headers = {"Authorization": f"Bearer {token}"}
-    body = None
-    if payload is not None:
-        headers["Content-Type"] = "application/json"
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-
-    with closing(HTTPConnection("nimbusdesk", 8000, timeout=5)) as conn:
-        conn.request(method, path, body=body, headers=headers)
-        response = conn.getresponse()
-
-        expected_status = 201 if method == "POST" else 200
-        if response.status == expected_status:
-            return json.load(response)
-
-        if response.status == 404 and not_found_error is not None:
-            expected = {"error": not_found_error}
-            if response.headers.get_content_type() == "application/json":
-                if json.load(response) == expected:
-                    return expected
-
-        raise RuntimeError(f"NimbusDesk {method} {path} returned HTTP {response.status}")
-
-
-def nimbusdesk_get(path, token, *, not_found_error=None):
-    return nimbusdesk_request("GET", path, token, not_found_error=not_found_error)
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("user_id")
@@ -291,9 +262,10 @@ def main():
             if tool_args["priority"] not in DRAFT_FIELDS["priority"]["enum"]:
                 parser.exit(1, "Invalid ticket priority.\n")
 
-            prepared = nimbusdesk_request(
-                "POST", "/ticket-proposals", token, payload=tool_args
+            _, prepared = nimbusdesk_request(
+             "POST", "/ticket-proposals", token, payload=tool_args, success=(201,)
             )
+            
             print(
                 f"TOOL: prepare_ticket | proposal_id={prepared['proposal_id']} "
                 f"owner={prepared['user_id']}",
