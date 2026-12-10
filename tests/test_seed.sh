@@ -4,6 +4,7 @@ set -euo pipefail
 export COMPOSE_PROJECT_NAME="nimbusdesk-seedcheck-$(date +%s)-$$"
 export NIMBUSDESK_PORT=0
 export NIMBUSDESK_TOKENS='{"test-alice":"alice","test-boris":"boris","test-olga":"olga"}'
+export AGENT_DB_PASSWORD=history-test-local
 
 trap 'docker compose down --volumes' EXIT
 
@@ -32,6 +33,10 @@ fi
 
 db_sql < tests/check_rag.sql
 echo "PASS: pgvector top-1 respects tenant and operator access"
+docker compose run --rm --no-deps -T \
+    -e AGENT_DB_PASSWORD \
+    -v "$PWD/rag/history.py:/app/history.py:ro" \
+    nimbusdesk python - < tests/check_history.py
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 docker compose exec -T nimbusdesk python - < tests/check_lost_response.py
 
