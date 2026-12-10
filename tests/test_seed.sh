@@ -16,6 +16,37 @@ db_sql() {
 make up
 make seed
 
+if [[ "${1:-}" == "--live-memory" ]]; then
+    docker compose build rag
+
+    memory_agent() {
+        local user_id=$1
+        shift
+        docker compose run --rm -T \
+            -v nimbusdesk-project_model_cache:/model-cache \
+            -e "NIMBUSDESK_USER_TOKEN=test-$user_id" \
+            rag python agent.py "$user_id" "$@"
+    }
+
+    memory_agent alice "Предпочитаю инструкции для Linux." --remember answer_style
+
+    db_sql -c "
+        SELECT user_id, memory_key, value, version
+        FROM agent.memory_facts
+        ORDER BY user_id, memory_key;
+    "
+
+    echo "Checking recall in Alice's new dialog"
+    memory_agent alice "Какой формат инструкций я просил использовать?" \
+        --expect-tool recall_memory
+
+    echo "Checking the same question in Boris's new dialog"
+    memory_agent boris "Какой формат инструкций я просил использовать?" \
+        --expect-tool recall_memory
+
+    exit 0
+fi
+
 if [[ "${1:-}" == "--live-ticket" ]]; then
     docker compose build rag
 

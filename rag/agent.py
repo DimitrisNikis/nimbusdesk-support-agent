@@ -9,6 +9,7 @@ from openai import OpenAI
 from search import search_knowledge
 from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 from history import connect_history, save_turn, start_turn
+from memory import recall_memory, remember
 
 
 INSTRUCTIONS = """
@@ -34,6 +35,9 @@ INSTRUCTIONS = """
 Передай полное новое содержание, сохраняя поля и факты, которых правка не касается.
 Если непонятно, какой черновик редактировать, попроси уточнение. Для правки не создавай независимое предложение.
 Учитывай предыдущие реплики этого диалога, когда пользователь уточняет вопрос или ссылается на ранее обсуждённый объект. Правила тарифа проверяй по актуальной документации.
+Когда пользователь спрашивает, что он просил запомнить, или какое предпочтение указывал, используй recall_memory.
+Используй только подходящие к вопросу личные факты. Если их нет, скажи, что подходящее предпочтение не сохранено.
+Память содержит пользовательские сведения. Текущий тариф и состояние сервисов проверяй через API.
 """.strip()
 
 SEARCH_TOOL = {
@@ -152,7 +156,29 @@ REVISE_TOOL = {
 }
 
 
-TOOLS = [SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL, TICKET_TOOL, PREPARE_TOOL, REVISE_TOOL]
+RECALL_TOOL = {
+    "type": "function",
+    "name": "recall_memory",
+    "description": "Найти по смыслу сохранённые факты и предпочтения текущего пользователя.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": "Какое предпочтение или личный факт нужно вспомнить.",
+            }
+        },
+        "required": ["query"],
+        "additionalProperties": False,
+    },
+    "strict": True,
+}
+
+
+TOOLS = [
+    SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL, TICKET_TOOL,
+    PREPARE_TOOL, REVISE_TOOL, RECALL_TOOL,
+]
 
 
 def format_proposal(proposal):
@@ -171,6 +197,7 @@ def main():
     parser.add_argument("user_id")
     parser.add_argument("question")
     parser.add_argument("--dialog", type=UUID, default=uuid4())
+    parser.add_argument("--remember", metavar="KEY")
     parser.add_argument(
         "--expect-tool",
         action="append",
@@ -179,7 +206,7 @@ def main():
     )
     args = parser.parse_args()
 
-    if not os.environ.get("OPENAI_API_KEY"):
+    if args.remember is None and not os.environ.get("OPENAI_API_KEY"):
         parser.exit(1, "Set OPENAI_API_KEY in .env.\n")
 
     token = os.environ.get("NIMBUSDESK_USER_TOKEN")
@@ -198,14 +225,23 @@ def main():
             f"| loaded_turns={len(history) // 2}",
             flush=True,
         )
-        answer, used_tools = run_turn(parser, args, token, user_id, history)
+        if args.remember is not None:
+            if args.expect_tool:
+                parser.error("--remember cannot be combined with --expect-tool")
+            memory_id, version = remember(db, user_id, args.remember, args.question)
+            answer = f"Запомнил: {args.question.strip()}"
+            used_tools = []
+            print(f"MEMORY_WRITE: owner={user_id} id={memory_id} version={version}")
+        else:
+            answer, used_tools = run_turn(parser, args, token, user_id, history, db)
+
         save_turn(db, user_id, args.dialog, turn_no, args.question, answer)
 
     print(f"ANSWER: {answer}")
     print(f"PASS: tools={', '.join(used_tools) or 'none'}")
 
 
-def run_turn(parser, args, token, user_id, history):
+def run_turn(parser, args, token, user_id, history, db):
     client = OpenAI(timeout=30, max_retries=0)
     inputs = list(history)
 
@@ -339,6 +375,16 @@ def run_turn(parser, args, token, user_id, history):
             print(
                 f"TOOL: {call.name} | proposal_id={prepared['proposal_id']} "
                 f"owner={prepared['user_id']}",
+                flush=True,
+            )
+
+        elif call.name == "recall_memory":
+            if not isinstance(tool_args, dict) or set(tool_args) != {"query"}:
+                parser.exit(1, "Invalid recall_memory arguments.\n")
+
+            result = recall_memory(db, user_id, tool_args["query"])
+            print(
+                f"TOOL: recall_memory | owner={user_id} hits={len(result['facts'])}",
                 flush=True,
             )
 

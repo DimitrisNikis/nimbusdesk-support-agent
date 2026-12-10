@@ -21,3 +21,23 @@ CREATE TABLE IF NOT EXISTS agent.dialog_turns (
 GRANT USAGE ON SCHEMA agent TO agent_app;
 GRANT SELECT, INSERT ON agent.dialogs, agent.dialog_turns TO agent_app;
 GRANT UPDATE (last_turn) ON agent.dialogs TO agent_app;
+
+CREATE TABLE IF NOT EXISTS agent.memory_facts (
+    memory_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id text NOT NULL REFERENCES nimbus.identities (user_id),
+    memory_key text NOT NULL,
+    value text NOT NULL,
+    version integer NOT NULL DEFAULT 1 CHECK (version > 0),
+    is_deleted boolean NOT NULL DEFAULT false,
+    UNIQUE (user_id, memory_key)
+);
+
+CREATE TABLE IF NOT EXISTS agent.memory_embeddings (
+    memory_id uuid PRIMARY KEY REFERENCES agent.memory_facts (memory_id),
+    fact_version integer NOT NULL,
+    model_id text NOT NULL,
+    embedding vector(384) NOT NULL
+);
+
+GRANT SELECT, INSERT, UPDATE ON agent.memory_facts, agent.memory_embeddings
+TO agent_app;
