@@ -131,8 +131,9 @@ def lock_active_proposal(conn, proposal_id, user_id):
 
 
 @app.post("/ticket-proposals")
+@app.post("/dialogs/<uuid:dialog_id>/ticket-proposals")
 @app.post("/ticket-proposals/<uuid:proposal_id>/revisions")
-def prepare_ticket(proposal_id=None):
+def prepare_ticket(proposal_id=None, dialog_id=None):
     user_id = current_user_id()
     data = request.get_json(silent=True)
     fields = ("service_id", "subject", "description", "priority")
@@ -182,12 +183,23 @@ def prepare_ticket(proposal_id=None):
         proposal = conn.execute(
             """
             INSERT INTO nimbus.ticket_proposals
-                (user_id, tenant_id, service_id, subject, description, priority)
-            VALUES (%s, %s, %s, %s, %s, %s)
+                (user_id, tenant_id, service_id, subject, description, priority, dialog_id)
+            VALUES (
+                %s, %s, %s, %s, %s, %s,
+                COALESCE(
+                    %s::uuid,
+                    (SELECT dialog_id
+                     FROM nimbus.ticket_proposals
+                     WHERE proposal_id = %s AND user_id = %s)
+                )
+            )
             RETURNING proposal_id::text, user_id, tenant_id,
                       service_id, subject, description, priority
             """,
-            (user_id, owner["tenant_id"], service_id, subject, description, priority),
+            (
+                user_id, owner["tenant_id"], service_id, subject, description,
+                priority, dialog_id, proposal_id, user_id,
+            ),
         ).fetchone()
 
         if proposal_id is not None:
@@ -201,6 +213,35 @@ def prepare_ticket(proposal_id=None):
             )
 
     return proposal, 201
+
+
+@app.get("/dialogs/<uuid:dialog_id>/ticket-proposal")
+def get_dialog_proposal(dialog_id):
+    user_id = current_user_id()
+
+    with psycopg.connect(connect_timeout=3, row_factory=dict_row) as conn:
+        rows = conn.execute(
+            """
+            SELECT p.proposal_id::text, p.service_id, p.subject,
+                   p.description, p.priority
+            FROM nimbus.ticket_proposals AS p
+            WHERE p.user_id = %s
+              AND p.dialog_id = %s
+              AND p.superseded_by IS NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM nimbus.tickets AS t
+                  WHERE t.proposal_id = p.proposal_id
+              )
+            LIMIT 2
+            """,
+            (user_id, dialog_id),
+        ).fetchall()
+
+    if len(rows) > 1:
+        return {"state": "ambiguous"}
+    if not rows:
+        return {"state": "empty"}
+    return {"state": "active", "proposal": rows[0]}
 
 
 @app.post("/ticket-proposals/<uuid:proposal_id>/confirm")

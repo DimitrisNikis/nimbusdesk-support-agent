@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import re
+from uuid import UUID
 
 from openai import OpenAI
 
@@ -28,6 +29,9 @@ INSTRUCTIONS = """
 Когда пользователь просит подготовить обращение, используй prepare_ticket.
 Составь тему и описание на языке пользователя. Включай только сообщённые пользователем или проверенные факты.
 Для замедления сервиса с сохранением частичной работы подходит P2. Для P1 нужна проверенная полная недоступность.
+Если пользователь просит исправить ранее показанный черновик, используй revise_ticket.
+Передай полное новое содержание, сохраняя поля и факты, которых правка не касается.
+Если непонятно, какой черновик редактировать, попроси уточнение. Для правки не создавай независимое предложение.
 """.strip()
 
 SEARCH_TOOL = {
@@ -139,13 +143,32 @@ PREPARE_TOOL = {
 }
 
 
-TOOLS = [SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL, TICKET_TOOL, PREPARE_TOOL]
+REVISE_TOOL = {
+    **PREPARE_TOOL,
+    "name": "revise_ticket",
+    "description": "Исправить ранее показанный черновик в текущем диалоге.",
+}
+
+
+TOOLS = [SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL, TICKET_TOOL, PREPARE_TOOL, REVISE_TOOL]
+
+
+def format_proposal(proposal):
+    return (
+        "Черновик подготовлен и ожидает отдельного подтверждения.\n"
+        f"Тема: {proposal['subject']}\n"
+        f"Описание: {proposal['description']}\n"
+        f"Сервис: {proposal['service_id']}\n"
+        f"Приоритет: {proposal['priority']}\n"
+        f"proposal_id: {proposal['proposal_id']}"
+    )
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("user_id")
     parser.add_argument("question")
+    parser.add_argument("--dialog", type=UUID)
     parser.add_argument(
         "--expect-tool",
         action="append",
@@ -167,7 +190,23 @@ def main():
         parser.exit(1, "The token belongs to a different CLI user.\n")
 
     client = OpenAI(timeout=30, max_retries=0)
-    inputs = [{"role": "user", "content": args.question}]
+    inputs = []
+    context = {"state": "empty"}
+
+    if args.dialog is not None:
+        context = nimbusdesk_get(f"/dialogs/{args.dialog}/ticket-proposal", token)
+        if context["state"] == "active":
+            inputs.append({
+                "role": "assistant",
+                "content": format_proposal(context["proposal"]),
+            })
+        elif context["state"] == "ambiguous":
+            inputs.append({
+                "role": "assistant",
+                "content": "В этом диалоге несколько неподтверждённых черновиков.",
+            })
+
+    inputs.append({"role": "user", "content": args.question})
     used_tools = []
     sources = set()
     prepared = None
@@ -250,7 +289,7 @@ def main():
             else:
                 print(f"TOOL: get_ticket | ticket={ticket_id} status={result['status']}", flush=True)
         
-        elif call.name == "prepare_ticket":
+        elif call.name in ("prepare_ticket", "revise_ticket"):
             if not isinstance(tool_args, dict) or set(tool_args) != set(DRAFT_FIELDS):
                 parser.exit(1, "Invalid prepare_ticket fields.\n")
 
@@ -262,12 +301,28 @@ def main():
             if tool_args["priority"] not in DRAFT_FIELDS["priority"]["enum"]:
                 parser.exit(1, "Invalid ticket priority.\n")
 
+            if call.name == "revise_ticket":
+                if context["state"] != "active":
+                    answer = (
+                        "Уточните, какой черновик нужно изменить."
+                        if context["state"] == "ambiguous"
+                        else "В этом диалоге нет активного черновика для изменения."
+                    )
+                    break
+
+                original_id = context["proposal"]["proposal_id"]
+                path = f"/ticket-proposals/{original_id}/revisions"
+            elif args.dialog is not None:
+                path = f"/dialogs/{args.dialog}/ticket-proposals"
+            else:
+                path = "/ticket-proposals"
+
             _, prepared = nimbusdesk_request(
-             "POST", "/ticket-proposals", token, payload=tool_args, success=(201,)
+                "POST", path, token, payload=tool_args, success=(201,)
             )
             
             print(
-                f"TOOL: prepare_ticket | proposal_id={prepared['proposal_id']} "
+                f"TOOL: {call.name} | proposal_id={prepared['proposal_id']} "
                 f"owner={prepared['user_id']}",
                 flush=True,
             )
@@ -295,14 +350,7 @@ def main():
         used_tools.append(call.name)
         
         if prepared is not None:
-            answer = (
-                "Черновик подготовлен и ожидает отдельного подтверждения.\n"
-                f"Тема: {prepared['subject']}\n"
-                f"Описание: {prepared['description']}\n"
-                f"Сервис: {prepared['service_id']}\n"
-                f"Приоритет: {prepared['priority']}\n"
-                f"proposal_id: {prepared['proposal_id']}"
-            )
+            answer = format_proposal(prepared)
             break
         
         inputs.extend(response.output)

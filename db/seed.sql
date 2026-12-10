@@ -112,3 +112,10 @@ ALTER TABLE nimbus.ticket_proposals
         REFERENCES nimbus.ticket_proposals (proposal_id);
 
 GRANT UPDATE (superseded_by) ON nimbus.ticket_proposals TO nimbus_api;
+
+ALTER TABLE nimbus.ticket_proposals
+    ADD COLUMN IF NOT EXISTS dialog_id uuid;
+
+CREATE INDEX IF NOT EXISTS ticket_proposals_dialog_idx
+ON nimbus.ticket_proposals (user_id, dialog_id)
+WHERE dialog_id IS NOT NULL AND superseded_by IS NULL;
