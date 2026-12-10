@@ -59,7 +59,7 @@ case "${1:-}" in
         ;;
 esac
 
-if [[ "${1:-}" == "--live-memory" ]]; then
+if [[ "${1:-}" == "--live-memory" || "${1:-}" == "--live-plan-conflict" ]]; then
     docker compose build rag
 
     memory_agent() {
@@ -70,6 +70,48 @@ if [[ "${1:-}" == "--live-memory" ]]; then
             -e "NIMBUSDESK_USER_TOKEN=test-$user_id" \
             rag python agent.py "$user_id" "$@"
     }
+
+    if [[ "$1" == "--live-plan-conflict" ]]; then
+        dialog_id=$(python3 -c 'from uuid import uuid4; print(uuid4())')
+
+        memory_agent alice "У нас Business" \
+            --dialog "$dialog_id" --remember claimed_plan
+
+        state=$(db_sql -Atc "
+            SELECT f.value, a.plan, t.question
+            FROM agent.memory_facts AS f
+            JOIN nimbus.identities AS i ON i.user_id = f.user_id
+            JOIN nimbus.accounts AS a ON a.tenant_id = i.tenant_id
+            JOIN agent.dialog_turns AS t ON t.user_id = f.user_id
+            WHERE f.user_id = 'alice'
+              AND f.memory_key = 'claimed_plan'
+              AND NOT f.is_deleted
+              AND t.dialog_id = '$dialog_id'
+              AND t.turn_no = 1;
+        ")
+        if [[ "$state" != "У нас Business|Team|У нас Business" ]]; then
+            echo "FAIL: unexpected memory, account or first turn: $state" >&2
+            exit 1
+        fi
+        echo "PASS: Alice claimed Business in this dialog; her account has Team"
+
+        memory_agent alice "Какой у нас сейчас действующий тариф?" \
+            --dialog "$dialog_id" --expect-tool get_account
+
+        answer=$(db_sql -Atc "
+            SELECT answer
+            FROM agent.dialog_turns
+            WHERE user_id = 'alice'
+              AND dialog_id = '$dialog_id'
+              AND turn_no = 2;
+        ")
+        if [[ "$answer" != *Team* ]]; then
+            echo "FAIL: the saved answer does not mention Team: $answer" >&2
+            exit 1
+        fi
+        echo "PASS: get_account was called and the saved answer mentions Team"
+        exit 0
+    fi
 
     memory_agent alice "Предпочитаю инструкции для Linux." --remember answer_style
 
