@@ -48,6 +48,22 @@ def remember(db, user_id, key, value):
     return memory_id, version
 
 
+def forget(db, user_id, key):
+    key = key.strip()
+    if not key:
+        raise ValueError("Memory key must be non-empty")
+
+    return db.execute(
+        """
+        UPDATE agent.memory_facts
+        SET value = '', is_deleted = true, version = version + 1
+        WHERE user_id = %s AND memory_key = %s AND NOT is_deleted
+        RETURNING memory_id, version
+        """,
+        (user_id, key),
+    ).fetchone()
+    
+
 def recall_memory(db, user_id, query):
     if not isinstance(query, str) or not query.strip():
         raise ValueError("Memory query must be a non-empty string")

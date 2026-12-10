@@ -9,7 +9,7 @@ from openai import OpenAI
 from search import search_knowledge
 from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 from history import connect_history, save_turn, start_turn
-from memory import recall_memory, remember
+from memory import forget, recall_memory, remember
 
 
 INSTRUCTIONS = """
@@ -197,7 +197,9 @@ def main():
     parser.add_argument("user_id")
     parser.add_argument("question")
     parser.add_argument("--dialog", type=UUID, default=uuid4())
-    parser.add_argument("--remember", metavar="KEY")
+    memory_action = parser.add_mutually_exclusive_group()
+    memory_action.add_argument("--remember", metavar="KEY")
+    memory_action.add_argument("--forget", metavar="KEY")
     parser.add_argument(
         "--expect-tool",
         action="append",
@@ -206,7 +208,10 @@ def main():
     )
     args = parser.parse_args()
 
-    if args.remember is None and not os.environ.get("OPENAI_API_KEY"):
+    explicit_memory_action = args.remember is not None or args.forget is not None
+    if explicit_memory_action and args.expect_tool:
+        parser.error("--remember and --forget cannot be combined with --expect-tool")
+    if not explicit_memory_action and not os.environ.get("OPENAI_API_KEY"):
         parser.exit(1, "Set OPENAI_API_KEY in .env.\n")
 
     token = os.environ.get("NIMBUSDESK_USER_TOKEN")
@@ -226,12 +231,19 @@ def main():
             flush=True,
         )
         if args.remember is not None:
-            if args.expect_tool:
-                parser.error("--remember cannot be combined with --expect-tool")
             memory_id, version = remember(db, user_id, args.remember, args.question)
             answer = f"Запомнил: {args.question.strip()}"
             used_tools = []
             print(f"MEMORY_WRITE: owner={user_id} id={memory_id} version={version}")
+        elif args.forget is not None:
+            deleted = forget(db, user_id, args.forget)
+            if deleted is None:
+                answer = "Активная запись с таким ключом не найдена."
+            else:
+                memory_id, version = deleted
+                answer = "Запись удалена из долговременной памяти."
+                print(f"MEMORY_DELETE: owner={user_id} id={memory_id} version={version}")
+            used_tools = []
         else:
             answer, used_tools = run_turn(parser, args, token, user_id, history, db)
 
