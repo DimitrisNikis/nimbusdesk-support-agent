@@ -7,6 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nimbusdesk_local}
       NIMBUSDESK_DB_PASSWORD: ${NIMBUSDESK_DB_PASSWORD:-nimbus_api_local}
       RAG_INDEX_PASSWORD: ${RAG_INDEX_PASSWORD:-rag_index_local}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent_local}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./data/service_state.json:/fixtures/service_state.json:ro
@@ -55,6 +56,7 @@ services:
       PGPASSWORD: ${RAG_INDEX_PASSWORD:-rag_index_local}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini-2026-03-17}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent_local}
     volumes:
       - model_cache:/model-cache
 

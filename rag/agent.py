@@ -2,12 +2,13 @@ import argparse
 import json
 import os
 import re
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from openai import OpenAI
 
 from search import search_knowledge
 from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
+from history import connect_history, save_turn, start_turn
 
 
 INSTRUCTIONS = """
@@ -32,6 +33,7 @@ INSTRUCTIONS = """
 Если пользователь просит исправить ранее показанный черновик, используй revise_ticket.
 Передай полное новое содержание, сохраняя поля и факты, которых правка не касается.
 Если непонятно, какой черновик редактировать, попроси уточнение. Для правки не создавай независимое предложение.
+Учитывай предыдущие реплики этого диалога, когда пользователь уточняет вопрос или ссылается на ранее обсуждённый объект. Правила тарифа проверяй по актуальной документации.
 """.strip()
 
 SEARCH_TOOL = {
@@ -168,7 +170,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("user_id")
     parser.add_argument("question")
-    parser.add_argument("--dialog", type=UUID)
+    parser.add_argument("--dialog", type=UUID, default=uuid4())
     parser.add_argument(
         "--expect-tool",
         action="append",
@@ -189,22 +191,37 @@ def main():
     if user_id != args.user_id:
         parser.exit(1, "The token belongs to a different CLI user.\n")
 
-    client = OpenAI(timeout=30, max_retries=0)
-    inputs = []
-    context = {"state": "empty"}
+    with connect_history() as db:
+        turn_no, history = start_turn(db, user_id, args.dialog)
+        print(
+            f"DIALOG: {args.dialog} | turn={turn_no} "
+            f"| loaded_turns={len(history) // 2}",
+            flush=True,
+        )
+        answer, used_tools = run_turn(parser, args, token, user_id, history)
+        save_turn(db, user_id, args.dialog, turn_no, args.question, answer)
 
-    if args.dialog is not None:
-        context = nimbusdesk_get(f"/dialogs/{args.dialog}/ticket-proposal", token)
-        if context["state"] == "active":
-            inputs.append({
-                "role": "assistant",
-                "content": format_proposal(context["proposal"]),
-            })
-        elif context["state"] == "ambiguous":
-            inputs.append({
-                "role": "assistant",
-                "content": "В этом диалоге несколько неподтверждённых черновиков.",
-            })
+    print(f"ANSWER: {answer}")
+    print(f"PASS: tools={', '.join(used_tools) or 'none'}")
+
+
+def run_turn(parser, args, token, user_id, history):
+    client = OpenAI(timeout=30, max_retries=0)
+    inputs = list(history)
+
+    context = nimbusdesk_get(f"/dialogs/{args.dialog}/ticket-proposal", token)
+    if context["state"] == "active":
+        draft_message = {
+            "role": "assistant",
+            "content": format_proposal(context["proposal"]),
+        }
+        if draft_message not in inputs:
+            inputs.append(draft_message)
+    elif context["state"] == "ambiguous":
+        inputs.append({
+            "role": "assistant",
+            "content": "В этом диалоге несколько неподтверждённых черновиков.",
+        })
 
     inputs.append({"role": "user", "content": args.question})
     used_tools = []
@@ -312,10 +329,8 @@ def main():
 
                 original_id = context["proposal"]["proposal_id"]
                 path = f"/ticket-proposals/{original_id}/revisions"
-            elif args.dialog is not None:
-                path = f"/dialogs/{args.dialog}/ticket-proposals"
             else:
-                path = "/ticket-proposals"
+                path = f"/dialogs/{args.dialog}/ticket-proposals"
 
             _, prepared = nimbusdesk_request(
                 "POST", path, token, payload=tool_args, success=(201,)
@@ -360,8 +375,6 @@ def main():
             "output": json.dumps(result, ensure_ascii=False),
         })
 
-    print(f"ANSWER: {answer}")
-
     missing = set(args.expect_tool) - set(used_tools)
     if missing:
         parser.exit(1, f"Missing expected tools: {', '.join(sorted(missing))}\n")
@@ -370,7 +383,7 @@ def main():
     if prepared is None and (not cited.issubset(sources) or (sources and not cited)):
         parser.exit(1, "Citation check failed: compare ANSWER with SOURCE lines.\n")
 
-    print(f"PASS: tools={', '.join(used_tools) or 'none'}")
+    return answer, used_tools
 
 
 if __name__ == "__main__":
