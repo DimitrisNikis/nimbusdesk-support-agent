@@ -12,6 +12,18 @@ class ClientGone(Exception):
 
 
 class AgentHandler(BaseHTTPRequestHandler):
+    def send_json(self, status, payload):
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Request-ID", payload["request_id"])
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+    
     def do_POST(self):
         started = perf_counter()
 
@@ -32,7 +44,7 @@ class AgentHandler(BaseHTTPRequestHandler):
             question = body["question"]
             if not isinstance(question, str) or not question.strip():
                 raise ValueError
-            dialog_id = UUID(body["dialog_id"]) if "dialog_id" in body else uuid4()
+            requested_dialog_id = UUID(body["dialog_id"]) if "dialog_id" in body else None
         except (ValueError, TypeError, KeyError, AttributeError):
             self.send_error(400, "Invalid question or dialog_id")
             return
@@ -50,14 +62,46 @@ class AgentHandler(BaseHTTPRequestHandler):
             return
 
         user_id = identity["user_id"]
-        request_id = str(uuid4())
-        first_text_ms = None
-        
+        key = self.headers.get("Idempotency-Key")
+        if key is not None:
+            key = key.strip()
+            if not key or len(key) > 128:
+                self.send_error(400, "Invalid Idempotency-Key")
+                return
+
         try:
-            register_request(request_id, user_id, dialog_id)
+            action, record = register_request(user_id, requested_dialog_id, question, key)
         except Exception as error:
             print(f"REGISTER FAILED: {type(error).__name__}", flush=True)
             self.send_error(503, "Request storage unavailable")
+            return
+
+        request_id = record["request_id"]
+        dialog_id = record["dialog_id"]
+        first_text_ms = None
+
+        if action == "completed":
+            self.send_json(200, {
+                "request_id": request_id,
+                "dialog_id": str(dialog_id),
+                "status": "completed",
+                "turn": record["turn_no"],
+                "answer": record["answer"],
+                "replayed": True,
+            })
+            return
+
+        if action != "new":
+            errors = {
+                "conflict": "idempotency_conflict",
+                "running": "request_in_progress",
+                "cancelled": "request_cancelled",
+                "failed": "request_failed",
+            }
+            self.send_json(409, {
+                "request_id": request_id,
+                "error": errors[action],
+            })
             return
 
         def emit(event, data):

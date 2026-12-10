@@ -61,3 +61,10 @@ CREATE TABLE IF NOT EXISTS agent.requests (
 GRANT SELECT, INSERT ON agent.requests TO agent_app;
 GRANT UPDATE (status, finished_at, first_text_ms, turn_no)
     ON agent.requests TO agent_app;
+
+ALTER TABLE agent.requests
+    ADD COLUMN IF NOT EXISTS idempotency_key text,
+    ADD COLUMN IF NOT EXISTS request_hash text;
+
+CREATE UNIQUE INDEX IF NOT EXISTS requests_user_idempotency_idx
+ON agent.requests (user_id, idempotency_key);

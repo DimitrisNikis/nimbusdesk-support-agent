@@ -1,6 +1,11 @@
 import os
 
 import psycopg
+import hashlib
+import json
+from uuid import uuid4
+
+from psycopg.rows import dict_row
 
 
 HISTORY_TURNS = 6
@@ -56,15 +61,50 @@ def save_turn(db, user_id, dialog_id, turn_no, question, answer):
     )
 
 
-def register_request(request_id, user_id, dialog_id):
-    with connect_history() as db:
-        db.execute(
+def register_request(user_id, requested_dialog_id, question, key):
+    request_id = uuid4()
+    dialog_id = requested_dialog_id or uuid4()
+
+    fingerprint = None
+    if key is not None:
+        content = {
+            "dialog_id": str(requested_dialog_id) if requested_dialog_id else None,
+            "question": question,
+        }
+        encoded = json.dumps(content, sort_keys=True, separators=(",", ":")).encode()
+        fingerprint = hashlib.sha256(encoded).hexdigest()
+
+    with connect_history() as db, db.cursor(row_factory=dict_row) as cur:
+        cur.execute(
             """
-            INSERT INTO agent.requests (request_id, user_id, dialog_id, status)
-            VALUES (%s, %s, %s, 'running')
+            INSERT INTO agent.requests
+                (request_id, user_id, dialog_id, status, idempotency_key, request_hash)
+            VALUES (%s, %s, %s, 'running', %s, %s)
+            ON CONFLICT (user_id, idempotency_key) DO NOTHING
+            RETURNING request_id::text, dialog_id
             """,
-            (request_id, user_id, dialog_id),
+            (request_id, user_id, dialog_id, key, fingerprint),
         )
+        created = cur.fetchone()
+        if created is not None:
+            return "new", created
+
+        cur.execute(
+            """
+            SELECT r.request_id::text, r.dialog_id, r.request_hash, r.status,
+                   r.turn_no, t.answer
+            FROM agent.requests AS r
+            LEFT JOIN agent.dialog_turns AS t
+                USING (user_id, dialog_id, turn_no)
+            WHERE r.user_id = %s AND r.idempotency_key = %s
+            """,
+            (user_id, key),
+        )
+        existing = cur.fetchone()
+
+    if existing["request_hash"] != fingerprint:
+        return "conflict", existing
+    return existing["status"], existing
 
 
 def finish_request(db, request_id, status, first_text_ms, turn_no=None):

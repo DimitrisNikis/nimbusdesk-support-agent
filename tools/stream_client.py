@@ -1,17 +1,24 @@
 import json
 import os
-import sys
+import argparse
 from contextlib import closing
 from http.client import HTTPConnection
 from time import perf_counter
 
 
-question = sys.argv[1]
-body = json.dumps({"question": question}).encode("utf-8")
+parser = argparse.ArgumentParser()
+parser.add_argument("question")
+parser.add_argument("--idempotency-key")
+args = parser.parse_args()
+
+body = json.dumps({"question": args.question}).encode("utf-8")
 headers = {
     "Authorization": f"Bearer {os.environ['NIMBUSDESK_USER_TOKEN']}",
     "Content-Type": "application/json",
 }
+
+if args.idempotency_key is not None:
+    headers["Idempotency-Key"] = args.idempotency_key
 
 with closing(HTTPConnection("127.0.0.1", 8010, timeout=120)) as conn:
     started = perf_counter()
@@ -20,6 +27,12 @@ with closing(HTTPConnection("127.0.0.1", 8010, timeout=120)) as conn:
 
     if response.status != 200:
         raise SystemExit(f"HTTP {response.status}: {response.read().decode()}")
+
+    if response.headers.get_content_type() == "application/json":
+        replay = json.load(response)
+        print(f"REPLAY: request_id={replay['request_id']} turn={replay['turn']}")
+        print(replay["answer"])
+        raise SystemExit(0)
 
     event = None
     first_text_ms = None
