@@ -17,16 +17,44 @@ make up
 make seed
 
 case "${1:-}" in
-    --memory-update|--memory-delete)
-        test_file="tests/check_memory_${1#--memory-}.py"
-
+    --memory-update|--memory-delete|--memory-rebuild)
         docker compose build rag
-        docker compose run --rm --no-deps -T \
-            -e OPENAI_API_KEY= \
-            -e HF_HUB_OFFLINE=1 \
-            -e NIMBUSDESK_USER_TOKEN=test-alice \
-            -v nimbusdesk-project_model_cache:/model-cache \
-            rag python - < "$test_file"
+
+        memory_python() {
+            docker compose run --rm --no-deps -T \
+                -e OPENAI_API_KEY= \
+                -e HF_HUB_OFFLINE=1 \
+                -e NIMBUSDESK_USER_TOKEN=test-alice \
+                -v nimbusdesk-project_model_cache:/model-cache \
+                rag python "$@"
+        }
+
+        if [[ "$1" == "--memory-rebuild" ]]; then
+            memory_python - prepare < tests/check_memory_rebuild.py
+
+            db_sql -c "TRUNCATE TABLE agent.memory_embeddings;"
+            counts=$(db_sql -Atc "
+                SELECT (SELECT count(*) FROM agent.memory_facts),
+                       (SELECT count(*) FROM agent.memory_embeddings);
+            ")
+            if [[ "$counts" != "2|0" ]]; then
+                echo "FAIL: expected 2 facts and 0 vectors after reset, got $counts" >&2
+                exit 1
+            fi
+            echo "PASS: test index cleared; both source records are still present"
+
+            memory_python -m memory rebuild-index
+            memory_python - verify < tests/check_memory_rebuild.py
+
+            repeated=$(memory_python -m memory rebuild-index)
+            if [[ "$repeated" != "Memory embeddings rebuilt: 0" ]]; then
+                echo "FAIL: unexpected second rebuild: $repeated" >&2
+                exit 1
+            fi
+            echo "PASS: second rebuild had no work"
+        else
+            memory_python - < "tests/check_memory_${1#--memory-}.py"
+        fi
         exit 0
         ;;
 esac
