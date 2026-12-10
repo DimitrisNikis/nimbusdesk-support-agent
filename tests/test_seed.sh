@@ -16,6 +16,16 @@ db_sql() {
 make up
 make seed
 
+if [[ "${1:-}" == "--memory-update" ]]; then
+    docker compose build rag
+    docker compose run --rm --no-deps -T \
+        -e OPENAI_API_KEY= \
+        -e HF_HUB_OFFLINE=1 \
+        -v nimbusdesk-project_model_cache:/model-cache \
+        rag python - < tests/check_memory_update.py
+    exit 0
+fi
+
 if [[ "${1:-}" == "--live-memory" ]]; then
     docker compose build rag
 
