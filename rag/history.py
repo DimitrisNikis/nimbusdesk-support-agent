@@ -54,3 +54,28 @@ def save_turn(db, user_id, dialog_id, turn_no, question, answer):
         """,
         (user_id, dialog_id, turn_no, question, answer),
     )
+
+
+def register_request(request_id, user_id, dialog_id):
+    with connect_history() as db:
+        db.execute(
+            """
+            INSERT INTO agent.requests (request_id, user_id, dialog_id, status)
+            VALUES (%s, %s, %s, 'running')
+            """,
+            (request_id, user_id, dialog_id),
+        )
+
+
+def finish_request(db, request_id, status, first_text_ms, turn_no=None):
+    db.execute(
+        """
+        UPDATE agent.requests
+        SET status = %s,
+            finished_at = clock_timestamp(),
+            first_text_ms = %s,
+            turn_no = %s
+        WHERE request_id = %s AND status = 'running'
+        """,
+        (status, first_text_ms, turn_no, request_id),
+    )

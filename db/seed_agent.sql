@@ -41,3 +41,23 @@ CREATE TABLE IF NOT EXISTS agent.memory_embeddings (
 
 GRANT SELECT, INSERT, UPDATE ON agent.memory_facts, agent.memory_embeddings
 TO agent_app;
+
+CREATE TABLE IF NOT EXISTS agent.requests (
+    request_id uuid PRIMARY KEY,
+    user_id text NOT NULL REFERENCES nimbus.identities (user_id),
+    dialog_id uuid NOT NULL,
+    status text NOT NULL
+        CHECK (status IN ('running', 'completed', 'cancelled', 'failed')),
+    started_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    finished_at timestamptz,
+    first_text_ms integer,
+    turn_no integer,
+    CHECK ((status = 'running') = (finished_at IS NULL)),
+    CHECK ((status = 'completed') = (turn_no IS NOT NULL)),
+    FOREIGN KEY (user_id, dialog_id, turn_no)
+        REFERENCES agent.dialog_turns (user_id, dialog_id, turn_no)
+);
+
+GRANT SELECT, INSERT ON agent.requests TO agent_app;
+GRANT UPDATE (status, finished_at, first_text_ms, turn_no)
+    ON agent.requests TO agent_app;

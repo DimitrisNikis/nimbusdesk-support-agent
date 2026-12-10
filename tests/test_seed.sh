@@ -153,6 +153,12 @@ docker compose run --rm --no-deps -T \
     -e AGENT_DB_PASSWORD \
     -v "$PWD/rag/history.py:/app/history.py:ro" \
     nimbusdesk python - < tests/check_history.py
+docker compose run --rm --no-deps -T \
+    -e AGENT_DB_PASSWORD \
+    -e OPENAI_API_KEY= \
+    -e PYTHONPATH=/agent-test \
+    -v "$PWD/rag:/agent-test:ro" \
+    nimbusdesk python - < tests/check_stream_cancel.py
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 docker compose exec -T nimbusdesk python - < tests/check_lost_response.py
 
