@@ -60,6 +60,16 @@ services:
     volumes:
       - model_cache:/model-cache
 
+  agent:
+    extends:
+      service: rag
+    command: ["python", "-u", "http_agent.py"]
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8010}:8010"
+    depends_on:
+      nimbusdesk:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   model_cache:

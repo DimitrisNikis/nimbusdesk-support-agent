@@ -245,7 +245,13 @@ def main():
                 print(f"MEMORY_DELETE: owner={user_id} id={memory_id} version={version}")
             used_tools = []
         else:
-            answer, used_tools = run_turn(parser, args, token, user_id, history, db)
+            try:
+                answer, used_tools = run_turn(
+                    args.question, args.dialog, token, user_id, history, db,
+                    expect_tools=args.expect_tool,
+                )
+            except (ValueError, RuntimeError) as error:
+                parser.exit(1, f"{error}\n")
 
         save_turn(db, user_id, args.dialog, turn_no, args.question, answer)
 
@@ -253,11 +259,62 @@ def main():
     print(f"PASS: tools={', '.join(used_tools) or 'none'}")
 
 
-def run_turn(parser, args, token, user_id, history, db):
-    client = OpenAI(timeout=30, max_retries=0)
+def model_step(client, inputs, step, emit):
+    options = {
+        "model": os.environ["OPENAI_MODEL"],
+        "instructions": INSTRUCTIONS,
+        "input": inputs,
+        "tools": TOOLS,
+        "tool_choice": "auto" if step < 2 else "none",
+        "parallel_tool_calls": False,
+        "reasoning": {"effort": "low"},
+        "include": ["reasoning.encrypted_content"],
+        "max_output_tokens": 1000,
+        "store": False,
+    }
+
+    if emit is None:
+        response = client.responses.create(**options)
+        return response, response.output_text
+
+    response = None
+    pieces = []
+    commentary_items = set()
+
+    with client.responses.create(**options, stream=True) as stream:
+        for event in stream:
+            if event.type == "response.output_item.added":
+                if getattr(event.item, "phase", None) == "commentary":
+                    commentary_items.add(event.item.id)
+
+            elif event.type == "response.output_text.delta":
+                if event.item_id not in commentary_items and event.delta:
+                    pieces.append(event.delta)
+                    emit("text_delta", {"text": event.delta})
+
+            elif event.type == "response.completed":
+                response = event.response
+
+            elif event.type in ("response.failed", "response.incomplete", "error"):
+                raise RuntimeError(f"OpenAI stream ended with {event.type}")
+
+    if response is None:
+        raise RuntimeError("OpenAI stream ended without a completed response")
+
+    return response, "".join(pieces)
+
+
+def run_turn(question, dialog_id, token, user_id, history, db, *, expect_tools=(), emit=None):
+    with OpenAI(timeout=30, max_retries=0) as client:
+        return _run_turn(
+            client, question, dialog_id, token, user_id, history, db, expect_tools, emit
+        )
+
+
+def _run_turn(client, question, dialog_id, token, user_id, history, db, expect_tools, emit):
     inputs = list(history)
 
-    context = nimbusdesk_get(f"/dialogs/{args.dialog}/ticket-proposal", token)
+    context = nimbusdesk_get(f"/dialogs/{dialog_id}/ticket-proposal", token)
     if context["state"] == "active":
         draft_message = {
             "role": "assistant",
@@ -271,44 +328,39 @@ def run_turn(parser, args, token, user_id, history, db):
             "content": "В этом диалоге несколько неподтверждённых черновиков.",
         })
 
-    inputs.append({"role": "user", "content": args.question})
+    inputs.append({"role": "user", "content": question})
     used_tools = []
     sources = set()
     prepared = None
 
     for step in range(3):
-        response = client.responses.create(
-            model=os.environ["OPENAI_MODEL"],
-            instructions=INSTRUCTIONS,
-            input=inputs,
-            tools=TOOLS,
-            tool_choice="auto" if step < 2 else "none",
-            parallel_tool_calls=False,
-            reasoning={"effort": "low"},
-            include=["reasoning.encrypted_content"],
-            max_output_tokens=1000,
-            store=False,
-        )
+        response, step_text = model_step(client, inputs, step, emit)
 
         if response.status != "completed":
-            parser.exit(1, f"Model response status: {response.status}\n")
+            raise ValueError(f"Model response status: {response.status}")
 
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
-            answer = response.output_text.strip()
+            answer = step_text.strip()
             if not answer:
-                parser.exit(1, "The model returned an empty answer.\n")
+                raise ValueError("The model returned an empty answer.")
             break
 
         if len(calls) != 1 or step == 2:
-            parser.exit(1, "Unexpected number of tool calls.\n")
+            raise ValueError("Unexpected number of tool calls.")
 
         call = calls[0]
+        
+        if emit is not None:
+            if step_text.strip():
+                raise RuntimeError("Tool call arrived after visible answer text")
+            emit("tool_started", {"tool": call.name})
+        
         tool_args = json.loads(call.arguments)
 
         if call.name == "get_account":
             if tool_args != {}:
-                parser.exit(1, "get_account takes no arguments.\n")
+                raise ValueError("get_account takes no arguments.")
 
             result = nimbusdesk_get("/account", token)
             print(
@@ -319,11 +371,11 @@ def run_turn(parser, args, token, user_id, history, db):
         
         elif call.name == "get_service_status":
             if not isinstance(tool_args, dict) or set(tool_args) != {"service_id"}:
-                parser.exit(1, "Invalid get_service_status arguments.\n")
+                raise ValueError("Invalid get_service_status arguments.")
 
             service_id = tool_args["service_id"]
             if service_id not in SERVICE_IDS:
-                parser.exit(1, "Unknown service_id.\n")
+                raise ValueError("Unknown service_id.")
 
             result = nimbusdesk_get(f"/services/{service_id}/status", token)
             print(
@@ -335,13 +387,13 @@ def run_turn(parser, args, token, user_id, history, db):
 
         elif call.name == "get_ticket":
             if not isinstance(tool_args, dict) or set(tool_args) != {"ticket_id"}:
-                parser.exit(1, "Invalid get_ticket arguments.\n")
+                raise ValueError("Invalid get_ticket arguments.")
 
             ticket_id = tool_args["ticket_id"]
             if not isinstance(ticket_id, str) or not re.fullmatch(
                 r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", ticket_id
             ):
-                parser.exit(1, "Invalid ticket_id.\n")
+                raise ValueError("Invalid ticket_id.")
 
             result = nimbusdesk_get(
                 f"/tickets/{ticket_id}",
@@ -356,15 +408,15 @@ def run_turn(parser, args, token, user_id, history, db):
         
         elif call.name in ("prepare_ticket", "revise_ticket"):
             if not isinstance(tool_args, dict) or set(tool_args) != set(DRAFT_FIELDS):
-                parser.exit(1, "Invalid prepare_ticket fields.\n")
+                raise ValueError("Invalid prepare_ticket fields.")
 
             if any(not isinstance(value, str) or not value.strip() for value in tool_args.values()):
-                parser.exit(1, "Draft fields must be non-empty strings.\n")
+                raise ValueError("Draft fields must be non-empty strings.")
 
             if tool_args["service_id"] not in SERVICE_IDS:
-                parser.exit(1, "Unknown service_id.\n")
+                raise ValueError("Unknown service_id.")
             if tool_args["priority"] not in DRAFT_FIELDS["priority"]["enum"]:
-                parser.exit(1, "Invalid ticket priority.\n")
+                raise ValueError("Invalid ticket priority.")
 
             if call.name == "revise_ticket":
                 if context["state"] != "active":
@@ -378,7 +430,7 @@ def run_turn(parser, args, token, user_id, history, db):
                 original_id = context["proposal"]["proposal_id"]
                 path = f"/ticket-proposals/{original_id}/revisions"
             else:
-                path = f"/dialogs/{args.dialog}/ticket-proposals"
+                path = f"/dialogs/{dialog_id}/ticket-proposals"
 
             _, prepared = nimbusdesk_request(
                 "POST", path, token, payload=tool_args, success=(201,)
@@ -392,7 +444,7 @@ def run_turn(parser, args, token, user_id, history, db):
 
         elif call.name == "recall_memory":
             if not isinstance(tool_args, dict) or set(tool_args) != {"query"}:
-                parser.exit(1, "Invalid recall_memory arguments.\n")
+                raise ValueError("Invalid recall_memory arguments.")
 
             result = recall_memory(db, user_id, tool_args["query"])
             print(
@@ -402,11 +454,11 @@ def run_turn(parser, args, token, user_id, history, db):
 
         elif call.name == "search_knowledge":
             if not isinstance(tool_args, dict) or set(tool_args) != {"query"}:
-                parser.exit(1, "Invalid search_knowledge arguments.\n")
+                raise ValueError("Invalid search_knowledge arguments.")
 
             query = tool_args["query"]
             if not isinstance(query, str) or not query.strip():
-                parser.exit(1, "The search query must be a non-empty string.\n")
+                raise ValueError("The search query must be a non-empty string.")
 
             print(f"TOOL: search_knowledge | query={query}", flush=True)
             result = search_knowledge(query, user_id=user_id, top_k=3)
@@ -418,7 +470,7 @@ def run_turn(parser, args, token, user_id, history, db):
                 print(f"SOURCE: {citation} chunk={chunk['chunk_id']} score={chunk['score']:.4f}")
 
         else:
-            parser.exit(1, f"Unknown tool: {call.name}\n")
+            raise ValueError(f"Unknown tool: {call.name}")
 
         used_tools.append(call.name)
         
@@ -433,13 +485,13 @@ def run_turn(parser, args, token, user_id, history, db):
             "output": json.dumps(result, ensure_ascii=False),
         })
 
-    missing = set(args.expect_tool) - set(used_tools)
+    missing = set(expect_tools) - set(used_tools)
     if missing:
-        parser.exit(1, f"Missing expected tools: {', '.join(sorted(missing))}\n")
+        raise ValueError(f"Missing expected tools: {', '.join(sorted(missing))}")
 
     cited = set(re.findall(r"\[[^\[\]\s]+ v[0-9]+\]", answer))
     if prepared is None and (not cited.issubset(sources) or (sources and not cited)):
-        parser.exit(1, "Citation check failed: compare ANSWER with SOURCE lines.\n")
+        raise ValueError(f"Citation check failed: compare ANSWER with SOURCE lines.")
 
     return answer, used_tools
 
