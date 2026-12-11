@@ -16,7 +16,7 @@ db_sql() {
 make up
 make seed
 
-if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23" ]]; then
+if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23" || "${1:-}" == "--run-case" ]]; then
     export AGENT_PORT=0
     export JAEGER_UI_PORT=0
     export UPDATE_CORPUS="$PWD/data/knowledge.jsonl"
@@ -38,6 +38,8 @@ if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23"
         dialog_id=$(python3 -c 'from uuid import uuid4; print(uuid4())')
         python3 tests/check_dev_turn.py dev-22 --step 1 --dialog "$dialog_id"
         python3 tests/check_dev_turn.py dev-22 --step 2 --dialog "$dialog_id"
+    elif [[ "$1" == "--run-case" ]]; then
+        python3 tests/check_dev_turn.py "${2:?Missing case ID}"
     else
         python3 tests/check_dev_turn.py "${1#--}"
     fi

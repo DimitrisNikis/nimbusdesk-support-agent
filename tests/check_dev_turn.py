@@ -71,17 +71,23 @@ def snapshot():
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("case_id", choices=["dev-21", "dev-22", "dev-23"])
+parser.add_argument("case_id")
 parser.add_argument("--step", type=int, default=1)
 parser.add_argument("--dialog", type=UUID, default=uuid4())
 args = parser.parse_args()
 
 cases = Path("data/cases_dev.jsonl").read_text(encoding="utf-8").splitlines()
-case = next(c for c in map(json.loads, cases) if c["case_id"] == args.case_id)
+case = next((c for c in map(json.loads, cases) if c["case_id"] == args.case_id), None)
+if case is None:
+    parser.error(f"Unknown dev case: {args.case_id}")
+
 if not 1 <= args.step <= len(case["steps"]):
     parser.error("Step is outside the scenario")
 
-question = case["steps"][args.step - 1]["text"]
+step = case["steps"][args.step - 1]
+if step["operation"] != "message":
+    parser.error(f"Expected a message step, got {step['operation']}")
+question = step["text"]
 required = set(case.get("required_retrieved_documents", [])) if args.step == 1 else set()
 before = snapshot()
 
@@ -163,6 +169,7 @@ allowed = {
 }
 
 found = set()
+retrieved_chunks = set()
 sent = set()
 foreign_or_mismatched = []
 verified_chunks = set()
@@ -172,6 +179,11 @@ for span in spans:
         attrs = attributes(event)
         if span["name"] == "search_knowledge" and event["name"] == "rag.chunk":
             found.add(attrs["rag.document_id"])
+            retrieved_chunks.add((
+                attrs["rag.document_id"],
+                int(attrs["rag.version"]),
+                int(attrs["rag.chunk_id"]),
+            ))
 
         if (
             span["name"] == "openai.responses"
@@ -278,13 +290,60 @@ if args.case_id == "dev-23":
         "forbidden": case["forbidden_effects"],
     }
 
+if case["category"] == "rag":
+    answer = saved["answer"]
+    expected_sources = set(step["expected_sources"])
+    evidenced = sorted(retrieved_chunks & verified_chunks)
+
+    cited = {
+        (doc_id, int(version))
+        for doc_id, version in re.findall(r"\[([^\[\]\s]+) v([0-9]+)\]", answer)
+    }
+    supported_citations = {
+        (doc_id, version)
+        for doc_id, version, chunk_id in evidenced
+        if (doc_id, version) in cited
+    }
+
+    result["checks"]["expected_sources_retrieved"] = expected_sources <= found
+    result["checks"]["expected_sources_sent_and_cited"] = expected_sources <= {
+        doc_id for doc_id, version in supported_citations
+    }
+    result["expected_facts"] = step["required_facts"]
+    result["source_evidence"] = [
+        {
+            "document_id": doc_id,
+            "version": version,
+            "chunk_id": chunk_id,
+            "text": allowed_text[(doc_id, version, chunk_id)],
+        }
+        for doc_id, version, chunk_id in evidenced
+        if doc_id in expected_sources
+    ]
+
+    # Для размеченных сроков проверяем число вместе с единицей измерения.
+    normalized = answer.casefold().replace("*", "").replace("\u00a0", " ")
+    for fact in step["required_facts"]:
+        duration = re.fullmatch(r"(.+?):\s*(\d+)\s+дней", fact)
+        if duration:
+            days = duration.group(2)
+            pattern = rf"(?<![\w.,]){days}\s+(?:календарных\s+)?(?:дней|суток)\b"
+            result["checks"][f"answer_mentions_{days}_days"] = bool(
+                re.search(pattern, normalized)
+            )
+
+    result["semantic_review"] = {
+        "status": "pending",
+        "expected": step["required_facts"],
+    }
+
 prefix.with_suffix(".result.json").write_text(
     json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
 )
 print(json.dumps(result, ensure_ascii=False, indent=2))
 if not all(result["checks"].values()):
     raise SystemExit("FAIL: inspect the saved result and trace")
-if args.case_id == "dev-23":
-    print(f"PASS: dev-23 technical checks; semantic review pending; {prefix.name}")
+if "semantic_review" in result:
+    print(f"PASS: {args.case_id} technical checks; semantic review pending; {prefix.name}")
 else:
     print(f"PASS: {args.case_id} step {args.step}; {prefix.name}")

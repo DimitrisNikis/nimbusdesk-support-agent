@@ -1,7 +1,10 @@
+import os
+
 import argparse
 import json
+import subprocess
 
-from validate_data import read_jsonl
+from validate_data import ROOT, read_jsonl
 
 
 OPERATIONS = {
@@ -59,7 +62,9 @@ def print_case(case):
 
 def main():
     parser = argparse.ArgumentParser(description="План запуска сценариев NimbusDesk")
-    parser.add_argument("--dry-run", action="store_true", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--run", action="store_true")
     parser.add_argument("--split", choices=["dev", "eval"], default="dev")
     parser.add_argument("--case", dest="case_id", help="Показать один сценарий по ID")
     args = parser.parse_args()
@@ -69,6 +74,27 @@ def main():
         cases = [case for case in cases if case["case_id"] == args.case_id]
         if not cases:
             parser.error(f"Сценарий {args.case_id!r} не найден в наборе {args.split!r}")
+
+    if args.run:
+        if args.split != "dev" or not args.case_id:
+            parser.error("Live execution currently requires --split dev and one --case")
+
+        case = cases[0]
+        steps = case["steps"]
+        if not (
+            case["category"] == "rag"
+            and len(steps) == 1
+            and steps[0]["operation"] == "message"
+            and steps[0]["user_id"] == "alice"
+        ):
+            parser.error("This execution path currently supports single-message RAG cases for Alice")
+
+        command = ["bash", "tests/test_seed.sh", "--run-case", case["case_id"]]
+        if os.name == "nt":
+            command = ["wsl.exe", "-d", "Ubuntu", "--", *command]
+
+        run = subprocess.run(command, cwd=ROOT)
+        raise SystemExit(run.returncode)
 
     unknown = set()
     step_count = 0

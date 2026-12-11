@@ -1,0 +1,60 @@
+{
+  "case_id": "dev-02",
+  "request_id": "92d72416-0d51-491d-a69a-58734e7edc02",
+  "trace_id": "09d43a35f1bfca993be0dd55e0c5498e",
+  "question": "Сколько дней хранится корзина на Team?",
+  "answer": "Корзина на Team хранится 30 дней [deleted_retention v2].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "public_links",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "public_links",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "22f6bc66-7044-44b0-9074-63decf0f83b5",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true,
+    "answer_mentions_30_days": true
+  },
+  "expected_facts": [
+    "Team: 30 дней"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Ответ верно указывает срок хранения удалённых файлов на Team — 30 дней. Это значение прямо подтверждает процитированный фрагмент deleted_retention v2.",
+    "expected": [
+      "Team: 30 дней"
+    ]
+  }
+}
