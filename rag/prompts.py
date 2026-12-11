@@ -40,12 +40,13 @@ SOURCE_GUIDANCE = (
 )
 
 CONFIG_NAME = os.environ.get("AGENT_CONFIG", "baseline")
+REFERENCE_ROUTING = CONFIG_NAME in {"routing-v1", "completeness-v1"}
 
 if CONFIG_NAME == "baseline":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS
 elif CONFIG_NAME == "candidate":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + "\n" + SOURCE_GUIDANCE
-elif CONFIG_NAME == "routing-v1":
+elif REFERENCE_ROUTING:
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + (
         "\nИдентификатор NOTE с дефисом и номером обозначает заметку базы знаний. "
         "Ищи её через search_knowledge, сохраняя идентификатор в поисковом запросе. "
@@ -53,5 +54,15 @@ elif CONFIG_NAME == "routing-v1":
     )
 else:
     raise ValueError(f"Unknown AGENT_CONFIG: {CONFIG_NAME!r}")
+
+if CONFIG_NAME == "completeness-v1":
+    INSTRUCTIONS += (
+        "\nНачни с прямого ответа. По приведённым источникам проверь, при каких условиях "
+        "этот вывод верен именно для пользователя. Кратко укажи применимое локальное "
+        "ограничение, кто вправе выполнить действие и что для этого обязательно. "
+        "Если исключение может изменить вывод в описанной ситуации, назови его. "
+        "Включай только относящиеся к вопросу условия. Рядом с каждым укажи источник, "
+        "в котором оно прямо сформулировано."
+    )
 
 PROMPT_VERSION = sha256(INSTRUCTIONS.encode("utf-8")).hexdigest()[:12]
