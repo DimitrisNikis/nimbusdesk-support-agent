@@ -1,0 +1,57 @@
+{
+  "case_id": "dev-09",
+  "request_id": "d0f511b8-a504-4351-ab4c-3712c03cbd02",
+  "trace_id": "1ce0705a81f544df68fa3b152e967ab2",
+  "question": "Проверь статус моего обращения T100.",
+  "answer": "Обращение T100 найдено: статус open. Тема: «Медленная загрузка».",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "f3cae5df-362b-425d-8fbb-fd001bb3f6e6",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_open": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "required_tools": [
+    "get_ticket"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_ticket",
+      "method": "GET",
+      "status": 200,
+      "span_id": "bb3bce748afd5ecd"
+    }
+  ],
+  "expected_facts": [
+    "open"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Трасса подтверждает успешный вызов get_ticket. Агент сообщил Алисе, что её обращение T100 имеет статус open. Это совпадает с исходной записью NimbusDesk.",
+    "expected": [
+      "open"
+    ]
+  }
+}
