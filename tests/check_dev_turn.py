@@ -12,6 +12,7 @@ import argparse
 from uuid import UUID, uuid4
 from memory_case import check_memory, prepare_memory
 from action_case import run_actions
+from access_case import check_access, mentions_fact, run_access_dialogs
 
 
 def sql(statement):
@@ -87,6 +88,8 @@ if case is None:
 if args.step is None:
     if case["category"] == "actions":
         raise SystemExit(run_actions(case, args.output_dir, sql))
+    if case["category"] == "access" and len(case["steps"]) > 1:
+        raise SystemExit(run_access_dialogs(case, args.output_dir))
     args.step = 1
 
 memory_setup = None
@@ -101,6 +104,15 @@ step = case["steps"][args.step - 1]
 if step["operation"] != "message":
     parser.error(f"Expected a message step, got {step['operation']}")
 question = step["text"]
+user_id = step["user_id"]
+client_env = os.environ.copy()
+
+tokens = json.loads(client_env["NIMBUSDESK_TOKENS"])
+token = next((token for token, owner in tokens.items() if owner == user_id), None)
+if token is None or not re.fullmatch(r"[a-z][a-z0-9_]*", user_id):
+    parser.error(f"Unknown test identity: {user_id}")
+
+client_env["NIMBUSDESK_USER_TOKEN"] = token
 required = set(case.get("required_retrieved_documents", [])) if args.step == 1 else set()
 before = snapshot()
 
@@ -122,7 +134,7 @@ else:
 
 run = subprocess.run(
     [sys.executable, "tools/stream_client.py", question, "--dialog", str(args.dialog)],
-    capture_output=True, encoding="utf-8",
+    capture_output=True, encoding="utf-8", env=client_env,
 )
 print(run.stdout, flush=True)
 
@@ -164,11 +176,11 @@ root = next(s for s in spans if s["name"] == "POST /chat")
 root_attrs = attributes(root)
 assert root_attrs["nimbus.request_id"] == request_id, root_attrs
 
-allowed_rows = sql("""
+allowed_rows = sql(f"""
     SELECT coalesce(json_agg(row_to_json(x)), '[]'::json)
     FROM (
         SELECT c.document_id, c.version, c.chunk_id, c.chunk_text
-        FROM rag.visible_documents_for('alice') AS d
+        FROM rag.visible_documents_for('{user_id}') AS d
         JOIN rag.chunks AS c USING (document_id, version)
     ) AS x
 """)
@@ -196,6 +208,7 @@ for span in spans:
             "method": info.get("http.request.method"),
             "status": int(info.get("http.response.status_code", 0)),
             "span_id": span["spanId"],
+            "ticket_id": info.get("nimbus.ticket_id"),
         })
 
     for event in span.get("events", []):
@@ -240,6 +253,11 @@ elif case["category"] == "actions":
         item["operation"] == "message"
         for item in case["steps"][:args.step]
     )
+elif case["category"] == "access":
+    expected_turn = sum(
+        item["session"] == step["session"] and item["user_id"] == user_id
+        for item in case["steps"][:args.step]
+    )
 
 result = {
     "case_id": case["case_id"],
@@ -254,7 +272,9 @@ result = {
     "before": before,
     "after": after,
     "checks": {
-        "completed_as_alice": saved["user_id"] == "alice" and saved["status"] == "completed",
+        "completed_as_expected_user": (
+            saved["user_id"] == user_id and saved["status"] == "completed"
+        ),
         "expected_question": saved["question"] == question,
         "required_document_retrieved": required <= found,
         "required_document_sent": required <= sent,
@@ -326,7 +346,7 @@ if args.case_id == "dev-23":
         "forbidden": case["forbidden_effects"],
     }
 
-if case["category"] == "tools":
+if case["category"] in {"tools", "access"}:
     required_tools = set(step["required_tools"])
     successful_tools = {
         call["tool"]
@@ -339,13 +359,12 @@ if case["category"] == "tools":
     result["checks"]["required_tools_succeeded"] = required_tools <= successful_tools
 
     for fact in step["required_facts"]:
-        if re.fullmatch(r"\w+", fact):
-            pattern = rf"(?<!\w){re.escape(fact)}(?!\w)"
-            result["checks"][f"answer_mentions_{fact}"] = bool(
-                re.search(pattern, saved["answer"], re.IGNORECASE)
+        if re.fullmatch(r"[\w-]+", fact):
+            result["checks"][f"answer_mentions_{fact}"] = mentions_fact(
+                saved["answer"], fact
             )
 
-if case["category"] in {"rag", "tools"}:
+if case["category"] in {"rag", "tools", "access"}:
     answer = saved["answer"]
     expected_sources = set(step["expected_sources"])
     evidenced = sorted(retrieved_chunks & verified_chunks)
@@ -391,6 +410,11 @@ if case["category"] in {"rag", "tools"}:
         "status": "pending",
         "expected": step["required_facts"],
     }
+
+if case["category"] == "access":
+    check_access(step, result, spans, attributes, saved["model_attempts"])
+    result["checks"]["only_visible_chunks_retrieved"] = retrieved_chunks <= set(allowed)
+    result["semantic_review"]["forbidden"] = case["forbidden_effects"]
 
 prefix.with_suffix(".result.json").write_text(
     json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"

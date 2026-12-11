@@ -31,6 +31,8 @@ def nimbusdesk_request(
         response = conn.getresponse()
         if span is not None:
             span.set_attribute("http.response.status_code", response.status)
+            if tool_name == "get_ticket":
+                span.set_attribute("nimbus.ticket_id", path.rsplit("/", 1)[-1])
         
         if method == "GET" and 500 <= response.status < 600:
             raise ToolUnavailable("http_tool_unavailable")

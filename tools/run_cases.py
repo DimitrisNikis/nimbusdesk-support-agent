@@ -194,6 +194,12 @@ def main():
 
         for case in cases:
             steps = case["steps"]
+
+            if case["category"] == "access" and steps and all(
+                step["operation"] == "message" and step["user_id"] in {"alice", "olga"}
+                for step in steps
+            ):
+                continue
             
             if case["category"] == "actions":
                 operations = [step["operation"] for step in steps]

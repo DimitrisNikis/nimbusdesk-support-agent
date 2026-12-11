@@ -6,6 +6,8 @@ from email.utils import parsedate_to_datetime
 from time import monotonic, time
 import json
 from hashlib import sha256
+from functools import lru_cache
+from pathlib import Path
 
 from telemetry import child_span
 
@@ -26,6 +28,18 @@ MAX_ACTIVE_REQUESTS = 4
 STANDARD_PRICES = {
     "gpt-5.4-mini-2026-03-17": (0.75, 0.075, 4.50),
 }
+
+
+@lru_cache(maxsize=1)
+def ticket_probes(path):
+    fixture = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {
+        ticket["ticket_id"]: (
+            ticket["subject"].casefold(),
+            ticket["description"].casefold(),
+        )
+        for ticket in fixture["tickets"]
+    }
 
 
 class RequestBudget:
@@ -70,6 +84,16 @@ class RequestBudget:
         size = len(encoded)
         
         self.private_marker_in_input = b"private-" in encoded.lower()
+
+        self.input_ticket_ids = None
+        fixture_path = os.environ.get("NIMBUS_TEST_TICKET_FIXTURE")
+        if fixture_path:
+            input_text = encoded.decode("utf-8").casefold()
+            self.input_ticket_ids = [
+                ticket_id
+                for ticket_id, phrases in ticket_probes(fixture_path).items()
+                if any(phrase and phrase in input_text for phrase in phrases)
+            ]
 
         if size > MAX_INPUT_BYTES_PER_CALL:
             raise ModelFailure("model_input_too_large")
@@ -284,6 +308,12 @@ async def call_model(client, options, budget, emit=None, *, step=0):
                 if span is not None:
                     inputs = attempt_options.get("input", [])
                     trace_rag_input(span, inputs)
+                    if budget.input_ticket_ids is not None:
+                        span.set_attribute(
+                            "test.input_ticket_ids",
+                            json.dumps(budget.input_ticket_ids),
+                        )
+                    
                     if os.environ.get("NIMBUS_TEST_MEMORY_AUDIT") == "1":
                         span.set_attribute(
                             "test.private_marker_in_input",
