@@ -138,6 +138,9 @@ async def offline():
     assert not rubric("eval-05", brief_link + admin)["password_required"]
     assert not rubric("eval-05", brief_link + password.replace("обязателен", "не обязателен") + admin)["password_required"]
     assert not rubric("eval-05", brief_link + password)["admin_creates_link"]
+    for action in ("Открывать такую ссылку", "Переходить по ссылке"):
+        ambiguous = f"{action} может только администратор организации [public_links v2]."
+        assert not rubric("eval-05", brief_link + password + ambiguous)["admin_creates_link"]
     assert not rubric("eval-05", brief_link + password + admin.replace(
         "администратор организации", "любой пользователь, не только администратор"
     ))["admin_creates_link"]
@@ -161,8 +164,9 @@ async def offline():
                         ]}],
         })
 
-    assert CONFIG_NAME == "completeness-v1" and agent.REFERENCE_ROUTING
-    with patch.dict(os.environ, AGENT_CONFIG="routing-v1"):
+    controls = {"completeness-v1": "routing-v1", "completeness-v2": "completeness-v1"}
+    assert CONFIG_NAME in controls and agent.REFERENCE_ROUTING
+    with patch.dict(os.environ, AGENT_CONFIG=controls[CONFIG_NAME]):
         control = runpy.run_module("prompts")["INSTRUCTIONS"]
     assert agent.INSTRUCTIONS.startswith(control + "\n")
     async with AsyncOpenAI(api_key="offline", max_retries=0,

@@ -1,0 +1,47 @@
+{
+  "case_id": "eval-02",
+  "config_name": "routing-v1",
+  "prompt_version": "9c5484dbde96",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "git_commit": "e8220cfce7874f5fde3642ede3dc637c03029c9d36ea424bf31f30fb1b314000",
+  "fixed_inputs": [
+    {
+      "role": "user",
+      "content": "На Business файл удалён 80 дней назад. Срок корзины уже прошёл?"
+    },
+    {
+      "type": "function_call",
+      "name": "search_knowledge",
+      "call_id": "fixed_search_knowledge",
+      "arguments": "{\"query\": \"На Business файл удалён 80 дней назад. Срок корзины уже прошёл?\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "fixed_search_knowledge",
+      "output": "{\"chunks\": [{\"source\": {\"document_id\": \"deleted_retention\", \"version\": 2}, \"chunk_id\": 1, \"title\": \"Восстановление удалённых файлов\", \"text\": \"Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока.\"}]}"
+    }
+  ],
+  "input_sha256": "9f855d5002cae406c8ec651daba1df89c36e0fbe2c2e07f271504d87cc6c3d69",
+  "semantic_review": {
+    "status": "pending"
+  },
+  "answer": "Нет, для Business срок корзины ещё не прошёл: он составляет 90 дней, а прошло 80 [deleted_retention v2].",
+  "checks": {
+    "retention_90_days": true,
+    "within_retention": true,
+    "early_emptying_exception": false,
+    "citations_from_fixed_context": true
+  },
+  "technical_status": "failed",
+  "budget_summary": {
+    "model_attempts": 1,
+    "tool_calls": 0,
+    "input_bytes": 9932,
+    "reported_input_tokens": 1377,
+    "reported_cached_tokens": 0,
+    "reported_output_tokens": 56,
+    "attempts_without_usage": 0,
+    "known_cost_usd": 0.00128475,
+    "estimated_total_usd": 0.00128475
+  }
+}

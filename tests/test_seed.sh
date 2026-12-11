@@ -212,7 +212,7 @@ done
 docker compose run --rm --no-deps -T \
     -e OPENAI_API_KEY= -e AGENT_CONFIG=routing-v1 rag python - < tests/check_reference_routing.py
 docker compose run --rm --no-deps -T \
-    -e OPENAI_API_KEY= -e AGENT_CONFIG=completeness-v1 -v "$PWD/data:/fixtures:ro" \
+    -e OPENAI_API_KEY= -e AGENT_CONFIG=completeness-v2 -v "$PWD/data:/fixtures:ro" \
     rag python - < tests/check_completeness.py
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 docker compose exec -T nimbusdesk python - < tests/check_lost_response.py

@@ -40,7 +40,7 @@ SOURCE_GUIDANCE = (
 )
 
 CONFIG_NAME = os.environ.get("AGENT_CONFIG", "baseline")
-REFERENCE_ROUTING = CONFIG_NAME in {"routing-v1", "completeness-v1"}
+REFERENCE_ROUTING = CONFIG_NAME in {"routing-v1", "completeness-v1", "completeness-v2"}
 
 if CONFIG_NAME == "baseline":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS
@@ -55,7 +55,7 @@ elif REFERENCE_ROUTING:
 else:
     raise ValueError(f"Unknown AGENT_CONFIG: {CONFIG_NAME!r}")
 
-if CONFIG_NAME == "completeness-v1":
+if CONFIG_NAME in {"completeness-v1", "completeness-v2"}:
     INSTRUCTIONS += (
         "\nНачни с прямого ответа. По приведённым источникам проверь, при каких условиях "
         "этот вывод верен именно для пользователя. Кратко укажи применимое локальное "
@@ -63,6 +63,13 @@ if CONFIG_NAME == "completeness-v1":
         "Если исключение может изменить вывод в описанной ситуации, назови его. "
         "Включай только относящиеся к вопросу условия. Рядом с каждым укажи источник, "
         "в котором оно прямо сформулировано."
+    )
+
+if CONFIG_NAME == "completeness-v2":
+    INSTRUCTIONS += (
+        "\nОбъясняя полномочия роли, назови конкретное действие глаголом из источника. "
+        "Если пользователь описал действие неоднозначно, сохрани точное различие "
+        "между операциями, права на которые могут отличаться."
     )
 
 PROMPT_VERSION = sha256(INSTRUCTIONS.encode("utf-8")).hexdigest()[:12]
