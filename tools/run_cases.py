@@ -43,6 +43,8 @@ def print_checks(data, labels, indent):
 
 def print_case(case):
     print(f"\n{case['case_id']} | {case['title']} | {case['category']}")
+    if "failure_mode" in case:
+        print(f"  Какую ошибку проверяем — {case['failure_mode']}")
     print(f"  Начальное состояние — {case['reset']}")
     if case["fault"]:
         fault = case["fault"]
@@ -173,7 +175,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--run", action="store_true")
-    parser.add_argument("--split", choices=["dev", "eval"], default="dev")
+    parser.add_argument("--split", choices=["dev", "eval", "custom"], default="dev")
     parser.add_argument("--case", dest="case_ids", nargs="+", help="Один или несколько ID")
     args = parser.parse_args()
 

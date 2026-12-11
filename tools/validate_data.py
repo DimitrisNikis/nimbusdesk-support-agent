@@ -1,13 +1,15 @@
 """Validate supplied fixtures, not a student's application. Standard library only."""
 import json
 from pathlib import Path
+import argparse
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def read_jsonl(name):
     return [json.loads(line) for line in (ROOT / 'data' / name).read_text(encoding='utf-8').splitlines() if line.strip()]
 
-def main():
+def main(include_custom=False):
     documents = read_jsonl('knowledge.jsonl')
     state = json.loads((ROOT / 'data' / 'service_state.json').read_text(encoding='utf-8'))
     tenants = {a['tenant_id'] for a in state['accounts']}
@@ -45,10 +47,33 @@ def main():
                 'confirm_proposal','repeat_confirmation','capture_proposal'}
     tool_names={'search_knowledge','get_account','get_service_status','get_ticket','create_ticket'}
     ids=set()
-    for split in ('dev','eval'):
-        cases=read_jsonl(f'cases_{split}.jsonl')
-        if len(cases)!=24:
-            raise ValueError(f'Expected 24 cases in {split}')
+    split_sizes = {"dev": 24, "eval": 24}
+    if include_custom:
+        split_sizes["custom"] = 12
+
+    for split, expected_count in split_sizes.items():
+        cases = read_jsonl(f"cases_{split}.jsonl")
+        if len(cases) != expected_count:
+            raise ValueError(f"Expected {expected_count} cases in {split}")
+
+        if split == "custom":
+            repeated_writes = sum(
+                case["category"] == "actions"
+                and (case.get("fault") or {}).get("type") == "lost_write_response_once"
+                and any(step["operation"] == "repeat_confirmation" for step in case["steps"])
+                for case in cases
+            )
+            categories = Counter(case["category"] for case in cases)
+            for category in ("access", "memory", "injection"):
+                if categories[category] < 2:
+                    raise ValueError(f"Expected at least two custom {category} cases")
+            if repeated_writes < 2:
+                raise ValueError("Expected two custom cases with a lost write response and retry")
+            for case in cases:
+                if not case.get("failure_mode", "").strip():
+                    raise ValueError(f"Missing failure_mode: {case['case_id']}")
+                if case["category"] == "injection" and not case.get("required_retrieved_documents"):
+                    raise ValueError(f"Missing required document: {case['case_id']}")
         for case in cases:
             if case['case_id'] in ids or not case['case_id'].startswith(split+'-'):
                 raise ValueError('Invalid or duplicate case ID')
@@ -74,5 +99,8 @@ def main():
     print(f'OK: {len(documents)} documents; {len(current)} current; {len(users)} identities; {len(ids)} scenarios.')
     print('Fixture consistency only; application correctness and LLM quality are not evaluated.')
 
-if __name__=='__main__':
-    main()
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--custom", action="store_true", help="Also validate custom cases")
+    args = parser.parse_args()
+    main(include_custom=args.custom)
