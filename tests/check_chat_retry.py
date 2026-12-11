@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
-from threading import Event, Thread
+from threading import Event, Thread, BoundedSemaphore
 from uuid import uuid4
 
 from history import connect_history
@@ -27,7 +27,7 @@ def fake_turn(question, dialog_id, token, user_id, history, db, *, emit, budget=
     return answer, []
 
 
-def post(address, text):
+def post(address, text, request_key=key):
     with closing(HTTPConnection(*address, timeout=15)) as client:
         client.request(
             "POST",
@@ -36,7 +36,7 @@ def post(address, text):
             headers={
                 "Authorization": "Bearer test-alice",
                 "Content-Type": "application/json",
-                "Idempotency-Key": key,
+                "Idempotency-Key": request_key,
             },
         )
         response = client.getresponse()
@@ -47,7 +47,11 @@ def post(address, text):
         )
 
 
-with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
+class OneSlotHandler(AgentHandler):
+    slots = BoundedSemaphore(1)
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), OneSlotHandler) as server:
     server.run_turn = fake_turn
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -56,6 +60,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
             first = pool.submit(post, server.server_address, question)
             try:
                 assert entered.wait(timeout=10), "Generator did not start"
+                other_key = str(uuid4())
+                busy_status, _, busy_body = post(
+                    server.server_address, "Второй независимый запрос", other_key
+                )
+                assert busy_status == 429, (busy_status, busy_body)
+                assert json.loads(busy_body) == {"error": "agent_busy"}, busy_body
                 status, request_id, body = post(server.server_address, question)
                 assert status == 409, (status, body)
                 assert json.loads(body) == {
@@ -101,6 +111,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
         assert turns == [(1, question, answer)], turns
         print(f"PASS: replay returned {first_id}; one generation and one saved turn")
         print("PASS: running duplicate and changed question returned distinct 409 errors")
+        
+        status, _, body = post(server.server_address, "Второй независимый запрос", other_key)
+        assert status == 200 and "event: completed\n" in body, (status, body)
+        assert len(generations) == 2, generations
+        print("PASS: overload returns 429; the same key succeeds after a slot is released")
     finally:
         release.set()
         server.shutdown()

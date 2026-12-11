@@ -162,7 +162,7 @@ for test_file in tests/check_stream_cancel.py tests/check_chat_retry.py; do
         nimbusdesk python - < "$test_file"
 done
 docker compose build rag
-for test_file in tests/check_llm_faults.py tests/check_tool_faults.py; do
+for test_file in tests/check_llm_faults.py tests/check_tool_faults.py tests/check_budgets.py; do
     docker compose run --rm --no-deps -T \
         -e OPENAI_API_KEY= rag python - < "$test_file"
 done

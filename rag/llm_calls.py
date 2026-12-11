@@ -2,10 +2,25 @@ import asyncio
 import math
 from email.utils import parsedate_to_datetime
 from time import monotonic, time
+import json
 
 
 class ModelFailure(RuntimeError):
     pass
+
+
+MAX_MODEL_ATTEMPTS = 5
+MAX_TOOL_CALLS = 2
+MAX_INPUT_BYTES_PER_CALL = 64 * 1024
+MAX_INPUT_BYTES_PER_REQUEST = 192 * 1024
+MAX_OUTPUT_PER_CALL = 1000
+MAX_OUTPUT_PER_REQUEST = 3000
+MAX_ACTIVE_REQUESTS = 4
+
+# USD за 1 млн токенов: обычный вход, кешированный вход, выход.
+STANDARD_PRICES = {
+    "gpt-5.4-mini-2026-03-17": (0.75, 0.075, 4.50),
+}
 
 
 class RequestBudget:
@@ -14,12 +29,105 @@ class RequestBudget:
         self.attempt_seconds = attempt_seconds
         self.retries_left = retries
         self.text_sent = False
+        self.model_attempts = 0
+        self.input_bytes = 0
+        self.output_left = MAX_OUTPUT_PER_REQUEST
+        self.tool_calls = set()
+        self.usage_calls = 0
+        self.input_tokens = 0
+        self.cached_tokens = 0
+        self.output_tokens = 0
+        self.priced_calls = 0
+        self.known_cost_usd = 0.0
 
     def remaining(self):
         left = self.deadline - monotonic()
         if left <= 0:
             raise ModelFailure("request_deadline_exceeded")
         return left
+
+    def reserve_attempt(self, options):
+        self.remaining()
+        if self.model_attempts >= MAX_MODEL_ATTEMPTS:
+            raise ModelFailure("model_attempt_limit")
+
+        content = {
+            key: options[key]
+            for key in ("instructions", "input", "tools")
+            if key in options
+        }
+        encoded = json.dumps(
+            content,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            default=lambda item: item.model_dump(mode="json", exclude_none=True),
+        ).encode("utf-8")
+        size = len(encoded)
+
+        if size > MAX_INPUT_BYTES_PER_CALL:
+            raise ModelFailure("model_input_too_large")
+        if self.input_bytes + size > MAX_INPUT_BYTES_PER_REQUEST:
+            raise ModelFailure("request_input_budget_exceeded")
+
+        cap = min(
+            options.get("max_output_tokens", MAX_OUTPUT_PER_CALL),
+            MAX_OUTPUT_PER_CALL,
+            self.output_left,
+        )
+        if cap < 16:
+            raise ModelFailure("request_output_budget_exceeded")
+
+        self.model_attempts += 1
+        self.input_bytes += size
+        self.output_left -= cap
+        return cap
+
+    def record_usage(self, model, usage, cap):
+        if usage is None:
+            return
+
+        inp = usage.input_tokens
+        out = usage.output_tokens
+        details = getattr(usage, "input_tokens_details", None)
+        cached = getattr(details, "cached_tokens", 0) or 0
+
+        self.usage_calls += 1
+        self.input_tokens += inp
+        self.cached_tokens += cached
+        self.output_tokens += out
+        self.output_left += max(0, cap - out)
+
+        prices = STANDARD_PRICES.get(model)
+        if prices is not None:
+            regular_rate, cached_rate, output_rate = prices
+            self.known_cost_usd += (
+                (inp - cached) * regular_rate
+                + cached * cached_rate
+                + out * output_rate
+            ) / 1_000_000
+            self.priced_calls += 1
+
+    def start_tool(self, name, arguments):
+        signature = (name, json.dumps(arguments, sort_keys=True, ensure_ascii=False))
+        if signature in self.tool_calls:
+            raise ModelFailure("repeated_tool_call")
+        if len(self.tool_calls) >= MAX_TOOL_CALLS:
+            raise ModelFailure("tool_call_limit")
+        self.tool_calls.add(signature)
+
+    def summary(self):
+        cost = round(self.known_cost_usd, 8)
+        return {
+            "model_attempts": self.model_attempts,
+            "tool_calls": len(self.tool_calls),
+            "input_bytes": self.input_bytes,
+            "reported_input_tokens": self.input_tokens,
+            "reported_cached_tokens": self.cached_tokens,
+            "reported_output_tokens": self.output_tokens,
+            "attempts_without_usage": self.model_attempts - self.usage_calls,
+            "known_cost_usd": cost,
+            "estimated_total_usd": cost if self.priced_calls == self.model_attempts else None,
+        }
 
 
 def retry_after(headers):
@@ -83,11 +191,15 @@ async def call_model(client, options, budget, emit=None):
 
     while True:
         timeout = min(budget.attempt_seconds, budget.remaining())
+        cap = budget.reserve_attempt(options)
+        attempt_options = {**options, "max_output_tokens": cap}
         delay_hint = None
 
         try:
             async with asyncio.timeout(timeout):
-                result = await one_attempt(client, options, timeout, budget, emit)
+                result = await one_attempt(client, attempt_options, timeout, budget, emit)
+            response, _ = result
+            budget.record_usage(options["model"], getattr(response, "usage", None), cap)
             budget.remaining()
             return result
 

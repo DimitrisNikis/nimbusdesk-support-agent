@@ -61,7 +61,7 @@ def save_turn(db, user_id, dialog_id, turn_no, question, answer):
     )
 
 
-def register_request(user_id, requested_dialog_id, question, key):
+def register_request(user_id, requested_dialog_id, question, key, *, on_new=None):
     request_id = uuid4()
     dialog_id = requested_dialog_id or uuid4()
 
@@ -87,6 +87,8 @@ def register_request(user_id, requested_dialog_id, question, key):
         )
         created = cur.fetchone()
         if created is not None:
+            if on_new is not None:
+                on_new()
             return "new", created
 
         cur.execute(
@@ -107,15 +109,17 @@ def register_request(user_id, requested_dialog_id, question, key):
     return existing["status"], existing
 
 
-def finish_request(db, request_id, status, first_text_ms, turn_no=None):
+def finish_request(db, request_id, status, first_text_ms, turn_no=None, *, budget=None):
+    summary = json.dumps(budget.summary()) if budget is not None else None
     db.execute(
         """
         UPDATE agent.requests
         SET status = %s,
             finished_at = clock_timestamp(),
             first_text_ms = %s,
-            turn_no = %s
+            turn_no = %s,
+            budget_summary = %s::jsonb
         WHERE request_id = %s AND status = 'running'
         """,
-        (status, first_text_ms, turn_no, request_id),
+        (status, first_text_ms, turn_no, summary, request_id),
     )

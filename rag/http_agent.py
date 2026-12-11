@@ -2,10 +2,12 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from time import perf_counter
 from uuid import UUID, uuid4
+from contextlib import ExitStack
+from threading import BoundedSemaphore
 
 from history import connect_history, finish_request, register_request, save_turn, start_turn
 from nimbusdesk_client import nimbusdesk_request
-from llm_calls import ModelFailure, RequestBudget
+from llm_calls import MAX_ACTIVE_REQUESTS, ModelFailure, RequestBudget
 from tool_errors import InvalidToolCall, ToolUnavailable
 
 
@@ -13,22 +15,34 @@ class ClientGone(Exception):
     pass
 
 
+class ServerBusy(Exception):
+    pass
+
+
 class AgentHandler(BaseHTTPRequestHandler):
+    slots = BoundedSemaphore(MAX_ACTIVE_REQUESTS)
+    
     def send_json(self, status, payload):
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         try:
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("X-Request-ID", payload["request_id"])
+            if payload.get("request_id"):
+                self.send_header("X-Request-ID", payload["request_id"])
+            if status == 429:
+                self.send_header("Retry-After", "1")
             self.end_headers()
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
     
     def do_POST(self):
+        with ExitStack() as cleanup:
+            self.handle_chat(cleanup)
+
+    def handle_chat(self, cleanup):
         started = perf_counter()
-        
         budget = RequestBudget()
 
         if self.path != "/chat":
@@ -73,8 +87,18 @@ class AgentHandler(BaseHTTPRequestHandler):
                 self.send_error(400, "Invalid Idempotency-Key")
                 return
 
+        def reserve_slot():
+            if not self.slots.acquire(blocking=False):
+                raise ServerBusy
+            cleanup.callback(self.slots.release)
+
         try:
-            action, record = register_request(user_id, requested_dialog_id, question, key)
+            action, record = register_request(
+                user_id, requested_dialog_id, question, key, on_new=reserve_slot
+            )
+        except ServerBusy:
+            self.send_json(429, {"error": "agent_busy"})
+            return
         except Exception as error:
             print(f"REGISTER FAILED: {type(error).__name__}", flush=True)
             self.send_error(503, "Request storage unavailable")
@@ -149,17 +173,17 @@ class AgentHandler(BaseHTTPRequestHandler):
                 budget.remaining()
                 
                 save_turn(db, user_id, dialog_id, turn, question, answer)
-                finish_request(db, request_id, "completed", first_text_ms, turn)
+                finish_request(db, request_id, "completed", first_text_ms, turn, budget=budget)
 
         except ClientGone:
             with connect_history() as db:
-                finish_request(db, request_id, "cancelled", first_text_ms)
+                finish_request(db, request_id, "cancelled", first_text_ms, budget=budget)
             print(f"CANCELLED: {request_id}", flush=True)
             return
 
         except Exception as error:
             with connect_history() as db:
-                finish_request(db, request_id, "failed", first_text_ms)
+                finish_request(db, request_id, "failed", first_text_ms, budget=budget)
             print(f"FAILED: {request_id} {type(error).__name__}", flush=True)
             try:
                 known_error = isinstance(error, (ModelFailure, ToolUnavailable, InvalidToolCall))

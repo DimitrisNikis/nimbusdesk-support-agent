@@ -7,8 +7,7 @@ import asyncio
 
 from openai import AsyncOpenAI
 
-from llm_calls import RequestBudget, call_model
-
+from llm_calls import MAX_OUTPUT_PER_CALL, MAX_TOOL_CALLS, RequestBudget, call_model
 from search import search_knowledge
 from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 from history import connect_history, save_turn, start_turn
@@ -308,11 +307,11 @@ async def model_step(client, inputs, step, emit, budget):
         "instructions": INSTRUCTIONS,
         "input": inputs,
         "tools": TOOLS,
-        "tool_choice": "auto" if step < 2 else "none",
+        "tool_choice": "auto" if step < MAX_TOOL_CALLS else "none",
         "parallel_tool_calls": False,
         "reasoning": {"effort": "low"},
         "include": ["reasoning.encrypted_content"],
-        "max_output_tokens": 1000,
+        "max_output_tokens": MAX_OUTPUT_PER_CALL,
         "store": False,
     }
 
@@ -362,7 +361,7 @@ async def _run_turn(
     sources = set()
     prepared = None
 
-    for step in range(3):
+    for step in range(MAX_TOOL_CALLS + 1):
         response, step_text = await model_step(client, inputs, step, emit, budget)
 
         if response.status != "completed":
@@ -375,8 +374,8 @@ async def _run_turn(
                 raise ValueError("The model returned an empty answer.")
             break
 
-        if len(calls) != 1 or step == 2:
-            raise ValueError("Unexpected number of tool calls.")
+        if len(calls) != 1:
+            raise InvalidToolCall("invalid_tool_call_count")
 
         call = calls[0]
         if emit is not None and step_text.strip():
@@ -384,6 +383,8 @@ async def _run_turn(
 
         budget.remaining()
         tool_args = parse_tool_call(call.name, call.arguments)
+        
+        budget.start_tool(call.name, tool_args)
 
         if emit is not None:
             emit("tool_started", {"tool": call.name})

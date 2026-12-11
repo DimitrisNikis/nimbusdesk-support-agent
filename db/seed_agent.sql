@@ -68,3 +68,8 @@ ALTER TABLE agent.requests
 
 CREATE UNIQUE INDEX IF NOT EXISTS requests_user_idempotency_idx
 ON agent.requests (user_id, idempotency_key);
+
+ALTER TABLE agent.requests
+    ADD COLUMN IF NOT EXISTS budget_summary jsonb;
+
+GRANT UPDATE (budget_summary) ON agent.requests TO agent_app;
