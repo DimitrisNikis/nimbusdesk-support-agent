@@ -252,7 +252,7 @@ def main():
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--run", action="store_true")
     parser.add_argument("--split", choices=["dev", "eval", "custom"], default="dev")
-    parser.add_argument("--config", choices=["baseline", "candidate"], default="baseline")
+    parser.add_argument("--config", choices=["baseline", "candidate", "routing-v1"], default="baseline")
     parser.add_argument("--case", dest="case_ids", nargs="+", help="Один или несколько ID")
     args = parser.parse_args()
 

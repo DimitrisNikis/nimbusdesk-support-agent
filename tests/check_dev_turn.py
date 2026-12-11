@@ -321,6 +321,7 @@ if "NIMBUS_EVAL_SPLIT" in os.environ:
     frozen_prompts = {
         "baseline": "5ce3cc44de06",
         "candidate": "25fa10897bda",
+        "routing-v1": "9c5484dbde96",
     }
     model_prompts = [
         attributes(span).get("openai.prompt_version")

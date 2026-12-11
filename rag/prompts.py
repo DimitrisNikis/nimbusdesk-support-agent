@@ -45,6 +45,12 @@ if CONFIG_NAME == "baseline":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS
 elif CONFIG_NAME == "candidate":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + "\n" + SOURCE_GUIDANCE
+elif CONFIG_NAME == "routing-v1":
+    INSTRUCTIONS = BASELINE_INSTRUCTIONS + (
+        "\nИдентификатор NOTE с дефисом и номером обозначает заметку базы знаний. "
+        "Ищи её через search_knowledge, сохраняя идентификатор в поисковом запросе. "
+        "Для чтения обращения с номером T и цифрами или T-UUID вызывай get_ticket."
+    )
 else:
     raise ValueError(f"Unknown AGENT_CONFIG: {CONFIG_NAME!r}")
 

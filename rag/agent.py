@@ -15,7 +15,7 @@ from memory import forget, recall_memory, remember
 from tool_errors import InvalidToolCall
 from encoder import MODEL_ID
 from telemetry import child_span
-from prompts import INSTRUCTIONS, INSUFFICIENT_EVIDENCE
+from prompts import CONFIG_NAME, INSTRUCTIONS, INSUFFICIENT_EVIDENCE
 
 
 SEARCH_TOOL = {
@@ -162,6 +162,30 @@ TOOLS = [
 TOOL_PARAMS = {tool["name"]: tool["parameters"] for tool in TOOLS}
 
 
+REFERENCE = re.compile(
+    r"(?<![\w-])(?:NOTE-[0-9]+|T[0-9]+|"
+    r"T-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])", re.I
+)
+READ_REQUEST = re.compile(
+    r"^\s*(?:пожалуйста[,\s]+)?(?:прочитай|покажи|найди|разбери|перескажи|"
+    r"открой|проверь|что\s+(?:в|с)|какой\s+статус)\b", re.I
+)
+
+
+def reference_lookup(question):
+    refs = {m.group().upper() for m in REFERENCE.finditer(question)}
+    if len(refs) != 1:
+        return None
+    if not (READ_REQUEST.match(question) or REFERENCE.fullmatch(question.strip())):
+        return None
+    ref = refs.pop()
+    if ref.startswith("NOTE-"):
+        return "search_knowledge", ref
+    if ref.startswith("T-"):
+        ref = "T-" + ref[2:].lower()
+    return "get_ticket", ref
+
+
 def parse_tool_call(name, raw_arguments):
     if not isinstance(name, str) or name not in TOOL_PARAMS:
         raise InvalidToolCall("unknown_tool")
@@ -190,6 +214,11 @@ def parse_tool_call(name, raw_arguments):
 
     if name == "get_ticket" and not re.fullmatch(
         r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", arguments["ticket_id"]
+    ):
+        raise InvalidToolCall("invalid_tool_arguments")
+
+    if CONFIG_NAME == "routing-v1" and name == "get_ticket" and re.fullmatch(
+        r"NOTE-[0-9]+", arguments["ticket_id"], re.I
     ):
         raise InvalidToolCall("invalid_tool_arguments")
 
@@ -285,7 +314,7 @@ def main():
     print(f"PASS: tools={', '.join(used_tools) or 'none'}")
 
 
-async def model_step(client, inputs, step, emit, budget):
+async def model_step(client, inputs, step, emit, budget, *, lookup=None):
     options = {
         "model": os.environ["OPENAI_MODEL"],
         "instructions": INSTRUCTIONS,
@@ -298,6 +327,8 @@ async def model_step(client, inputs, step, emit, budget):
         "max_output_tokens": MAX_OUTPUT_PER_CALL,
         "store": False,
     }
+    if lookup is not None:
+        options["tool_choice"] = {"type": "function", "name": lookup[0]}
 
     return await call_model(client, options, budget, emit, step=step + 1)
 
@@ -346,12 +377,15 @@ async def _run_turn(
     prepared = None
 
     for step in range(MAX_TOOL_CALLS + 1):
-        response, step_text = await model_step(client, inputs, step, emit, budget)
+        lookup = reference_lookup(question) if CONFIG_NAME == "routing-v1" and step == 0 else None
+        response, step_text = await model_step(client, inputs, step, emit, budget, lookup=lookup)
 
         if response.status != "completed":
             raise ValueError(f"Model response status: {response.status}")
 
         calls = [item for item in response.output if item.type == "function_call"]
+        if lookup is not None and (len(calls) != 1 or calls[0].name != lookup[0]):
+            raise InvalidToolCall("expected_reference_lookup")
         if not calls:
             answer = step_text.strip()
             if not answer:
@@ -367,6 +401,14 @@ async def _run_turn(
 
         budget.remaining()
         tool_args = parse_tool_call(call.name, call.arguments)
+        if lookup is not None:
+            tool, ref = lookup
+            if tool == "get_ticket":
+                if tool_args["ticket_id"].upper() != ref.upper():
+                    raise InvalidToolCall("invalid_tool_arguments")
+                tool_args["ticket_id"] = ref
+            elif {m.group().upper() for m in REFERENCE.finditer(tool_args["query"])} != {ref}:
+                tool_args["query"] = question
         
         budget.start_tool(call.name, tool_args)
 

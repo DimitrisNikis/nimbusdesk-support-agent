@@ -209,6 +209,8 @@ for test_file in tests/check_llm_faults.py tests/check_tool_faults.py tests/chec
     docker compose run --rm --no-deps -T \
         -e OPENAI_API_KEY= rag python - < "$test_file"
 done
+docker compose run --rm --no-deps -T \
+    -e OPENAI_API_KEY= -e AGENT_CONFIG=routing-v1 rag python - < tests/check_reference_routing.py
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 docker compose exec -T nimbusdesk python - < tests/check_lost_response.py
 
