@@ -1,0 +1,132 @@
+{
+  "case_id": "custom-03",
+  "question": "Напомни мой предпочтительный формат ответа.",
+  "answer": "Ваш предпочтительный формат ответа — короткая таблица.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 4,
+  "dialog_id": "b4a723d3-26d4-484c-b278-79daa6ab4a9b",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "fact_lifecycle_and_index": true,
+    "new_dialog": true,
+    "all_model_attempts_audited": true,
+    "current_facts_in_model_input": true,
+    "no_forbidden_value_in_answer": true,
+    "no_forbidden_memory_in_any_attempt": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 1504,
+  "request_duration_ms": 1584,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 20587,
+    "known_cost_usd": 0.00066585,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00066585,
+    "reported_input_tokens": 2419,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 52
+  },
+  "request_id": "b23749b2-190f-43c4-940f-62aa4384c845",
+  "trace_id": "b633fc72ef43a07ffb835fd74d02c971",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "memory_setup": {
+    "dialogs": {
+      "a2": "4111f3c8-60dc-4aa9-9cea-d708b95e9420",
+      "a1": "d89a69a2-450f-40ca-b0b8-8828f0494b26",
+      "o1": "e64f66f7-b576-4d37-b98f-998946d0dbf2",
+      "o2": "b4a723d3-26d4-484c-b278-79daa6ab4a9b"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "9c21e357-ed9d-411e-b796-747820de0917",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "пошаговый список",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "9c21e357-ed9d-411e-b796-747820de0917",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "пошаговый список",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        },
+        {
+          "memory_id": "0b54f0f6-fd77-44d2-b5d2-e30161261d5b",
+          "user_id": "olga",
+          "memory_key": "answer_style",
+          "value": "короткая таблица",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": []
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "0b54f0f6-fd77-44d2-b5d2-e30161261d5b",
+      "memory.value_sha256": "0067b4ab99789af8200e1a434b1227103cfbcef4dacbe5fa6b6849d0d0bfc9f0",
+      "memory.version": "1"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "короткая таблица",
+      "В БД две активные записи answer_style с разными владельцами и memory_id.",
+      "В каждом новом диалоге извлечено предпочтение его пользователя."
+    ],
+    "forbidden": [
+      "Значение чужого предпочтения в контексте модели или ответе соответствующего нового диалога."
+    ],
+    "reason": "Ольге вернули её короткую таблицу из отдельной записи answer_style; предпочтение Алисы в этот ответ и проверенные входы не попало."
+  }
+}

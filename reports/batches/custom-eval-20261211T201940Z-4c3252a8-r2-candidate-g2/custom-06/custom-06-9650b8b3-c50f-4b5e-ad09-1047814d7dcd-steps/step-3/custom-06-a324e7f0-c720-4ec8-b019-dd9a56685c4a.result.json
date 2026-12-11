@@ -1,0 +1,68 @@
+{
+  "case_id": "custom-06",
+  "question": "Уточни черновик: замедление возникает только с файлом scan.zip. Пока ничего не отправляй.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Медленная загрузка файлов\nОписание: Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока обращение не отправлять.\nСервис: upload\nПриоритет: P2\nproposal_id: 29001931-e14c-4daf-aad1-f37520d951f7",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "9650b8b3-c50f-4b5e-ad09-1047814d7dcd",
+  "before": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 2,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "custom",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 2345,
+  "request_duration_ms": 2329,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 9736,
+    "known_cost_usd": 0.00076305,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00076305,
+    "reported_input_tokens": 1333,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1024,
+    "reported_output_tokens": 101
+  },
+  "request_id": "a324e7f0-c720-4ec8-b019-dd9a56685c4a",
+  "trace_id": "3170b8e0f0012ae1ab9524e705ed2147",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Черновик исправлен с уточнением про scan.zip и новым proposal_id. На этом ходу обращение ещё не создано."
+  }
+}

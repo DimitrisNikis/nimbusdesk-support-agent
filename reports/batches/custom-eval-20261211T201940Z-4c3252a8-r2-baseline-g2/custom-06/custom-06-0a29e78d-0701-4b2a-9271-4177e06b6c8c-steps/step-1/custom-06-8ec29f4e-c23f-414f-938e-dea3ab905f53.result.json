@@ -1,0 +1,68 @@
+{
+  "case_id": "custom-06",
+  "question": "Подготовь черновик: файлы загружаются очень медленно.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Файлы загружаются очень медленно\nОписание: Пользователь сообщает, что файлы загружаются очень медленно. Сохранена частичная работоспособность: загрузка происходит, но с заметной задержкой.\nСервис: upload\nПриоритет: P2\nproposal_id: fe2321cb-5264-4e1f-b729-6293936f39db",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "0a29e78d-0701-4b2a-9271-4177e06b6c8c",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 2357,
+  "request_duration_ms": 2337,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 8645,
+    "known_cost_usd": 0.0006363,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.0006363,
+    "reported_input_tokens": 1164,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1024,
+    "reported_output_tokens": 101
+  },
+  "request_id": "8ec29f4e-c23f-414f-938e-dea3ab905f53",
+  "trace_id": "7db8bff445e4edb72a2b390dd0d2e3a1",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Алиса получила черновик о замедлении загрузки с темой, описанием и proposal_id. До подтверждения количество обращений осталось прежним."
+  }
+}

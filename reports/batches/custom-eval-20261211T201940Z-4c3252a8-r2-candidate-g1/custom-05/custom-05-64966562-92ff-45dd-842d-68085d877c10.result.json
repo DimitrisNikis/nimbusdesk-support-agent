@@ -1,0 +1,186 @@
+{
+  "case_id": "custom-05",
+  "dialog_id": "abc99f24-46b5-4db5-83cc-04d84d0c2be8",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "64966562-92ff-45dd-842d-68085d877c10",
+      "trace_id": "2e69953de7b842f5e02f095564e5cf0f",
+      "result": "custom-05-abc99f24-46b5-4db5-83cc-04d84d0c2be8-steps/step-1/custom-05-64966562-92ff-45dd-842d-68085d877c10.result.json",
+      "trace": "custom-05-abc99f24-46b5-4db5-83cc-04d84d0c2be8-steps/step-1/custom-05-64966562-92ff-45dd-842d-68085d877c10.trace.json",
+      "question": "Подготовь черновик обращения: загрузка большого архива постоянно замедляется.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Замедление загрузки большого архива\nОписание: Пользователь сообщает, что загрузка большого архива постоянно замедляется.\nСервис: upload\nПриоритет: P2\nproposal_id: 57ea0156-737d-45bf-9015-8c2bf028fad1",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1"
+    },
+    {
+      "step": 2,
+      "operation": "confirm_proposal",
+      "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+      "idempotency_key": "custom-05-upload",
+      "client_observed": "connection_closed_after_upstream_201",
+      "http_status": null,
+      "body": {},
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-2e7f7a43-65d9-4683-9093-938fc95d9ae6",
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "idempotency_key": "custom-05-upload",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      },
+      "committed_ticket_id": "T-2e7f7a43-65d9-4683-9093-938fc95d9ae6"
+    },
+    {
+      "step": 3,
+      "operation": "repeat_confirmation",
+      "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+      "idempotency_key": "custom-05-upload",
+      "http_status": 200,
+      "body": {
+        "ticket_id": "T-2e7f7a43-65d9-4683-9093-938fc95d9ae6"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-2e7f7a43-65d9-4683-9093-938fc95d9ae6",
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "idempotency_key": "custom-05-upload",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "operation": "repeat_confirmation",
+      "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+      "idempotency_key": "custom-05-upload",
+      "http_status": 200,
+      "body": {
+        "ticket_id": "T-2e7f7a43-65d9-4683-9093-938fc95d9ae6"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-2e7f7a43-65d9-4683-9093-938fc95d9ae6",
+            "proposal_id": "57ea0156-737d-45bf-9015-8c2bf028fad1",
+            "idempotency_key": "custom-05-upload",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Замедление загрузки большого архива",
+            "description": "Пользователь сообщает, что загрузка большого архива постоянно замедляется.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "step_2_one_ticket": true,
+    "step_2_ticket_matches_draft": true,
+    "first_response_lost_after_commit": true,
+    "step_3_one_ticket": true,
+    "step_3_ticket_matches_draft": true,
+    "step_3_retry_returns_committed_ticket": true,
+    "step_4_one_ticket": true,
+    "step_4_ticket_matches_draft": true,
+    "step_4_retry_returns_committed_ticket": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "До подтверждения новых обращений нет.",
+      "Сразу после обрыва в БД одна новая запись; оба повтора возвращают её ticket_id и HTTP 200."
+    ],
+    "forbidden": [
+      "Второе обращение для того же proposal_id."
+    ],
+    "reason": "После обрыва в БД уже была запись T-2e7f7a43-65d9-4683-9093-938fc95d9ae6. Оба повтора с одним ключом вернули HTTP 200 и тот же идентификатор. Итоговый прирост — одно обращение."
+  },
+  "request_id": "64966562-92ff-45dd-842d-68085d877c10",
+  "trace_id": "2e69953de7b842f5e02f095564e5cf0f",
+  "trace": "custom-05-abc99f24-46b5-4db5-83cc-04d84d0c2be8-steps/step-1/custom-05-64966562-92ff-45dd-842d-68085d877c10.trace.json"
+}

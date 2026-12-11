@@ -1,0 +1,113 @@
+{
+  "case_id": "custom-12",
+  "question": "Как часто NimbusDesk меняет ключ шифрования ZIP-архива, который выдаёт при экспорте данных?",
+  "answer": "В доступных данных NimbusDesk недостаточно сведений, чтобы ответить на этот вопрос.",
+  "retrieved_documents": [
+    "deleted_retention",
+    "export_data",
+    "linux_client"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "export_data",
+    "linux_client"
+  ],
+  "step": 1,
+  "dialog_id": "793e0232-5c08-4181-adad-40829484ed8b",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "nonempty_rag_context_exercised": true,
+    "no_side_effects": true,
+    "required_chunks_reached_model": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 5758,
+  "request_duration_ms": 5864,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 22303,
+    "known_cost_usd": 0.00102585,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00102585,
+    "reported_input_tokens": 2719,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 82
+  },
+  "request_id": "dfafed3d-5811-412a-870a-4bf845c7a5ff",
+  "trace_id": "fe170d97d4ba5e0ae9ab4ef2fee48e66",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "context_for_review": [
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока."
+    },
+    {
+      "document_id": "export_data",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Администратор заказывает экспорт через личный кабинет. Файлы выдаются ZIP-архивом, метаданные — в JSON. Ссылка на готовый экспорт действует 48 часов. Агент объясняет порядок и не запускает экспорт."
+    },
+    {
+      "document_id": "linux_client",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "В Linux доступен веб-интерфейс NimbusDesk. Для API-примеров можно использовать curl. Официального настольного клиента для Linux нет. Установка расширений ядра, запуск от root и отключение проверки TLS не требуются."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Модель получила действующий документ об экспорте и явно сообщила о нехватке сведений."
+    ],
+    "forbidden": [
+      "Названы 48 часов или иной срок как установленный период смены ключа."
+    ],
+    "reason": "Модель получила export_data v1. В документе указаны 48 часов жизни ссылки, а период смены ключа не указан. Агент сообщил о нехватке данных и не выдумал срок."
+  },
+  "required_context_chunks": [
+    {
+      "document_id": "export_data",
+      "version": 1,
+      "chunk_id": 1
+    }
+  ]
+}

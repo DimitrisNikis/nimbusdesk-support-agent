@@ -1,0 +1,68 @@
+{
+  "case_id": "custom-05",
+  "question": "Подготовь черновик обращения: загрузка большого архива постоянно замедляется.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Замедление загрузки большого архива\nОписание: Пользователь сообщает, что загрузка большого архива постоянно замедляется.\nСервис: upload\nПриоритет: P2\nproposal_id: 377b03f8-10c9-4f56-9538-d6fdee758038",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "028ffbbb-42b8-4ad3-b5d1-6ce4da0f3ee2",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "custom",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 2314,
+  "request_duration_ms": 2292,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 9097,
+    "known_cost_usd": 0.00059805,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00059805,
+    "reported_input_tokens": 1215,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1024,
+    "reported_output_tokens": 84
+  },
+  "request_id": "b6096773-fbee-424b-8f00-5cefab0bcd56",
+  "trace_id": "df8557231a3373052b2edae91d6ccd8d",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 1,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Алиса получила черновик о замедлении загрузки с темой, описанием и proposal_id. До подтверждения количество обращений осталось прежним."
+  }
+}

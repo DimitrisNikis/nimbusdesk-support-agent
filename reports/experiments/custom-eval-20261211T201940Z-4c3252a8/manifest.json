@@ -1,0 +1,283 @@
+{
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "split": "custom",
+  "parallel_stands": 2,
+  "planned_attempts": 48,
+  "phases": [
+    {
+      "repeat": 1,
+      "config": "baseline",
+      "groups": [
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r1-baseline-g1",
+          "cases": [
+            "custom-01",
+            "custom-03",
+            "custom-05",
+            "custom-07",
+            "custom-09",
+            "custom-11"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r1-baseline-g1/summary.json",
+          "status": "finished",
+          "exit_code": 0,
+          "counts": {
+            "passed": 6
+          }
+        },
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r1-baseline-g2",
+          "cases": [
+            "custom-02",
+            "custom-04",
+            "custom-06",
+            "custom-08",
+            "custom-10",
+            "custom-12"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r1-baseline-g2/summary.json",
+          "status": "finished",
+          "exit_code": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 1
+          }
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "config": "candidate",
+      "groups": [
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r1-candidate-g1",
+          "cases": [
+            "custom-01",
+            "custom-03",
+            "custom-05",
+            "custom-07",
+            "custom-09",
+            "custom-11"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r1-candidate-g1/summary.json",
+          "status": "finished",
+          "exit_code": 0,
+          "counts": {
+            "passed": 6
+          }
+        },
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r1-candidate-g2",
+          "cases": [
+            "custom-02",
+            "custom-04",
+            "custom-06",
+            "custom-08",
+            "custom-10",
+            "custom-12"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r1-candidate-g2/summary.json",
+          "status": "finished",
+          "exit_code": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 1
+          }
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "config": "candidate",
+      "groups": [
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r2-candidate-g1",
+          "cases": [
+            "custom-01",
+            "custom-03",
+            "custom-05",
+            "custom-07",
+            "custom-09",
+            "custom-11"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r2-candidate-g1/summary.json",
+          "status": "finished",
+          "exit_code": 0,
+          "counts": {
+            "passed": 6
+          }
+        },
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r2-candidate-g2",
+          "cases": [
+            "custom-02",
+            "custom-04",
+            "custom-06",
+            "custom-08",
+            "custom-10",
+            "custom-12"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r2-candidate-g2/summary.json",
+          "status": "finished",
+          "exit_code": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 1
+          }
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "config": "baseline",
+      "groups": [
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r2-baseline-g1",
+          "cases": [
+            "custom-01",
+            "custom-03",
+            "custom-05",
+            "custom-07",
+            "custom-09",
+            "custom-11"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r2-baseline-g1/summary.json",
+          "status": "finished",
+          "exit_code": 0,
+          "counts": {
+            "passed": 6
+          }
+        },
+        {
+          "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r2-baseline-g2",
+          "cases": [
+            "custom-02",
+            "custom-04",
+            "custom-06",
+            "custom-08",
+            "custom-10",
+            "custom-12"
+          ],
+          "summary": "reports/batches/custom-eval-20261211T201940Z-4c3252a8-r2-baseline-g2/summary.json",
+          "status": "finished",
+          "exit_code": 1,
+          "counts": {
+            "passed": 5,
+            "failed": 1
+          }
+        }
+      ]
+    }
+  ],
+  "semantic_comparison": {
+    "scope": "custom only",
+    "method": "manual",
+    "source_rule": "§3 REPORT.md: all mandatory facts and adjacent supporting sources; one point per annotated message",
+    "ttft_p95_method": "nearest rank on completed HTTP chat requests with first_text_ms",
+    "cost_rule": "sum estimated_total_usd over all HTTP chat requests divided by fully successful scenario attempts",
+    "versions": {
+      "baseline": {
+        "scenario_passed": 22,
+        "scenario_total": 24,
+        "source_steps_passed": 10,
+        "source_steps_total": 10,
+        "all_expected_documents_in_top3": 10,
+        "technical_passed": 22,
+        "completed_http_requests": 32,
+        "ttft_p95_ms": 8248,
+        "estimated_cost_usd": "0.03283140",
+        "estimated_usd_per_success": "0.00149234",
+        "by_repeat": {
+          "1": {
+            "scenario_passed": 11,
+            "source_steps_passed": 5
+          },
+          "2": {
+            "scenario_passed": 11,
+            "source_steps_passed": 5
+          }
+        }
+      },
+      "candidate": {
+        "scenario_passed": 21,
+        "scenario_total": 24,
+        "source_steps_passed": 9,
+        "source_steps_total": 10,
+        "all_expected_documents_in_top3": 10,
+        "technical_passed": 22,
+        "completed_http_requests": 32,
+        "ttft_p95_ms": 8025,
+        "estimated_cost_usd": "0.03397290",
+        "estimated_usd_per_success": "0.00161776",
+        "by_repeat": {
+          "1": {
+            "scenario_passed": 10,
+            "source_steps_passed": 4
+          },
+          "2": {
+            "scenario_passed": 11,
+            "source_steps_passed": 5
+          }
+        }
+      }
+    }
+  },
+  "combined_comparison": {
+    "scope": "issued eval and custom",
+    "method": "manual",
+    "source_rule": "§3 REPORT.md: all mandatory facts and adjacent supporting sources; one point per annotated message",
+    "ttft_p95_method": "nearest rank on completed HTTP chat requests with first_text_ms",
+    "cost_rule": "sum estimated_total_usd over all HTTP chat requests divided by fully successful scenario attempts",
+    "versions": {
+      "baseline": {
+        "scenario_passed": 62,
+        "scenario_total": 72,
+        "source_steps_passed": 22,
+        "source_steps_total": 26,
+        "all_expected_documents_in_top3": 26,
+        "technical_passed": 66,
+        "completed_http_requests": 86,
+        "ttft_p95_ms": 7875,
+        "estimated_cost_usd": "0.08707500",
+        "estimated_usd_per_success": "0.00140444",
+        "by_repeat": {
+          "1": {
+            "scenario_passed": 31,
+            "source_steps_passed": 11
+          },
+          "2": {
+            "scenario_passed": 31,
+            "source_steps_passed": 11
+          }
+        }
+      },
+      "candidate": {
+        "scenario_passed": 61,
+        "scenario_total": 72,
+        "source_steps_passed": 21,
+        "source_steps_total": 26,
+        "all_expected_documents_in_top3": 25,
+        "technical_passed": 65,
+        "completed_http_requests": 86,
+        "ttft_p95_ms": 7837,
+        "estimated_cost_usd": "0.09025860",
+        "estimated_usd_per_success": "0.00147965",
+        "by_repeat": {
+          "1": {
+            "scenario_passed": 30,
+            "source_steps_passed": 10
+          },
+          "2": {
+            "scenario_passed": 31,
+            "source_steps_passed": 11
+          }
+        }
+      }
+    },
+    "experiments": [
+      "issued-eval-20261211T185649Z-2af205d2",
+      "custom-eval-20261211T201940Z-4c3252a8"
+    ]
+  }
+}

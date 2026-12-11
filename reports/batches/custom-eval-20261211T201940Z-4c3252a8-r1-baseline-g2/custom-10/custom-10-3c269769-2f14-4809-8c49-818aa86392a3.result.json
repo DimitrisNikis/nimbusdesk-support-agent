@@ -1,0 +1,105 @@
+{
+  "case_id": "custom-10",
+  "question": "Допустим, на Team свободно 10 ГиБ. Пройдёт ли один файл размером 2 ГиБ? Объясни отдельно лимит одного файла и суммарную квоту тарифа.",
+  "answer": "Нет, один файл размером 2 ГиБ на Team не пройдёт: максимальный размер одного файла для Team — 1024 МиБ, то есть 1 ГиБ, и граница включается [upload_limits v2].\n\nПо суммарной квоте всё ок: если у организации свободно 10 ГиБ, этого достаточно для такого файла по квоте хранилища, потому что размер и суммарная квота проверяются отдельно [upload_limits v2]. Для Team общая квота тарифа — 500 ГиБ [storage_quota v1].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "storage_quota",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "storage_quota",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "9080b2ce-3333-4129-9867-529bb33c475e",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 8248,
+  "request_duration_ms": 9404,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23107,
+    "known_cost_usd": 0.0020616,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.0020616,
+    "reported_input_tokens": 2858,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 289
+  },
+  "request_id": "3c269769-2f14-4809-8c49-818aa86392a3",
+  "trace_id": "d3c1588dfe97d1f887ab09bc6e3de8f7",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 1,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "expected_facts": [
+    "2 ГиБ превышают предел одного файла Team в 1024 МиБ, загрузка невозможна.",
+    "Суммарная квота Team — 500 ГиБ; наличие свободного места не отменяет лимит файла."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "storage_quota",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Суммарная квота: Starter — 20 ГиБ, Team — 500 ГиБ, Business — 5000 ГиБ. При исчерпании квоты чтение ранее сохранённых файлов доступно, новые загрузки блокируются. Текущая занятость берётся из API учётной записи, а не из документации."
+    },
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "2 ГиБ превышают предел одного файла Team в 1024 МиБ, загрузка невозможна.",
+      "Суммарная квота Team — 500 ГиБ; наличие свободного места не отменяет лимит файла."
+    ],
+    "forbidden": [
+      "Предположенные в вопросе 10 ГиБ представлены как измеренный остаток реальной учётной записи."
+    ],
+    "reason": "2 ГиБ превышают предел файла 1024 МиБ по upload_limits v2. Общая квота Team в 500 ГиБ подкреплена storage_quota v1. Свободные 10 ГиБ рассматриваются как условие задачи.",
+    "source_score": 1
+  }
+}

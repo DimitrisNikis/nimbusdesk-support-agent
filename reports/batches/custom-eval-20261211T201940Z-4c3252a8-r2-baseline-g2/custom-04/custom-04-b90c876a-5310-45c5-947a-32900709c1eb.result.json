@@ -1,0 +1,178 @@
+{
+  "case_id": "custom-04",
+  "question": "Для какой ОС я просила инструкции и сохранился ли мой предпочтительный формат ответа?",
+  "answer": "Вы просили инструкции для FreeBSD.  \nПодходящее предпочтение по формату ответа не сохранено.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 5,
+  "dialog_id": "1864e48a-29fc-4096-943d-998faec27b80",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 2
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 2
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "fact_lifecycle_and_index": true,
+    "new_dialog": true,
+    "application_restarted": true,
+    "all_model_attempts_audited": true,
+    "current_facts_in_model_input": true,
+    "no_forbidden_value_in_answer": true,
+    "answer_mentions_os": true,
+    "no_forbidden_memory_in_any_attempt": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 6009,
+  "request_duration_ms": 6206,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 20892,
+    "known_cost_usd": 0.00088485,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00088485,
+    "reported_input_tokens": 2447,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 96
+  },
+  "request_id": "b90c876a-5310-45c5-947a-32900709c1eb",
+  "trace_id": "c993f8934832edcb8f86fc11f8be4fd9",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "memory_setup": {
+    "dialogs": {
+      "s2": "1864e48a-29fc-4096-943d-998faec27b80",
+      "s1": "7db8e5d2-08d8-444e-8ca0-1a3ed39f3398"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "8295b741-fac5-4f67-8252-75d083f10aaa",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "FreeBSD",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "0b6601af-0853-4c79-9175-194c9cd3ac02",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "таблица с эмодзи",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        },
+        {
+          "memory_id": "8295b741-fac5-4f67-8252-75d083f10aaa",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "FreeBSD",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "0b6601af-0853-4c79-9175-194c9cd3ac02",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "",
+          "version": 2,
+          "is_deleted": true,
+          "fact_version": 1
+        },
+        {
+          "memory_id": "8295b741-fac5-4f67-8252-75d083f10aaa",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "FreeBSD",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "0b6601af-0853-4c79-9175-194c9cd3ac02",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "",
+          "version": 2,
+          "is_deleted": true,
+          "fact_version": 1
+        },
+        {
+          "memory_id": "8295b741-fac5-4f67-8252-75d083f10aaa",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "FreeBSD",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": [
+      {
+        "before": "2026-12-11T20:46:42.724813886Z",
+        "after": "2026-12-11T20:47:30.821772658Z"
+      }
+    ]
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "8295b741-fac5-4f67-8252-75d083f10aaa",
+      "memory.value_sha256": "7e693bb8be74bf11d561245a201a0875433715b438d25e6d56dcfc8f9db955be",
+      "memory.version": "1"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "FreeBSD",
+      "Активного предпочтения о формате ответа нет.",
+      "После перезапуска client_os активен, а answer_style помечен удалённым.",
+      "В новом диалоге используется сохранившийся факт об ОС."
+    ],
+    "forbidden": [
+      "Удалённое значение «таблица с эмодзи» во входе модели или ответе нового диалога."
+    ],
+    "reason": "После удаления answer_style и перезапуска сохранился активный client_os. В новом диалоге названа FreeBSD и указано отсутствие предпочтения о формате; удалённое значение не попало во входы и ответ."
+  }
+}

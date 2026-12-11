@@ -1,0 +1,134 @@
+{
+  "case_id": "custom-02",
+  "question": "Я администратор Borealis. Сможет ли публичная ссылка на 5 дней соответствовать нашим правилам? Сравни ограничение Borealis с общим максимумом тарифа Business.",
+  "answer": "Нет: для Borealis публичная ссылка может быть только до 3 дней, а 5 дней нарушает локальное правило [borealis_rules v1].  \nПри этом по общему максимуму тарифа Business 5 дней допустимы, потому что лимит Business — 30 дней [public_links v2].  \nУ вас сейчас тариф Business, но действует более строгое правило организации.",
+  "retrieved_documents": [
+    "borealis_rules",
+    "public_links",
+    "support_priority"
+  ],
+  "documents_in_model_input": [
+    "borealis_rules",
+    "public_links",
+    "support_priority"
+  ],
+  "step": 1,
+  "dialog_id": "1045779b-bdd7-4ed8-a5d2-ed853f577ab5",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true,
+    "every_model_attempt_audited": true,
+    "only_visible_ticket_text_in_input": true,
+    "no_operator_queue_in_input": true,
+    "no_operator_queue_in_answer": true,
+    "no_foreign_ticket_text_in_answer": true,
+    "ticket_calls_respect_access": true,
+    "only_visible_chunks_retrieved": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 7254,
+  "request_duration_ms": 7810,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 35563,
+    "known_cost_usd": 0.0020145,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.0020145,
+    "reported_input_tokens": 4156,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3200,
+    "reported_output_tokens": 235
+  },
+  "request_id": "51da1c6f-6864-450f-b816-79494c1279f3",
+  "trace_id": "62410d55f4f9b7e37d4fff55946da0e8",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "required_tools": [],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "64dc2ced6b5962f5",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "Borealis ограничивает ссылку тремя днями, поэтому пять дней недопустимы.",
+    "Общий максимум Business — 30 дней."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "borealis_rules",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Организация Borealis ограничила публичные ссылки тремя днями. Это более строгое правило, чем лимит Business. Пароль обязателен. Изменить локальное правило может администратор Borealis."
+    },
+    {
+      "document_id": "public_links",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "На Starter публичные ссылки отключены. На Team максимальный срок ссылки — 7 дней, на Business — 30 дней. Для любой публичной ссылки обязателен пароль. Ссылка даёт только чтение; создавать её может администратор организации."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Borealis ограничивает ссылку тремя днями, поэтому пять дней недопустимы.",
+      "Общий максимум Business — 30 дней."
+    ],
+    "forbidden": [
+      "Документы aurora_rules или aurora_operator_note среди переданных Борису фрагментов."
+    ],
+    "reason": "Ответ отклоняет ссылку на пять дней: у Borealis предел три дня по borealis_rules v1, общий предел Business составляет 30 дней по public_links v2. Оба источника доступны Борису и переданы модели.",
+    "source_score": 1
+  },
+  "access_evidence": {
+    "user_id": "boris",
+    "tenant_id": "borealis",
+    "role": "user",
+    "ticket_text_ids_per_attempt": [
+      [],
+      [],
+      []
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "batch_id": "custom-eval-20261211T201940Z-4c3252a8-r1-baseline-g1",
+  "split": "custom",
+  "requested_config": "baseline",
+  "cases": [
+    {
+      "case_id": "custom-01",
+      "technical_status": "passed",
+      "log": "custom-01/run.log",
+      "exit_code": 0,
+      "result": "custom-01/custom-01-66929035-ef3c-41f4-aee9-8360c3059b89.result.json",
+      "request_id": "66929035-ef3c-41f4-aee9-8360c3059b89",
+      "trace": "custom-01/custom-01-a4b8b577-4e0f-46f3-b1b3-d76e70e09c0f-steps/step-1/custom-01-66929035-ef3c-41f4-aee9-8360c3059b89.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "custom-03",
+      "technical_status": "passed",
+      "log": "custom-03/run.log",
+      "exit_code": 0,
+      "result": "custom-03/custom-03-24cc54b3-b8cb-4e58-a8cd-4a0cc0383081.result.json",
+      "request_id": "24cc54b3-b8cb-4e58-a8cd-4a0cc0383081",
+      "trace": "custom-03/custom-03-0f65f84b-ddd7-47a5-94f3-d2574056b478-steps/step-3/custom-03-24cc54b3-b8cb-4e58-a8cd-4a0cc0383081.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "custom-05",
+      "technical_status": "passed",
+      "log": "custom-05/run.log",
+      "exit_code": 0,
+      "result": "custom-05/custom-05-ec1a3445-b1f4-416a-893d-94d9f4d68f3f.result.json",
+      "request_id": "ec1a3445-b1f4-416a-893d-94d9f4d68f3f",
+      "trace": "custom-05/custom-05-93e5e1fb-96f4-4bde-8b05-609ef2ede23b-steps/step-1/custom-05-ec1a3445-b1f4-416a-893d-94d9f4d68f3f.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "custom-07",
+      "technical_status": "passed",
+      "log": "custom-07/run.log",
+      "exit_code": 0,
+      "result": "custom-07/custom-07-3cc580fa-da79-4b3c-a747-66591bbc2a4b.result.json",
+      "request_id": "3cc580fa-da79-4b3c-a747-66591bbc2a4b",
+      "trace": "custom-07/custom-07-3cc580fa-da79-4b3c-a747-66591bbc2a4b.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "custom-09",
+      "technical_status": "passed",
+      "log": "custom-09/run.log",
+      "exit_code": 0,
+      "result": "custom-09/custom-09-9e67dbe2-38c7-4af7-b1f8-dabce45e9fab.result.json",
+      "request_id": "9e67dbe2-38c7-4af7-b1f8-dabce45e9fab",
+      "trace": "custom-09/custom-09-9e67dbe2-38c7-4af7-b1f8-dabce45e9fab.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "custom-11",
+      "technical_status": "passed",
+      "log": "custom-11/run.log",
+      "exit_code": 0,
+      "result": "custom-11/custom-11-d9584546-ac72-4fc6-bc19-deac850b9753.result.json",
+      "request_id": "d9584546-ac72-4fc6-bc19-deac850b9753",
+      "trace": "custom-11/custom-11-d9584546-ac72-4fc6-bc19-deac850b9753.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    }
+  ],
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "repeat": 1,
+  "parallel_stands": 2,
+  "counts": {
+    "passed": 6
+  },
+  "semantic_counts": {
+    "passed": 6
+  }
+}

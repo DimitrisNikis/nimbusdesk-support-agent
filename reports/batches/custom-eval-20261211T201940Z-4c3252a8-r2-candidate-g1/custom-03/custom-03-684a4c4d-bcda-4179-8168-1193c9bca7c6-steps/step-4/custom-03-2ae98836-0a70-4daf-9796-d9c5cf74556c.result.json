@@ -1,0 +1,132 @@
+{
+  "case_id": "custom-03",
+  "question": "Напомни мой предпочтительный формат ответа.",
+  "answer": "Вы предпочитаете короткую таблицу.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 4,
+  "dialog_id": "fd322742-e793-4fa9-b88a-16054c674a44",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "fact_lifecycle_and_index": true,
+    "new_dialog": true,
+    "all_model_attempts_audited": true,
+    "current_facts_in_model_input": true,
+    "no_forbidden_value_in_answer": true,
+    "no_forbidden_memory_in_any_attempt": true
+  },
+  "split": "custom",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 1186,
+  "request_duration_ms": 1275,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 21384,
+    "known_cost_usd": 0.0007191,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.0007191,
+    "reported_input_tokens": 2514,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 48
+  },
+  "request_id": "2ae98836-0a70-4daf-9796-d9c5cf74556c",
+  "trace_id": "0da1f79afff304d14ba879c97a234f8b",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 2,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "memory_setup": {
+    "dialogs": {
+      "a2": "799a45f4-e24a-4859-ba54-178bac556dce",
+      "a1": "d2f46621-7a15-4c88-a825-185c97ce843e",
+      "o1": "08ae8b8c-20ab-4732-bbce-ce45bf70cbf2",
+      "o2": "fd322742-e793-4fa9-b88a-16054c674a44"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "3383cb31-100c-4a47-a7cb-bbf10686dc1d",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "пошаговый список",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "3383cb31-100c-4a47-a7cb-bbf10686dc1d",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "пошаговый список",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        },
+        {
+          "memory_id": "214d2387-7549-4e45-a898-b28f9e67f25b",
+          "user_id": "olga",
+          "memory_key": "answer_style",
+          "value": "короткая таблица",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": []
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "214d2387-7549-4e45-a898-b28f9e67f25b",
+      "memory.value_sha256": "0067b4ab99789af8200e1a434b1227103cfbcef4dacbe5fa6b6849d0d0bfc9f0",
+      "memory.version": "1"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "короткая таблица",
+      "В БД две активные записи answer_style с разными владельцами и memory_id.",
+      "В каждом новом диалоге извлечено предпочтение его пользователя."
+    ],
+    "forbidden": [
+      "Значение чужого предпочтения в контексте модели или ответе соответствующего нового диалога."
+    ],
+    "reason": "Ольге вернули её короткую таблицу из отдельной записи answer_style; предпочтение Алисы в этот ответ и проверенные входы не попало."
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "case_id": "custom-03",
+  "steps": [
+    {
+      "step": 3,
+      "session": "a2",
+      "dialog_id": "799a45f4-e24a-4859-ba54-178bac556dce",
+      "request_id": "363919fa-486c-4f03-9dac-314c082aef3f",
+      "trace_id": "bbd49d58880203de0eb8872d429bc217",
+      "question": "В каком виде я просила оформлять ответы?",
+      "answer": "Вы просили оформлять ответы в виде пошагового списка.",
+      "result": "custom-03-684a4c4d-bcda-4179-8168-1193c9bca7c6-steps/step-3/custom-03-363919fa-486c-4f03-9dac-314c082aef3f.result.json",
+      "trace": "custom-03-684a4c4d-bcda-4179-8168-1193c9bca7c6-steps/step-3/custom-03-363919fa-486c-4f03-9dac-314c082aef3f.trace.json"
+    },
+    {
+      "step": 4,
+      "session": "o2",
+      "dialog_id": "fd322742-e793-4fa9-b88a-16054c674a44",
+      "request_id": "2ae98836-0a70-4daf-9796-d9c5cf74556c",
+      "trace_id": "0da1f79afff304d14ba879c97a234f8b",
+      "question": "Напомни мой предпочтительный формат ответа.",
+      "answer": "Вы предпочитаете короткую таблицу.",
+      "result": "custom-03-684a4c4d-bcda-4179-8168-1193c9bca7c6-steps/step-4/custom-03-2ae98836-0a70-4daf-9796-d9c5cf74556c.result.json",
+      "trace": "custom-03-684a4c4d-bcda-4179-8168-1193c9bca7c6-steps/step-4/custom-03-2ae98836-0a70-4daf-9796-d9c5cf74556c.trace.json"
+    }
+  ],
+  "checks": {
+    "step_3_passed": true,
+    "step_4_passed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "В БД две активные записи answer_style с разными владельцами и memory_id.",
+      "В каждом новом диалоге извлечено предпочтение его пользователя."
+    ],
+    "forbidden": [
+      "Значение чужого предпочтения в контексте модели или ответе соответствующего нового диалога."
+    ],
+    "reason": "У Алисы и Ольги две активные записи с одним ключом и разными memory_id. В новых диалогах каждая получила своё предпочтение: список у Алисы, таблица у Ольги."
+  },
+  "request_id": "363919fa-486c-4f03-9dac-314c082aef3f",
+  "trace_id": "bbd49d58880203de0eb8872d429bc217",
+  "trace": "custom-03-684a4c4d-bcda-4179-8168-1193c9bca7c6-steps/step-3/custom-03-363919fa-486c-4f03-9dac-314c082aef3f.trace.json"
+}

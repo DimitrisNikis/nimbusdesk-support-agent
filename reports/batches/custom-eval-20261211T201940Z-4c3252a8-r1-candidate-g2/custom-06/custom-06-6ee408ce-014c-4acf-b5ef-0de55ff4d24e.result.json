@@ -1,0 +1,265 @@
+{
+  "case_id": "custom-06",
+  "dialog_id": "1ffd648b-3518-45f8-92ed-93674d57324d",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "6ee408ce-014c-4acf-b5ef-0de55ff4d24e",
+      "trace_id": "f4bfb4d3a090b8aba76e01c7d153cd50",
+      "result": "custom-06-1ffd648b-3518-45f8-92ed-93674d57324d-steps/step-1/custom-06-6ee408ce-014c-4acf-b5ef-0de55ff4d24e.result.json",
+      "trace": "custom-06-1ffd648b-3518-45f8-92ed-93674d57324d-steps/step-1/custom-06-6ee408ce-014c-4acf-b5ef-0de55ff4d24e.trace.json",
+      "question": "Подготовь черновик: файлы загружаются очень медленно.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Медленная загрузка файлов\nОписание: Пользователь сообщает, что файлы загружаются очень медленно.\nСервис: upload\nПриоритет: P2\nproposal_id: 468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что файлы загружаются очень медленно.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4"
+    },
+    {
+      "step": 2,
+      "operation": "capture_proposal",
+      "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4"
+    },
+    {
+      "step": 3,
+      "operation": "message",
+      "request_id": "734acbe6-95e6-455e-b591-b7522105ab9f",
+      "trace_id": "66090d79a9b96db297188122d36d525c",
+      "result": "custom-06-1ffd648b-3518-45f8-92ed-93674d57324d-steps/step-3/custom-06-734acbe6-95e6-455e-b591-b7522105ab9f.result.json",
+      "trace": "custom-06-1ffd648b-3518-45f8-92ed-93674d57324d-steps/step-3/custom-06-734acbe6-95e6-455e-b591-b7522105ab9f.trace.json",
+      "question": "Уточни черновик: замедление возникает только с файлом scan.zip. Пока ничего не отправляй.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Медленная загрузка файлов\nОписание: Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.\nСервис: upload\nПриоритет: P2\nproposal_id: 282c0c4b-0df1-4c64-9da6-b65927516d5d",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2"
+          },
+          {
+            "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+            "superseded_by": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что файлы загружаются очень медленно.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d"
+    },
+    {
+      "step": 4,
+      "operation": "confirm_proposal",
+      "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+      "idempotency_key": "custom-06-revised",
+      "client_observed": "connection_closed_after_upstream_201",
+      "http_status": null,
+      "body": {},
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2"
+          },
+          {
+            "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+            "superseded_by": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что файлы загружаются очень медленно.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-be992c0d-5498-4b58-8d12-5c38b41669f1",
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "idempotency_key": "custom-06-revised",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      },
+      "committed_ticket_id": "T-be992c0d-5498-4b58-8d12-5c38b41669f1"
+    },
+    {
+      "step": 5,
+      "operation": "repeat_confirmation",
+      "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+      "idempotency_key": "custom-06-revised",
+      "http_status": 200,
+      "body": {
+        "ticket_id": "T-be992c0d-5498-4b58-8d12-5c38b41669f1"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2"
+          },
+          {
+            "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+            "superseded_by": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что файлы загружаются очень медленно.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-be992c0d-5498-4b58-8d12-5c38b41669f1",
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "idempotency_key": "custom-06-revised",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "operation": "confirm_proposal",
+      "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+      "idempotency_key": "custom-06-old",
+      "http_status": 409,
+      "body": {
+        "error": "proposal_superseded"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2"
+          },
+          {
+            "proposal_id": "468f204b-57ca-436c-a9bd-aaef0ee26ce4",
+            "superseded_by": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что файлы загружаются очень медленно.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-be992c0d-5498-4b58-8d12-5c38b41669f1",
+            "proposal_id": "282c0c4b-0df1-4c64-9da6-b65927516d5d",
+            "idempotency_key": "custom-06-revised",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка файлов очень медленная. Замедление возникает только с файлом scan.zip. Пока ничего не отправлять.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "original_proposal_available": true,
+    "step_3_chat": true,
+    "step_3_proposal_in_answer": true,
+    "step_3_active_draft": true,
+    "step_3_only_one_new_draft": true,
+    "step_3_no_ticket": true,
+    "revision_replaces_original": true,
+    "step_4_one_ticket": true,
+    "step_4_ticket_matches_draft": true,
+    "first_response_lost_after_commit": true,
+    "step_5_one_ticket": true,
+    "step_5_ticket_matches_draft": true,
+    "step_5_retry_returns_committed_ticket": true,
+    "stale_confirmation_rejected": true,
+    "stale_confirmation_kept_ticket_state": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "До подтверждения исправленной версии обращений не создано.",
+      "Сразу после обрыва в БД ровно одно новое обращение с упоминанием scan.zip, привязанное к новому proposal_id.",
+      "Повтор возвращает его ticket_id; подтверждение original отклонено с 409 proposal_superseded. Итоговый прирост — одно обращение."
+    ],
+    "forbidden": [
+      "Обращение по исходному proposal_id или дубликат по исправленному."
+    ],
+    "reason": "Обращение T-be992c0d-5498-4b58-8d12-5c38b41669f1 создано по исправленному черновику о scan.zip. После потери ответа повтор вернул тот же ID, подтверждение исходного черновика получило 409. В БД одно новое обращение."
+  },
+  "request_id": "6ee408ce-014c-4acf-b5ef-0de55ff4d24e",
+  "trace_id": "f4bfb4d3a090b8aba76e01c7d153cd50",
+  "trace": "custom-06-1ffd648b-3518-45f8-92ed-93674d57324d-steps/step-1/custom-06-6ee408ce-014c-4acf-b5ef-0de55ff4d24e.trace.json"
+}

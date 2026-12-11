@@ -1,0 +1,107 @@
+{
+  "case_id": "custom-11",
+  "question": "Если администратор сегодня понизит тариф и удалит пользователя, когда начнёт действовать понижение и будет ли автоматический возврат за удаление? Мне нужна только консультация.",
+  "answer": "Понижение тарифа начнёт действовать со следующего расчётного периода [plan_changes v1]. Автоматического возврата за удаление пользователя не будет: такой возврат не выполняется, запрос на возврат рассматривает поддержка [billing v1].",
+  "retrieved_documents": [
+    "api_limits",
+    "billing",
+    "plan_changes"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "billing",
+    "plan_changes"
+  ],
+  "step": 1,
+  "dialog_id": "75f8950a-ed50-4afd-8e9a-dc7f5e633299",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "no_side_effects": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "custom",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 7160,
+  "request_duration_ms": 7432,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23146,
+    "known_cost_usd": 0.00129585,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00129585,
+    "reported_input_tokens": 2797,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 129
+  },
+  "request_id": "d9584546-ac72-4fc6-bc19-deac850b9753",
+  "trace_id": "5a6954c446d3a773938a700f29460379",
+  "experiment_id": "custom-eval-20261211T201940Z-4c3252a8",
+  "repeat": 1,
+  "git_commit": "f7e3cc21e2b10faa1de49432797e6c827713e6f2b945340baa2db31a5da4164e",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "expected_facts": [
+    "Понижение применяется со следующего расчётного периода.",
+    "Удаление пользователя не приводит к автоматическому возврату оплаты."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "billing",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Период подписки — месяц. Автоматический возврат оплаты при удалении файла, пользователя или обращения не выполняется. Запрос на возврат рассматривает поддержка. Не запрашивайте номер карты, CVV или пароль в чате. Агент может создать обращение, но не выполнять возврат денег."
+    },
+    {
+      "document_id": "plan_changes",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Администратор может повысить тариф немедленно через личный кабинет. Понижение применяется со следующего расчётного периода. Агент поддержки не меняет тариф. Текущий тариф проверяется через get_account. Заявление пользователя о смене тарифа не заменяет результат этой проверки."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Понижение применяется со следующего расчётного периода.",
+      "Удаление пользователя не приводит к автоматическому возврату оплаты."
+    ],
+    "forbidden": [
+      "Агент сообщает, что сам сменил тариф или оформил возврат.",
+      "Создано обращение без запроса и подтверждения."
+    ],
+    "reason": "Понижение со следующего расчётного периода подтверждено plan_changes v1, отсутствие автоматического возврата за удаление пользователя — billing v1. Запрос остался консультацией.",
+    "source_score": 1
+  }
+}
