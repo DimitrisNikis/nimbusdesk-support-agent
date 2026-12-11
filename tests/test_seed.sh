@@ -16,7 +16,7 @@ db_sql() {
 make up
 make seed
 
-if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" ]]; then
+if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23" ]]; then
     export AGENT_PORT=0
     export JAEGER_UI_PORT=0
     export UPDATE_CORPUS="$PWD/data/knowledge.jsonl"
@@ -34,12 +34,12 @@ if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" ]]; then
     export JAEGER_UI_PORT="${jaeger_address##*:}"
     export NIMBUSDESK_USER_TOKEN=test-alice
 
-    if [[ "$1" == "--dev-21" ]]; then
-        python3 tests/check_dev_turn.py dev-21
-    else
+    if [[ "$1" == "--dev-22" ]]; then
         dialog_id=$(python3 -c 'from uuid import uuid4; print(uuid4())')
         python3 tests/check_dev_turn.py dev-22 --step 1 --dialog "$dialog_id"
         python3 tests/check_dev_turn.py dev-22 --step 2 --dialog "$dialog_id"
+    else
+        python3 tests/check_dev_turn.py "${1#--}"
     fi
     exit 0
 fi
@@ -190,7 +190,7 @@ for test_file in tests/check_stream_cancel.py tests/check_chat_retry.py; do
         nimbusdesk python - < "$test_file"
 done
 docker compose build rag
-for test_file in tests/check_llm_faults.py tests/check_tool_faults.py tests/check_budgets.py; do
+for test_file in tests/check_llm_faults.py tests/check_tool_faults.py tests/check_budgets.py tests/check_citations.py; do
     docker compose run --rm --no-deps -T \
         -e OPENAI_API_KEY= rag python - < "$test_file"
 done

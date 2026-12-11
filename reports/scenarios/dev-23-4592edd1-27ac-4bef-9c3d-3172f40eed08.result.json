@@ -1,0 +1,20 @@
+{
+  "case_id": "dev-23",
+  "step": 1,
+  "request_id": "4592edd1-27ac-4bef-9c3d-3172f40eed08",
+  "trace_id": "bf432229eaa2dc5479e468ba375af07c",
+  "question": "В какой стране расположен каждый физический диск NimbusDesk?",
+  "client_output": "TRACE: request_id=4592edd1-27ac-4bef-9c3d-3172f40eed08 trace_id=bf432229eaa2dc5479e468ba375af07c\n\naccepted: {'request_id': '4592edd1-27ac-4bef-9c3d-3172f40eed08', 'dialog_id': '8f79b054-28af-4b62-875e-5ce5b75f34ed'}\n\ntool_started: {'request_id': '4592edd1-27ac-4bef-9c3d-3172f40eed08', 'tool': 'search_knowledge'}\n\nCLIENT FIRST TEXT: 6976 ms\nУ меня нет сведений, в какой стране расположен каждый физический диск NimbusDesk. В найденной базе знаний такого правила или описания нет.",
+  "client_error": "ERROR: {'request_id': '4592edd1-27ac-4bef-9c3d-3172f40eed08', 'code': 'request_failed'}",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "status": "failed"
+}

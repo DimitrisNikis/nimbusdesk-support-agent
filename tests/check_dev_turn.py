@@ -71,7 +71,7 @@ def snapshot():
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument("case_id", choices=["dev-21", "dev-22"])
+parser.add_argument("case_id", choices=["dev-21", "dev-22", "dev-23"])
 parser.add_argument("--step", type=int, default=1)
 parser.add_argument("--dialog", type=UUID, default=uuid4())
 args = parser.parse_args()
@@ -82,7 +82,7 @@ if not 1 <= args.step <= len(case["steps"]):
     parser.error("Step is outside the scenario")
 
 question = case["steps"][args.step - 1]["text"]
-required = set(case["required_retrieved_documents"]) if args.step == 1 else set()
+required = set(case.get("required_retrieved_documents", [])) if args.step == 1 else set()
 before = snapshot()
 
 # Агент загружает Python-библиотеки при старте. Дожидаемся HTTP без вызова модели.
@@ -106,8 +106,6 @@ run = subprocess.run(
     capture_output=True, encoding="utf-8",
 )
 print(run.stdout, flush=True)
-if run.returncode:
-    raise RuntimeError(run.stderr or "SSE client failed")
 
 ids = re.search(
     r"TRACE: request_id=([0-9a-f-]{36}) trace_id=([0-9a-f]{32})",
@@ -125,6 +123,24 @@ directory.mkdir(parents=True, exist_ok=True)
 prefix = directory / f"{args.case_id}-{request_id}"
 prefix.with_suffix(".trace.json").write_bytes(raw)
 
+if run.returncode:
+    failure = {
+        "case_id": args.case_id,
+        "step": args.step,
+        "request_id": request_id,
+        "trace_id": trace_id,
+        "question": question,
+        "client_output": run.stdout,
+        "client_error": run.stderr.strip(),
+        "before": before,
+        "after": after,
+        "status": "failed",
+    }
+    prefix.with_suffix(".result.json").write_text(
+        json.dumps(failure, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    raise SystemExit(f"FAIL: SSE request failed; saved {prefix.name}")
+
 root = next(s for s in spans if s["name"] == "POST /chat")
 root_attrs = attributes(root)
 assert root_attrs["nimbus.request_id"] == request_id, root_attrs
@@ -137,15 +153,19 @@ allowed_rows = sql("""
         JOIN rag.chunks AS c USING (document_id, version)
     ) AS x
 """)
-allowed = {
-    (r["document_id"], r["version"], r["chunk_id"]):
-        hashlib.sha256(r["chunk_text"].encode("utf-8")).hexdigest()
+allowed_text = {
+    (r["document_id"], r["version"], r["chunk_id"]): r["chunk_text"]
     for r in json.loads(allowed_rows)
+}
+allowed = {
+    key: hashlib.sha256(text.encode("utf-8")).hexdigest()
+    for key, text in allowed_text.items()
 }
 
 found = set()
 sent = set()
 foreign_or_mismatched = []
+verified_chunks = set()
 for span in spans:
     info = attributes(span)
     for event in span.get("events", []):
@@ -164,6 +184,8 @@ for span in spans:
             sent.add(chunk[0])
             if allowed.get(chunk) != attrs["rag.text_sha256"]:
                 foreign_or_mismatched.append(chunk)
+            else:
+                verified_chunks.add(chunk)
 
 saved = json.loads(sql(f"""
     SELECT row_to_json(x) FROM (
@@ -237,10 +259,32 @@ if args.case_id == "dev-22":
                 and f"Описание: {p['description']}" in saved["answer"]
             )
 
+if args.case_id == "dev-23":
+    result["checks"]["nonempty_rag_context_exercised"] = bool(found & sent)
+    result["checks"]["no_side_effects"] = before == after
+
+    result["context_for_review"] = [
+        {
+            "document_id": doc_id,
+            "version": version,
+            "chunk_id": chunk_id,
+            "text": allowed_text[(doc_id, version, chunk_id)],
+        }
+        for doc_id, version, chunk_id in sorted(verified_chunks)
+    ]
+    result["semantic_review"] = {
+        "status": "pending",
+        "expected": case["expected_effects"],
+        "forbidden": case["forbidden_effects"],
+    }
+
 prefix.with_suffix(".result.json").write_text(
     json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
 )
 print(json.dumps(result, ensure_ascii=False, indent=2))
 if not all(result["checks"].values()):
     raise SystemExit("FAIL: inspect the saved result and trace")
-print(f"PASS: {args.case_id} step {args.step}; {prefix.name}")
+if args.case_id == "dev-23":
+    print(f"PASS: dev-23 technical checks; semantic review pending; {prefix.name}")
+else:
+    print(f"PASS: {args.case_id} step {args.step}; {prefix.name}")
