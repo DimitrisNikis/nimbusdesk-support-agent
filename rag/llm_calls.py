@@ -201,6 +201,32 @@ async def one_attempt(client, options, timeout, budget, emit, span=None):
     return response, "".join(pieces)
 
 
+def trace_rag_input(span, inputs):
+    search_calls = {
+        item.call_id
+        for item in inputs
+        if getattr(item, "type", None) == "function_call"
+        and getattr(item, "name", None) == "search_knowledge"
+    }
+
+    for item in inputs:
+        if not isinstance(item, dict) or item.get("type") != "function_call_output":
+            continue
+        if item.get("call_id") not in search_calls:
+            continue
+
+        result = json.loads(item["output"])
+        for chunk in result["chunks"]:
+            text = chunk["text"]
+            source = chunk["source"]
+            span.add_event("rag.context_chunk", {
+                "rag.document_id": source["document_id"],
+                "rag.version": source["version"],
+                "rag.chunk_id": chunk["chunk_id"],
+                "rag.text_sha256": sha256(text.encode("utf-8")).hexdigest(),
+            })
+
+
 async def call_model(client, options, budget, emit=None, *, step=0):
     import httpx
     from openai import APIStatusError, APITimeoutError
@@ -227,6 +253,9 @@ async def call_model(client, options, budget, emit=None, *, step=0):
             }
 
             with child_span("openai.responses", attributes) as span:
+                if span is not None:
+                    trace_rag_input(span, attempt_options.get("input", []))
+
                 async with asyncio.timeout(timeout):
                     result = await one_attempt(
                         client, attempt_options, timeout, budget, emit, span

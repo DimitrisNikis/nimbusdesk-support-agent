@@ -4,14 +4,19 @@ import argparse
 from contextlib import closing
 from http.client import HTTPConnection
 from time import perf_counter
+from uuid import UUID
 
 
 parser = argparse.ArgumentParser()
 parser.add_argument("question")
 parser.add_argument("--idempotency-key")
+parser.add_argument("--dialog", type=UUID)
 args = parser.parse_args()
 
-body = json.dumps({"question": args.question}).encode("utf-8")
+payload = {"question": args.question}
+if args.dialog is not None:
+    payload["dialog_id"] = str(args.dialog)
+body = json.dumps(payload).encode("utf-8")
 headers = {
     "Authorization": f"Bearer {os.environ['NIMBUSDESK_USER_TOKEN']}",
     "Content-Type": "application/json",
@@ -20,7 +25,8 @@ headers = {
 if args.idempotency_key is not None:
     headers["Idempotency-Key"] = args.idempotency_key
 
-with closing(HTTPConnection("127.0.0.1", 8010, timeout=120)) as conn:
+port = int(os.environ.get("AGENT_PORT", "8010"))
+with closing(HTTPConnection("127.0.0.1", port, timeout=120)) as conn:
     started = perf_counter()
     conn.request("POST", "/chat", body=body, headers=headers)
     response = conn.getresponse()

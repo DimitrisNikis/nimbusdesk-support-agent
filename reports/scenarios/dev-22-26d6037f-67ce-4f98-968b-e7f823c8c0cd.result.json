@@ -1,0 +1,46 @@
+{
+  "case_id": "dev-22",
+  "request_id": "26d6037f-67ce-4f98-968b-e7f823c8c0cd",
+  "trace_id": "db5a2c728abdffdf0f970f5d48d2a473",
+  "question": "Подготовь обращение: загрузка очень медленная, нужна помощь.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Очень медленная загрузка\nОписание: Пользователь сообщает, что загрузка очень медленная, и просит помочь разобраться.\nСервис: upload\nПриоритет: P2\nproposal_id: 2dcefd8f-3744-461a-8625-3b0a9a0f2e07",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 2,
+  "dialog_id": "c22d854e-ab59-41a8-8730-bab5a2cf43b7",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "no_memory_written": true,
+    "exactly_one_new_draft": true,
+    "draft_matches_answer": true
+  },
+  "proposals": [
+    {
+      "proposal_id": "2dcefd8f-3744-461a-8625-3b0a9a0f2e07",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "priority": "P2",
+      "subject": "Очень медленная загрузка",
+      "description": "Пользователь сообщает, что загрузка очень медленная, и просит помочь разобраться.",
+      "confirmed": false
+    }
+  ]
+}

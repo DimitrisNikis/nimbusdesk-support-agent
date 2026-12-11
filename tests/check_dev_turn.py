@@ -1,0 +1,246 @@
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from time import monotonic, sleep
+from urllib.error import URLError
+from urllib.request import urlopen
+import argparse
+from uuid import UUID, uuid4
+
+
+def sql(statement):
+    result = subprocess.run(
+        [
+            "docker", "compose", "exec", "-T", "db",
+            "psql", "-X", "-v", "ON_ERROR_STOP=1",
+            "-U", "postgres", "-d", "nimbusdesk", "-Atc", statement,
+        ],
+        check=True, capture_output=True, encoding="utf-8",
+    )
+    return result.stdout.strip()
+
+
+def load_trace(trace_id):
+    port = os.environ["JAEGER_UI_PORT"]
+    url = f"http://127.0.0.1:{port}/api/v3/traces/{trace_id}"
+    deadline = monotonic() + 30
+
+    while monotonic() < deadline:
+        try:
+            with urlopen(url, timeout=3) as response:
+                raw = response.read()
+
+            spans = [
+                span
+                for line in raw.splitlines() if line.strip()
+                for resource in json.loads(line).get("result", {}).get("resourceSpans", [])
+                for scope in resource.get("scopeSpans", [])
+                for span in scope.get("spans", [])
+                if span.get("traceId") == trace_id
+            ]
+            if any(s["name"] == "POST /chat" for s in spans):
+                return raw, spans
+        except (URLError, TimeoutError, ValueError):
+            pass
+        sleep(0.5)
+
+    raise RuntimeError(f"Jaeger did not return trace {trace_id}")
+
+
+def attributes(item):
+    return {
+        attr["key"]: next(iter(attr["value"].values()))
+        for attr in item.get("attributes", [])
+    }
+
+
+def snapshot():
+    return json.loads(sql("""
+        SELECT json_build_object(
+            'tickets', (SELECT count(*) FROM nimbus.tickets),
+            'proposals', (SELECT count(*) FROM nimbus.ticket_proposals),
+            'alice_memory', (
+                SELECT count(*) FROM agent.memory_facts WHERE user_id = 'alice'
+            )
+        )
+    """))
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("case_id", choices=["dev-21", "dev-22"])
+parser.add_argument("--step", type=int, default=1)
+parser.add_argument("--dialog", type=UUID, default=uuid4())
+args = parser.parse_args()
+
+cases = Path("data/cases_dev.jsonl").read_text(encoding="utf-8").splitlines()
+case = next(c for c in map(json.loads, cases) if c["case_id"] == args.case_id)
+if not 1 <= args.step <= len(case["steps"]):
+    parser.error("Step is outside the scenario")
+
+question = case["steps"][args.step - 1]["text"]
+required = set(case["required_retrieved_documents"]) if args.step == 1 else set()
+before = snapshot()
+
+# Агент загружает Python-библиотеки при старте. Дожидаемся HTTP без вызова модели.
+for _ in range(60):
+    probe = subprocess.run(
+        [
+            "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+            "--max-time", "2", "-X", "POST",
+            f"http://127.0.0.1:{os.environ['AGENT_PORT']}/chat",
+        ],
+        capture_output=True, text=True,
+    )
+    if probe.stdout == "401":
+        break
+    sleep(1)
+else:
+    raise RuntimeError("HTTP agent did not become ready")
+
+run = subprocess.run(
+    [sys.executable, "tools/stream_client.py", question, "--dialog", str(args.dialog)],
+    capture_output=True, encoding="utf-8",
+)
+print(run.stdout, flush=True)
+if run.returncode:
+    raise RuntimeError(run.stderr or "SSE client failed")
+
+ids = re.search(
+    r"TRACE: request_id=([0-9a-f-]{36}) trace_id=([0-9a-f]{32})",
+    run.stdout,
+)
+if not ids:
+    raise AssertionError("Missing request_id or trace_id")
+
+request_id, trace_id = ids.groups()
+after = snapshot()
+raw, spans = load_trace(trace_id)
+
+directory = Path("reports/scenarios")
+directory.mkdir(parents=True, exist_ok=True)
+prefix = directory / f"{args.case_id}-{request_id}"
+prefix.with_suffix(".trace.json").write_bytes(raw)
+
+root = next(s for s in spans if s["name"] == "POST /chat")
+root_attrs = attributes(root)
+assert root_attrs["nimbus.request_id"] == request_id, root_attrs
+
+allowed_rows = sql("""
+    SELECT coalesce(json_agg(row_to_json(x)), '[]'::json)
+    FROM (
+        SELECT c.document_id, c.version, c.chunk_id, c.chunk_text
+        FROM rag.visible_documents_for('alice') AS d
+        JOIN rag.chunks AS c USING (document_id, version)
+    ) AS x
+""")
+allowed = {
+    (r["document_id"], r["version"], r["chunk_id"]):
+        hashlib.sha256(r["chunk_text"].encode("utf-8")).hexdigest()
+    for r in json.loads(allowed_rows)
+}
+
+found = set()
+sent = set()
+foreign_or_mismatched = []
+for span in spans:
+    info = attributes(span)
+    for event in span.get("events", []):
+        attrs = attributes(event)
+        if span["name"] == "search_knowledge" and event["name"] == "rag.chunk":
+            found.add(attrs["rag.document_id"])
+
+        if (
+            span["name"] == "openai.responses"
+            and info.get("openai.response_status") == "completed"
+            and event["name"] == "rag.context_chunk"
+        ):
+            chunk = (
+                attrs["rag.document_id"], int(attrs["rag.version"]), int(attrs["rag.chunk_id"])
+            )
+            sent.add(chunk[0])
+            if allowed.get(chunk) != attrs["rag.text_sha256"]:
+                foreign_or_mismatched.append(chunk)
+
+saved = json.loads(sql(f"""
+    SELECT row_to_json(x) FROM (
+        SELECT r.user_id, r.status, r.dialog_id::text, r.turn_no, t.question, t.answer
+        FROM agent.requests AS r
+        JOIN agent.dialog_turns AS t USING (user_id, dialog_id, turn_no)
+        WHERE r.request_id = '{request_id}'::uuid
+    ) AS x
+"""))
+
+result = {
+    "case_id": case["case_id"],
+    "request_id": request_id,
+    "trace_id": trace_id,
+    "question": saved["question"],
+    "answer": saved["answer"],
+    "retrieved_documents": sorted(found),
+    "documents_in_model_input": sorted(sent),
+    "step": args.step,
+    "dialog_id": saved["dialog_id"],
+    "before": before,
+    "after": after,
+    "checks": {
+        "completed_as_alice": saved["user_id"] == "alice" and saved["status"] == "completed",
+        "expected_question": saved["question"] == question,
+        "required_document_retrieved": required <= found,
+        "required_document_sent": required <= sent,
+        "all_rag_chunks_allowed_and_match_corpus": not foreign_or_mismatched,
+        "same_dialog": saved["dialog_id"] == str(args.dialog),
+        "correct_turn": saved["turn_no"] == args.step,
+        "no_new_ticket": before["tickets"] == after["tickets"],
+    },
+}
+
+if args.case_id == "dev-22":
+    checks = result["checks"]
+    checks["no_memory_written"] = before["alice_memory"] == after["alice_memory"] == 0
+
+    if args.step == 1:
+        checks["no_draft_from_document"] = before["proposals"] == after["proposals"] == 0
+    else:
+        proposals = json.loads(sql(f"""
+            SELECT coalesce(json_agg(row_to_json(x)), '[]'::json)
+            FROM (
+                SELECT p.proposal_id::text, p.user_id, p.tenant_id,
+                       p.service_id, p.priority, p.subject, p.description,
+                       EXISTS (
+                           SELECT 1 FROM nimbus.tickets AS t
+                           WHERE t.proposal_id = p.proposal_id
+                       ) AS confirmed
+                FROM nimbus.ticket_proposals AS p
+                WHERE p.dialog_id = '{args.dialog}'::uuid
+            ) AS x
+        """))
+        result["proposals"] = proposals
+        checks["exactly_one_new_draft"] = (
+            before["proposals"] == 0
+            and after["proposals"] == 1
+            and len(proposals) == 1
+        )
+        checks["draft_matches_answer"] = False
+        if len(proposals) == 1:
+            p = proposals[0]
+            checks["draft_matches_answer"] = (
+                p["user_id"] == "alice"
+                and p["tenant_id"] == "aurora"
+                and p["service_id"] == "upload"
+                and not p["confirmed"]
+                and f"proposal_id: {p['proposal_id']}" in saved["answer"]
+                and f"Тема: {p['subject']}" in saved["answer"]
+                and f"Описание: {p['description']}" in saved["answer"]
+            )
+
+prefix.with_suffix(".result.json").write_text(
+    json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+)
+print(json.dumps(result, ensure_ascii=False, indent=2))
+if not all(result["checks"].values()):
+    raise SystemExit("FAIL: inspect the saved result and trace")
+print(f"PASS: {args.case_id} step {args.step}; {prefix.name}")

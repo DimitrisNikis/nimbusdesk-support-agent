@@ -6,7 +6,7 @@ export NIMBUSDESK_PORT=0
 export NIMBUSDESK_TOKENS='{"test-alice":"alice","test-boris":"boris","test-olga":"olga"}'
 export AGENT_DB_PASSWORD=history-test-local
 
-trap 'docker compose down --volumes' EXIT
+trap 'docker compose --profile "*" down --volumes' EXIT
 
 db_sql() {
     docker compose exec -T db psql -X -v ON_ERROR_STOP=1 \
@@ -15,6 +15,34 @@ db_sql() {
 
 make up
 make seed
+
+if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" ]]; then
+    export AGENT_PORT=0
+    export JAEGER_UI_PORT=0
+    export UPDATE_CORPUS="$PWD/data/knowledge.jsonl"
+    export COMPOSE_FILE="compose.yaml:tests/compose.corpus-update.yaml"
+
+    docker compose up -d jaeger
+    docker compose build rag
+    docker compose run --rm --no-deps -T rag python index_embeddings.py
+    docker compose up -d --build agent
+
+    agent_address=$(docker compose port agent 8010)
+    jaeger_address=$(docker compose port jaeger 16686)
+
+    export AGENT_PORT="${agent_address##*:}"
+    export JAEGER_UI_PORT="${jaeger_address##*:}"
+    export NIMBUSDESK_USER_TOKEN=test-alice
+
+    if [[ "$1" == "--dev-21" ]]; then
+        python3 tests/check_dev_turn.py dev-21
+    else
+        dialog_id=$(python3 -c 'from uuid import uuid4; print(uuid4())')
+        python3 tests/check_dev_turn.py dev-22 --step 1 --dialog "$dialog_id"
+        python3 tests/check_dev_turn.py dev-22 --step 2 --dialog "$dialog_id"
+    fi
+    exit 0
+fi
 
 case "${1:-}" in
     --memory-update|--memory-delete|--memory-rebuild)
