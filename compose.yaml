@@ -57,6 +57,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4-mini-2026-03-17}
       AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent_local}
+      AGENT_CONFIG: ${AGENT_CONFIG:-baseline}
     volumes:
       - model_cache:/model-cache
 

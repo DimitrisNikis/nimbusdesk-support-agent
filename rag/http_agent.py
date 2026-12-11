@@ -10,6 +10,7 @@ from nimbusdesk_client import nimbusdesk_request
 from llm_calls import MAX_ACTIVE_REQUESTS, ModelFailure, RequestBudget
 from tool_errors import InvalidToolCall, ToolUnavailable
 from telemetry import chat_span
+from prompts import CONFIG_NAME, PROMPT_VERSION
 
 
 class ClientGone(Exception):
@@ -96,7 +97,10 @@ class AgentHandler(BaseHTTPRequestHandler):
 
         try:
             action, record = register_request(
-                user_id, requested_dialog_id, question, key, on_new=reserve_slot
+                user_id, requested_dialog_id, question, key,
+                config_name=CONFIG_NAME,
+                prompt_version=PROMPT_VERSION,
+                on_new=reserve_slot,
             )
         except ServerBusy:
             self.send_json(429, {"error": "agent_busy"})
@@ -138,6 +142,8 @@ class AgentHandler(BaseHTTPRequestHandler):
         trace_id = None
         if span is not None:
             trace_id = f"{span.get_span_context().trace_id:032x}"
+            span.set_attribute("nimbus.config_name", CONFIG_NAME)
+            span.set_attribute("nimbus.prompt_version", PROMPT_VERSION)
 
         def emit(event, data):
             nonlocal first_text_ms

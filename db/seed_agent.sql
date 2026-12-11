@@ -73,3 +73,7 @@ ALTER TABLE agent.requests
     ADD COLUMN IF NOT EXISTS budget_summary jsonb;
 
 GRANT UPDATE (budget_summary) ON agent.requests TO agent_app;
+
+ALTER TABLE agent.requests
+    ADD COLUMN IF NOT EXISTS config_name text,
+    ADD COLUMN IF NOT EXISTS prompt_version text;

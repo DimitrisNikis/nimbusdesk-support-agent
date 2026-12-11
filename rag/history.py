@@ -61,7 +61,10 @@ def save_turn(db, user_id, dialog_id, turn_no, question, answer):
     )
 
 
-def register_request(user_id, requested_dialog_id, question, key, *, on_new=None):
+def register_request(
+    user_id, requested_dialog_id, question, key, *, config_name, prompt_version,
+    on_new=None,
+):
     request_id = uuid4()
     dialog_id = requested_dialog_id or uuid4()
 
@@ -78,12 +81,16 @@ def register_request(user_id, requested_dialog_id, question, key, *, on_new=None
         cur.execute(
             """
             INSERT INTO agent.requests
-                (request_id, user_id, dialog_id, status, idempotency_key, request_hash)
-            VALUES (%s, %s, %s, 'running', %s, %s)
+                (request_id, user_id, dialog_id, status, idempotency_key,
+                 request_hash, config_name, prompt_version)
+            VALUES (%s, %s, %s, 'running', %s, %s, %s, %s)
             ON CONFLICT (user_id, idempotency_key) DO NOTHING
             RETURNING request_id::text, dialog_id
             """,
-            (request_id, user_id, dialog_id, key, fingerprint),
+            (
+                request_id, user_id, dialog_id, key, fingerprint,
+                config_name, prompt_version,
+            ),
         )
         created = cur.fetchone()
         if created is not None:
