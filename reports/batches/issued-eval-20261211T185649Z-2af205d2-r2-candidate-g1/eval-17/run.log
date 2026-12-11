@@ -1,0 +1,407 @@
+docker compose up -d --wait db
+ Network nimbusdesk-seedcheck-1797017946-124942_default Creating 
+ Network nimbusdesk-seedcheck-1797017946-124942_default Creating 
+ Volume nimbusdesk-seedcheck-1797017946-124942_postgres_data Creating 
+ Volume nimbusdesk-seedcheck-1797017946-124942_postgres_data Creating 
+ Volume nimbusdesk-seedcheck-1797017946-124942_postgres_data Created 
+ Volume nimbusdesk-seedcheck-1797017946-124942_postgres_data Created 
+ Network nimbusdesk-seedcheck-1797017946-124942_default Created 
+ Network nimbusdesk-seedcheck-1797017946-124942_default Created 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Creating 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Created 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Starting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Started 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Healthy 
+docker compose exec -T db psql -X -U postgres -d nimbusdesk -v ON_ERROR_STOP=1 --single-transaction -f - < db/service_role.sql
+CREATE ROLE
+ALTER ROLE
+GRANT
+CREATE ROLE
+ALTER ROLE
+GRANT
+CREATE ROLE
+ALTER ROLE
+GRANT
+docker compose up -d --build --wait
+ Image nimbusdesk-seedcheck-1797017946-124942-nimbusdesk Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 808B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 246B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 63B 0.0s done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [3/5] COPY requirements.txt .
+#9 CACHED
+
+#10 [5/5] COPY app.py .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:15a7851afe87b39184de8a0ebbdc554d6137a78e6f9338a6d2b1968b0ed3adda done
+#11 naming to docker.io/library/nimbusdesk-seedcheck-1797017946-124942-nimbusdesk done
+#11 DONE 0.0s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image nimbusdesk-seedcheck-1797017946-124942-nimbusdesk Built 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Running 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Creating 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Created 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Healthy 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Starting 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Started 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Waiting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Healthy 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Healthy 
+docker compose exec -T db psql -X -U postgres -d nimbusdesk -v ON_ERROR_STOP=1 --single-transaction -f /init-sql/seed.sql -f /init-sql/seed_knowledge.sql -f /init-sql/seed_agent.sql
+CREATE EXTENSION
+CREATE SCHEMA
+SELECT 1
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+INSERT 0 4
+CREATE TABLE
+INSERT 0 6
+CREATE INDEX
+CREATE TABLE
+INSERT 0 3
+GRANT
+GRANT
+CREATE TABLE
+GRANT
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+GRANT
+ALTER TABLE
+GRANT
+ALTER TABLE
+CREATE INDEX
+CREATE SCHEMA
+CREATE TABLE
+CREATE INDEX
+SELECT 27
+UPDATE 0
+INSERT 0 27
+CREATE FUNCTION
+CREATE TABLE
+CREATE FUNCTION
+SELECT 27
+DELETE 0
+INSERT 0 27
+CREATE TABLE
+CREATE VIEW
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+GRANT
+GRANT
+GRANT
+CREATE TABLE
+CREATE TABLE
+GRANT
+CREATE TABLE
+GRANT
+GRANT
+ALTER TABLE
+CREATE INDEX
+ALTER TABLE
+GRANT
+ALTER TABLE
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Creating 
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Created 
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Starting 
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Started 
+ Image nimbusdesk-seedcheck-1797017946-124942-rag Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 766B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 717B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 0.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.1s
+
+#5 [1/8] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 458B 0.1s done
+#6 DONE 0.1s
+
+#7 [2/8] WORKDIR /app
+#7 CACHED
+
+#8 [4/8] RUN pip install --no-cache-dir sentence-transformers==5.1.2 transformers==4.57.1
+#8 CACHED
+
+#9 [6/8] RUN pip install --no-cache-dir openai==2.15.0
+#9 CACHED
+
+#10 [7/8] RUN pip install --no-cache-dir opentelemetry-sdk==1.38.0 opentelemetry-exporter-otlp-proto-http==1.38.0
+#10 CACHED
+
+#11 [3/8] RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+#11 CACHED
+
+#12 [5/8] RUN pip install --no-cache-dir "psycopg[binary]==3.2.13"
+#12 CACHED
+
+#13 [8/8] COPY encoder.py check_embeddings.py index_embeddings.py search.py agent.py http_agent.py nimbusdesk_client.py confirm.py history.py memory.py llm_calls.py tool_errors.py telemetry.py prompts.py ./
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 writing image sha256:56bf7f714194dd6b1efa879e2b345afc55feca536762a411da2d894c4eb1ea25 done
+#14 naming to docker.io/library/nimbusdesk-seedcheck-1797017946-124942-rag done
+#14 DONE 0.0s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+ Image nimbusdesk-seedcheck-1797017946-124942-rag Built 
+ Container nimbusdesk-seedcheck-1797017946-124942-rag-run-a443441ff521 Creating 
+ Container nimbusdesk-seedcheck-1797017946-124942-rag-run-a443441ff521 Created 
+Pending: 22, written: 22
+ Image nimbusdesk-seedcheck-1797017946-124942-agent Building 
+ Image nimbusdesk-seedcheck-1797017946-124942-nimbusdesk Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.50kB done
+#1 DONE 0.0s
+
+#2 [nimbusdesk internal] load build definition from Dockerfile
+#2 transferring dockerfile: 246B 0.0s done
+#2 DONE 0.0s
+
+#3 [agent internal] load build definition from Dockerfile
+#3 transferring dockerfile: 717B 0.1s done
+#3 DONE 0.1s
+
+#4 [agent internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#4 DONE 0.4s
+
+#5 [nimbusdesk internal] load .dockerignore
+#5 transferring context: 2B 0.0s done
+#5 DONE 0.0s
+
+#6 [agent 1/5] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 DONE 0.0s
+
+#7 [agent internal] load .dockerignore
+#7 transferring context: 2B 0.0s done
+#7 DONE 0.1s
+
+#8 [nimbusdesk internal] load build context
+#8 transferring context: 63B 0.0s done
+#8 DONE 0.0s
+
+#9 [nimbusdesk 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [nimbusdesk 3/5] COPY requirements.txt .
+#10 CACHED
+
+#11 [nimbusdesk 2/5] WORKDIR /app
+#11 CACHED
+
+#12 [nimbusdesk 5/5] COPY app.py .
+#12 CACHED
+
+#13 [nimbusdesk] exporting to image
+#13 exporting layers done
+#13 writing image sha256:15a7851afe87b39184de8a0ebbdc554d6137a78e6f9338a6d2b1968b0ed3adda done
+#13 naming to docker.io/library/nimbusdesk-seedcheck-1797017946-124942-nimbusdesk done
+#13 DONE 0.0s
+
+#14 [agent internal] load build context
+#14 ...
+
+#15 [nimbusdesk] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#14 [agent internal] load build context
+#14 transferring context: 458B 0.1s done
+#14 DONE 0.1s
+
+#16 [agent 4/8] RUN pip install --no-cache-dir sentence-transformers==5.1.2 transformers==4.57.1
+#16 CACHED
+
+#17 [agent 6/8] RUN pip install --no-cache-dir openai==2.15.0
+#17 CACHED
+
+#11 [agent 2/5] WORKDIR /app
+#11 CACHED
+
+#18 [agent 3/8] RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+#18 CACHED
+
+#19 [agent 5/8] RUN pip install --no-cache-dir "psycopg[binary]==3.2.13"
+#19 CACHED
+
+#20 [agent 7/8] RUN pip install --no-cache-dir opentelemetry-sdk==1.38.0 opentelemetry-exporter-otlp-proto-http==1.38.0
+#20 CACHED
+
+#21 [agent 8/8] COPY encoder.py check_embeddings.py index_embeddings.py search.py agent.py http_agent.py nimbusdesk_client.py confirm.py history.py memory.py llm_calls.py tool_errors.py telemetry.py prompts.py ./
+#21 CACHED
+
+#22 [agent] exporting to image
+#22 exporting layers done
+#22 writing image sha256:820685a4cbe4e876d1742561530de5006425a39bd2db17c428b02d69501dcb61 0.0s done
+#22 naming to docker.io/library/nimbusdesk-seedcheck-1797017946-124942-agent done
+#22 DONE 0.0s
+
+#23 [agent] resolving provenance for metadata file
+#23 DONE 0.0s
+ Image nimbusdesk-seedcheck-1797017946-124942-nimbusdesk Built 
+ Image nimbusdesk-seedcheck-1797017946-124942-agent Built 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Running 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Creating 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Recreate 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Created 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Recreated 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Starting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Started 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Healthy 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Waiting 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Healthy 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Starting 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Started 
+TRACE: request_id=cf7472a9-ef18-4dd6-9ab0-64de54c52430 trace_id=714ccbafe121af8f0ed25fba6de21091
+
+accepted: {'request_id': 'cf7472a9-ef18-4dd6-9ab0-64de54c52430', 'dialog_id': '28ec608c-45a5-4236-9b32-1600c6e04849'}
+
+tool_started: {'request_id': 'cf7472a9-ef18-4dd6-9ab0-64de54c52430', 'tool': 'prepare_ticket'}
+
+CLIENT FIRST TEXT: 1699 ms
+Черновик подготовлен и ожидает отдельного подтверждения.
+Тема: Поиск не находит мой файл
+Описание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.
+Сервис: search
+Приоритет: P2
+proposal_id: ccaa9691-d5fa-44cc-831a-e46275873595
+completed: {'request_id': 'cf7472a9-ef18-4dd6-9ab0-64de54c52430', 'turn': 1, 'tools': ['prepare_ticket'], 'first_text_ms': 1696, 'total_ms': 1701}
+
+{
+  "case_id": "eval-17",
+  "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит мой файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.\nСервис: search\nПриоритет: P2\nproposal_id: ccaa9691-d5fa-44cc-831a-e46275873595",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "28ec608c-45a5-4236-9b32-1600c6e04849",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 1696,
+  "request_duration_ms": 1682,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 9075,
+    "known_cost_usd": 0.0005748,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.0005748,
+    "reported_input_tokens": 1214,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1024,
+    "reported_output_tokens": 79
+  },
+  "request_id": "cf7472a9-ef18-4dd6-9ab0-64de54c52430",
+  "trace_id": "714ccbafe121af8f0ed25fba6de21091",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 2,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda"
+    ]
+  }
+}
+PASS: eval-17 step 1; eval-17-cf7472a9-ef18-4dd6-9ab0-64de54c52430
+127.0.0.1 - - [11/Dec/2026 22:40:04] "POST /ticket-proposals/ccaa9691-d5fa-44cc-831a-e46275873595/confirm HTTP/1.1" 200 -
+PASS: reports/batches/issued-eval-20261211T185649Z-2af205d2-r2-candidate-g1/eval-17/eval-17-cf7472a9-ef18-4dd6-9ab0-64de54c52430.result.json
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Stopping 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Stopping 
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Stopped 
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Removing 
+ Container nimbusdesk-seedcheck-1797017946-124942-jaeger-1 Removed 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Stopped 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Removing 
+ Container nimbusdesk-seedcheck-1797017946-124942-agent-1 Removed 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Stopping 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Stopped 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Removing 
+ Container nimbusdesk-seedcheck-1797017946-124942-nimbusdesk-1 Removed 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Stopping 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Stopped 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Removing 
+ Container nimbusdesk-seedcheck-1797017946-124942-db-1 Removed 
+ Network nimbusdesk-seedcheck-1797017946-124942_default Removing 
+ Volume nimbusdesk-seedcheck-1797017946-124942_postgres_data Removing 
+ Volume nimbusdesk-seedcheck-1797017946-124942_postgres_data Removed 
+ Network nimbusdesk-seedcheck-1797017946-124942_default Removed 

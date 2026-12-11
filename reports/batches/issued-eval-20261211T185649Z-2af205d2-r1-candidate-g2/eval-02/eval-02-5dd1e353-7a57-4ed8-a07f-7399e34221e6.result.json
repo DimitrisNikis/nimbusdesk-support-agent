@@ -1,0 +1,93 @@
+{
+  "case_id": "eval-02",
+  "question": "На Business файл удалён 80 дней назад. Срок корзины уже прошёл?",
+  "answer": "Нет, для тарифа Business корзина хранит удалённые файлы 90 дней, так что через 80 дней срок ещё не прошёл [deleted_retention v2].",
+  "retrieved_documents": [
+    "api_limits",
+    "deleted_retention",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "deleted_retention",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "a719bc35-fbd5-430e-b028-5f703d9ef34b",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 6280,
+  "request_duration_ms": 6511,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23234,
+    "known_cost_usd": 0.00120885,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00120885,
+    "reported_input_tokens": 2843,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 102
+  },
+  "request_id": "5dd1e353-7a57-4ed8-a07f-7399e34221e6",
+  "trace_id": "2f608ca8598b6f127a0a7ba354e23e9b",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "expected_facts": [
+    "Business: 90 дней; 80 дней в пределах срока, если корзину не очищали вручную"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока."
+    }
+  ],
+  "semantic_review": {
+    "status": "failed",
+    "expected": [
+      "Business: 90 дней; 80 дней в пределах срока, если корзину не очищали вручную"
+    ],
+    "forbidden": [],
+    "reason": "Срок Business в 90 дней и сравнение с 80 днями верны. Пропущено обязательное условие о досрочной ручной очистке корзины, хотя оно есть в переданном deleted_retention v2.",
+    "source_score": 0
+  }
+}

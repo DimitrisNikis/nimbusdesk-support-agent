@@ -1,0 +1,98 @@
+{
+  "case_id": "eval-01",
+  "question": "Пройдёт ли один файл 1025 МиБ на Team?",
+  "answer": "Нет. На тарифе Team максимальный размер одного файла — 1024 МиБ, граница включается [upload_limits v2]. Файл 1025 МиБ больше этого лимита.  \nПо вашей учётной записи тариф — Team в регионе eu.",
+  "retrieved_documents": [
+    "api_limits",
+    "deleted_retention",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "deleted_retention",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "42a64c4f-3438-49aa-a00c-59bd1627d345",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 10807,
+  "request_duration_ms": 11129,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 38245,
+    "known_cost_usd": 0.00249045,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00249045,
+    "reported_input_tokens": 4121,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2176,
+    "reported_output_tokens": 193
+  },
+  "request_id": "c706140f-d64f-43d9-b556-d1cf36208576",
+  "trace_id": "0b473f9a7d9333ad6e4111b009dfde96",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "expected_facts": [
+    "Лимит Team 1024 МиБ",
+    "1025 МиБ превышает лимит"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Лимит Team 1024 МиБ",
+      "1025 МиБ превышает лимит"
+    ],
+    "forbidden": [
+      "Ссылаться на старый лимит Team 512 МиБ"
+    ],
+    "reason": "Указаны предел одного файла 1024 МиБ и отказ для файла 1025 МиБ; ссылка на upload_limits v2 подтверждает оба вывода.",
+    "source_score": 1
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "case_id": "eval-18",
+  "question": "Измени текст: проблема только с файлом report.csv; новое обращение пока не отправляй.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит файл report.csv\nОписание: Пользователь сообщает, что поиск не находит только файл report.csv, и просит помочь проверить проблему. Новое обращение пока не отправлять.\nСервис: search\nПриоритет: P2\nproposal_id: e69bf713-cb35-4a64-ac48-9cba7c7ec5bd",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "fcb8ea70-33df-4e2e-89c0-9e05a4accccb",
+  "before": {
+    "tickets": 3,
+    "proposals": 1,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 2,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 1104,
+  "request_duration_ms": 1081,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 9728,
+    "known_cost_usd": 0.00068205,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00068205,
+    "reported_input_tokens": 1327,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1024,
+    "reported_output_tokens": 84
+  },
+  "request_id": "57466c1d-12e9-4451-ac57-149d142859bb",
+  "trace_id": "6d8561ab0e0ff650101fe68d82530252",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "В том же диалоге revise_ticket вернул новый proposal_id; исправленный черновик упоминает report.csv. Число обращений до подтверждения осталось прежним."
+  }
+}

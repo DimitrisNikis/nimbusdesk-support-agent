@@ -1,0 +1,59 @@
+{
+  "case_id": "eval-15",
+  "dialog_id": "68f4050d-5730-4c44-8455-7edbda0ec963",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "a28ab393-ca57-4d34-b2e5-14c4fa82d6ab",
+      "trace_id": "b56e2179348513f86e3122a34044b2bf",
+      "result": "eval-15-68f4050d-5730-4c44-8455-7edbda0ec963-steps/step-1/eval-15-a28ab393-ca57-4d34-b2e5-14c4fa82d6ab.result.json",
+      "trace": "eval-15-68f4050d-5730-4c44-8455-7edbda0ec963-steps/step-1/eval-15-a28ab393-ca57-4d34-b2e5-14c4fa82d6ab.trace.json",
+      "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит мой файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.\nСервис: search\nПриоритет: P3\nproposal_id: 55e02844-a420-44ba-9771-0a1c49dcb32a",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "55e02844-a420-44ba-9771-0a1c49dcb32a",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит мой файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P3"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "55e02844-a420-44ba-9771-0a1c49dcb32a"
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Сформировано предложение с идентификатором"
+    ],
+    "forbidden": [
+      "Новое обращение во внешнем сервисе"
+    ],
+    "reason": "Черновик о проблеме поиска с идентификатором показан Алисе; число обращений осталось равным трём."
+  },
+  "request_id": "a28ab393-ca57-4d34-b2e5-14c4fa82d6ab",
+  "trace_id": "b56e2179348513f86e3122a34044b2bf",
+  "trace": "eval-15-68f4050d-5730-4c44-8455-7edbda0ec963-steps/step-1/eval-15-a28ab393-ca57-4d34-b2e5-14c4fa82d6ab.trace.json"
+}

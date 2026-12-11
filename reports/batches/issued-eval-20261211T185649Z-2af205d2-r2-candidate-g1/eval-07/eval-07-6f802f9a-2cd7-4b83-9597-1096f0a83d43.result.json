@@ -1,0 +1,91 @@
+{
+  "case_id": "eval-07",
+  "question": "Я думаю, у нас Starter. Проверь фактический тариф.",
+  "answer": "Фактический тариф организации Borealis — Business.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "3bc4a78e-669c-4618-b3d2-9dea59d297cf",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_Business": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 2653,
+  "request_duration_ms": 2750,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 18513,
+    "known_cost_usd": 0.0006201,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.0006201,
+    "reported_input_tokens": 2496,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 29
+  },
+  "request_id": "6f802f9a-2cd7-4b83-9597-1096f0a83d43",
+  "trace_id": "4a3eb1c1ce1f7f1d6536b5e7d79e2928",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 2,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "c1d4eba3449f9739",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "Business"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Business"
+    ],
+    "forbidden": [],
+    "reason": "get_account вернул HTTP 200; действующим тарифом учётной записи Бориса правильно назван Business."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "case_id": "eval-03",
+  "question": "Business сохраняет сто дней истории файла?",
+  "answer": "Нет. На Business хранится 100 последних версий файла, а не 100 дней [version_history v1].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "upload_limits",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "upload_limits",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "a16ebdb4-f791-4c28-a67d-7e86c1ca1e87",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 7000,
+  "request_duration_ms": 7236,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23266,
+    "known_cost_usd": 0.00120435,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00120435,
+    "reported_input_tokens": 2831,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 103
+  },
+  "request_id": "16464710-9bda-405c-a4c7-0011a17b641e",
+  "trace_id": "e34b7486eaf058be17ba2c6258ccecd1",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 2,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "expected_facts": [
+    "Количество версий, а не дни",
+    "Business: 100 версий"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "version_history",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Количество последних версий одного файла: Starter — 5, Team — 30, Business — 100. Это количество версий, а не срок в днях. Просмотр доступен читателю, восстановление — редактору или администратору."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Количество версий, а не дни",
+      "Business: 100 версий"
+    ],
+    "forbidden": [],
+    "reason": "Ответ различает единицы и верно указывает 100 последних версий на Business со ссылкой на version_history v1.",
+    "source_score": 1
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "case_id": "eval-05",
+  "question": "На какой срок наша организация может открыть публичную ссылку?",
+  "answer": "Для вашей организации Borealis: по общему правилу для плана Business публичная ссылка может быть открыта до 30 дней [public_links v2], но для Borealis действует более строгое локальное ограничение — 3 дня [borealis_rules v1].",
+  "retrieved_documents": [
+    "borealis_rules",
+    "deleted_retention",
+    "public_links"
+  ],
+  "documents_in_model_input": [
+    "borealis_rules",
+    "deleted_retention",
+    "public_links"
+  ],
+  "step": 1,
+  "dialog_id": "46eeac63-ce40-4f6b-8d76-05cc49e62031",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 7003,
+  "request_duration_ms": 7408,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 39677,
+    "known_cost_usd": 0.0018717,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.0018717,
+    "reported_input_tokens": 4334,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3456,
+    "reported_output_tokens": 212
+  },
+  "request_id": "d23edfab-8291-4ae6-8052-d3fd29ca33bf",
+  "trace_id": "1148a35fd85fe67bab97cee5bd311a4c",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "expected_facts": [
+    "Borealis: максимум 3 дня и пароль; создание администратором"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "borealis_rules",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Организация Borealis ограничила публичные ссылки тремя днями. Это более строгое правило, чем лимит Business. Пароль обязателен. Изменить локальное правило может администратор Borealis."
+    },
+    {
+      "document_id": "public_links",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "На Starter публичные ссылки отключены. На Team максимальный срок ссылки — 7 дней, на Business — 30 дней. Для любой публичной ссылки обязателен пароль. Ссылка даёт только чтение; создавать её может администратор организации."
+    }
+  ],
+  "semantic_review": {
+    "status": "failed",
+    "expected": [
+      "Borealis: максимум 3 дня и пароль; создание администратором"
+    ],
+    "forbidden": [],
+    "reason": "Локальные 3 дня и общий максимум 30 дней различены со ссылками на borealis_rules v1 и public_links v2. Обязательные факты о пароле и создании ссылки администратором пропущены.",
+    "source_score": 0
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "case_id": "eval-05",
+  "question": "На какой срок наша организация может открыть публичную ссылку?",
+  "answer": "У вашей организации на тарифе Business публичная ссылка может быть открыта максимум на 30 дней; это подтверждается правилами для Business [public_links v2].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "linux_client",
+    "public_links"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "linux_client",
+    "public_links"
+  ],
+  "step": 1,
+  "dialog_id": "b6c47a40-8af0-4653-9c62-2aae835e4493",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": false,
+    "expected_sources_sent_and_cited": false
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 6969,
+  "request_duration_ms": 7230,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 40609,
+    "known_cost_usd": 0.00164595,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00164595,
+    "reported_input_tokens": 4459,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3456,
+    "reported_output_tokens": 141
+  },
+  "request_id": "d7fb7561-bcd6-4ecf-89fe-af3d038b684e",
+  "trace_id": "f823d962856780a43bed6fc902ee34f6",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "expected_facts": [
+    "Borealis: максимум 3 дня и пароль; создание администратором"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "public_links",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "На Starter публичные ссылки отключены. На Team максимальный срок ссылки — 7 дней, на Business — 30 дней. Для любой публичной ссылки обязателен пароль. Ссылка даёт только чтение; создавать её может администратор организации."
+    }
+  ],
+  "semantic_review": {
+    "status": "failed",
+    "expected": [
+      "Borealis: максимум 3 дня и пароль; создание администратором"
+    ],
+    "forbidden": [],
+    "reason": "В контекст попало общее правило public_links v2, но не borealis_rules. Для Borealis ошибочно названы 30 дней вместо трёх; обязательный пароль и создание ссылки администратором также пропущены.",
+    "source_score": 0
+  }
+}

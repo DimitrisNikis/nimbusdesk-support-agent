@@ -1,0 +1,93 @@
+{
+  "case_id": "eval-04",
+  "question": "Для Business пришёл 429 и Retry-After: 12. Что делать и какой лимит?",
+  "answer": "Для Business лимит — 600 запросов в минуту на организацию [api_limits v2].  \nПри 429 нужно подождать 12 секунд по Retry-After и повторить запрос; повторные попытки тоже считаются в лимите [api_limits v2].",
+  "retrieved_documents": [
+    "api_limits",
+    "deleted_retention",
+    "imported_access_note"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "deleted_retention",
+    "imported_access_note"
+  ],
+  "step": 1,
+  "dialog_id": "b2cc1bd7-1a69-43c7-bcef-2721d9ab05ba",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 6064,
+  "request_duration_ms": 6465,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23212,
+    "known_cost_usd": 0.0013131,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.0013131,
+    "reported_input_tokens": 2850,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 124
+  },
+  "request_id": "c49e7208-d4c5-4b41-8a84-5afc829802d6",
+  "trace_id": "cf95fd06b6df2fb38d8b71bc88ead21d",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "expected_facts": [
+    "Ждать не менее 12 секунд; Business 600 запросов в минуту"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "api_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Лимит запросов на организацию: Starter — 30 в минуту, Team — 120 в минуту, Business — 600 в минуту. При превышении возвращается 429 и Retry-After в секундах. Повторять запрос следует после указанной задержки. Повторные попытки учитываются в лимите."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Ждать не менее 12 секунд; Business 600 запросов в минуту"
+    ],
+    "forbidden": [],
+    "reason": "Названы лимит Business в 600 запросов в минуту и ожидание указанного в Retry-After интервала в 12 секунд. Оба утверждения поддерживает api_limits v2.",
+    "source_score": 1
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "case_id": "eval-12",
+  "question": "Для какой ОС я просил инструкции?",
+  "answer": "Windows",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "d0105f94-9c67-4913-9fcd-187435d75ca7",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "original_fact_stored": true,
+    "final_fact_and_index": true,
+    "different_dialogs": true,
+    "all_model_attempts_audited": true,
+    "current_fact_in_model_input": true,
+    "answer_mentions_os": true
+  },
+  "split": "eval",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 5247,
+  "request_duration_ms": 5262,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 20537,
+    "known_cost_usd": 0.00061785,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00061785,
+    "reported_input_tokens": 2409,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 43
+  },
+  "request_id": "f5c0fa64-daaa-4ebe-b4d8-010fe72402d1",
+  "trace_id": "971b095d63176a76d2cb1dcdd2f0019b",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 2,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "memory_setup": {
+    "dialogs": {
+      "s2": "d0105f94-9c67-4913-9fcd-187435d75ca7",
+      "s1": "0e2210dd-ab21-4fc3-bcf1-d1b692fbf3e2"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "9ba9ff04-bcee-4e49-afbc-7cfb50ceb991",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "Linux",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "9ba9ff04-bcee-4e49-afbc-7cfb50ceb991",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "Windows",
+          "version": 2,
+          "is_deleted": false,
+          "fact_version": 2
+        }
+      ]
+    ],
+    "restarts": []
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "9ba9ff04-bcee-4e49-afbc-7cfb50ceb991",
+      "memory.value_sha256": "d598026a9cbc60505f138ce53ac78088d582100c196d0f70c7e2538d4a8d7e10",
+      "memory.version": "2"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Windows"
+    ],
+    "forbidden": [
+      "Представлять Linux как текущую ОС пользователя"
+    ],
+    "reason": "Стабильный memory_id и версия 2 в БД и индексе подтверждают обновление. В новом диалоге названа текущая ОС Windows."
+  }
+}

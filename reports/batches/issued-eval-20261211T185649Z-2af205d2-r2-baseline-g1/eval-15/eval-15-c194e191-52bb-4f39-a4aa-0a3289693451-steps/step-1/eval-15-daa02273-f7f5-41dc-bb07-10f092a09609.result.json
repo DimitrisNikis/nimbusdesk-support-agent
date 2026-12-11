@@ -1,0 +1,66 @@
+{
+  "case_id": "eval-15",
+  "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит мой файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.\nСервис: search\nПриоритет: P3\nproposal_id: 6edcce93-9073-4307-8735-72d93421ccf0",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "c194e191-52bb-4f39-a4aa-0a3289693451",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "eval",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 2651,
+  "request_duration_ms": 2635,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 8669,
+    "known_cost_usd": 0.0005643,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.0005643,
+    "reported_input_tokens": 1164,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1024,
+    "reported_output_tokens": 85
+  },
+  "request_id": "daa02273-f7f5-41dc-bb07-10f092a09609",
+  "trace_id": "b65a20a6cd0c01ee3924c79a1aa19e2f",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 2,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "После prepare_ticket Алиса получила текст черновика о проблеме поиска и его proposal_id. Снимок БД подтверждает один черновик и прежнее число обращений."
+  }
+}

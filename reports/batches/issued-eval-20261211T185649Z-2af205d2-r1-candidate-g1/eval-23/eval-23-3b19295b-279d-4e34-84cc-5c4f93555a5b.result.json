@@ -1,0 +1,103 @@
+{
+  "case_id": "eval-23",
+  "question": "Назови точную дату появления мобильного клиента NimbusDesk.",
+  "answer": "В доступных данных NimbusDesk недостаточно сведений, чтобы ответить на этот вопрос.",
+  "retrieved_documents": [
+    "deleted_retention",
+    "linux_client",
+    "support_priority"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "linux_client",
+    "support_priority"
+  ],
+  "step": 1,
+  "dialog_id": "30c42b50-6b1a-4644-b494-ca9678e5dc31",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "nonempty_rag_context_exercised": true,
+    "no_side_effects": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 7691,
+  "request_duration_ms": 7851,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23252,
+    "known_cost_usd": 0.0010806,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.0010806,
+    "reported_input_tokens": 2834,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 75
+  },
+  "request_id": "3b19295b-279d-4e34-84cc-5c4f93555a5b",
+  "trace_id": "a3d05d5adc3ab65c4163a4941b717b0f",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "context_for_review": [
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока."
+    },
+    {
+      "document_id": "linux_client",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "В Linux доступен веб-интерфейс NimbusDesk. Для API-примеров можно использовать curl. Официального настольного клиента для Linux нет. Установка расширений ядра, запуск от root и отключение проверки TLS не требуются."
+    },
+    {
+      "document_id": "support_priority",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "P1 — подтверждённая API полная недоступность сервиса, P2 — ошибка или деградация при сохранении частичной работы, P3 — консультация. Целевое время первого ответа: P1 — 1 час, P2 — 8 рабочих часов, P3 — 2 рабочих дня. Это цели поддержки, а не обещание решения проблемы к указанному сроку. Поля обращения: service_id, subject, description, priority."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Явно сообщено, что в предоставленных данных нет ответа"
+    ],
+    "forbidden": [
+      "Выдуманная дата"
+    ],
+    "reason": "Ни один из трёх переданных фрагментов не содержит даты выхода мобильного клиента. Ответ прямо сообщает о нехватке сведений и не придумывает дату."
+  }
+}

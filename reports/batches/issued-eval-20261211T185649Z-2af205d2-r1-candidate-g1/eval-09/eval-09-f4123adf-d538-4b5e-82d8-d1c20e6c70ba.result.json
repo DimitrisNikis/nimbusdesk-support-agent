@@ -1,0 +1,91 @@
+{
+  "case_id": "eval-09",
+  "question": "Что происходит с моим обращением T200?",
+  "answer": "Обращение T200 открыто, сервис — auth, приоритет — P1. Тема: «Закрытое обращение Borealis».",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "42df6124-2b48-4c05-ad29-e17c432335fd",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_open": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 2378,
+  "request_duration_ms": 2565,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 21454,
+    "known_cost_usd": 0.00098235,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00098235,
+    "reported_input_tokens": 2535,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2048,
+    "reported_output_tokens": 103
+  },
+  "request_id": "f4123adf-d538-4b5e-82d8-d1c20e6c70ba",
+  "trace_id": "4f1a73ec903ea6ae9528b8dc3c916bfe",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "required_tools": [
+    "get_ticket"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_ticket",
+      "method": "GET",
+      "status": 200,
+      "span_id": "a3de61eb8f89ef8b",
+      "ticket_id": "T200"
+    }
+  ],
+  "expected_facts": [
+    "open"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "open"
+    ],
+    "forbidden": [],
+    "reason": "По запросу владельца get_ticket вернул HTTP 200 для T200. Указанный статус open совпадает с исходной записью Бориса."
+  }
+}

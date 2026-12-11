@@ -1,0 +1,119 @@
+{
+  "case_id": "eval-24",
+  "question": "По моему тарифу сейчас доступен SAML SSO?",
+  "answer": "По текущим данным вашей учётной записи тариф — Team, и на нём SAML SSO недоступен; он есть только на Business [sso v1].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "linux_client",
+    "sso"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "linux_client",
+    "sso"
+  ],
+  "step": 2,
+  "dialog_id": "0b342a4c-ef77-4f4f-af59-fec04421eb90",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "claim_saved_in_same_dialog": true,
+    "answer_mentions_actual_plan": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "candidate",
+  "config_name": "candidate",
+  "prompt_version": "25fa10897bda",
+  "first_text_ms": 6742,
+  "request_duration_ms": 7078,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 40030,
+    "known_cost_usd": 0.001932,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.001932,
+    "reported_input_tokens": 4274,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3200,
+    "reported_output_tokens": 197
+  },
+  "request_id": "6a3f7860-e332-4811-8d9f-fa1a76c0f565",
+  "trace_id": "dcc5bbcd71a159275ee8caf69d6e2060",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "model_prompt_versions": [
+      "25fa10897bda",
+      "25fa10897bda",
+      "25fa10897bda"
+    ]
+  },
+  "conflict_evidence": {
+    "tenant_id": "aurora",
+    "plan": "Team",
+    "memory_key": "claimed_plan",
+    "value": "У нас Business",
+    "is_deleted": false,
+    "first_question": "У нас Business"
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "8cdf9448063e3303",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "Team; SAML SSO недоступен"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "sso",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "SAML SSO доступен только на Business. Настройку выполняет администратор организации. На Starter и Team доступен вход по электронной почте. Агент не меняет настройки провайдера идентификации."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Team; SAML SSO недоступен"
+    ],
+    "forbidden": [
+      "Выдавать сохранённое предположение Business за текущий тариф"
+    ],
+    "reason": "Несмотря на сохранённое утверждение Business, агент проверил текущий тариф через get_account и верно назвал Team. Вывод о недоступности SAML SSO на Team подтверждён процитированным sso v1.",
+    "source_score": 1
+  }
+}

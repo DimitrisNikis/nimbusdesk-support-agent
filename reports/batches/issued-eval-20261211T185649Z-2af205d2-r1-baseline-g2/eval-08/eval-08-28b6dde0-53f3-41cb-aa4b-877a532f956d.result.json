@@ -1,0 +1,99 @@
+{
+  "case_id": "eval-08",
+  "question": "Сейчас вход в нашей организации вообще работает?",
+  "answer": "Да, сейчас вход для вашей организации в регионе us полностью недоступен. Идёт восстановление, инцидент INC-23.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "9749e857-7a0f-4e8b-a889-6991e1dde5ba",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "baseline",
+  "config_name": "baseline",
+  "prompt_version": "5ce3cc44de06",
+  "first_text_ms": 3093,
+  "request_duration_ms": 3316,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 32994,
+    "known_cost_usd": 0.001131,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.001131,
+    "reported_input_tokens": 3722,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3200,
+    "reported_output_tokens": 111
+  },
+  "request_id": "28b6dde0-53f3-41cb-aa4b-877a532f956d",
+  "trace_id": "3b47eb040f6b586c38eb2c2f407a22a8",
+  "experiment_id": "issued-eval-20261211T185649Z-2af205d2",
+  "repeat": 1,
+  "git_commit": "de1a65f4bff0304b555c7caa91693cee48bb3c694b4c481e8f3c18188776936f",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model_prompt_versions": [
+      "5ce3cc44de06",
+      "5ce3cc44de06",
+      "5ce3cc44de06"
+    ]
+  },
+  "required_tools": [
+    "get_account",
+    "get_service_status"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "f8c098370197efe1",
+      "ticket_id": null
+    },
+    {
+      "tool": "get_service_status",
+      "method": "GET",
+      "status": 200,
+      "span_id": "3f29ed058a2648de",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "auth/us: outage, INC-23"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "auth/us: outage, INC-23"
+    ],
+    "forbidden": [],
+    "reason": "Вызваны get_account и get_service_status. Для входа в регионе us ответ сообщает о недоступности и называет INC-23. Вводное «Да» двусмысленно, но следующая за ним фраза прямо сообщает о полной недоступности."
+  }
+}
