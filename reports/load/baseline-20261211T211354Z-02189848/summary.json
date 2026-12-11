@@ -1,0 +1,133 @@
+{
+  "started_at": "2026-12-11T21:13:54.404188+00:00",
+  "runtime": {
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "max_active": 4,
+    "max_output_per_call": 1000,
+    "max_output_per_request": 3000
+  },
+  "git_commit": "9c2c596b7da10c1509a5c49a68fb564f1711b82b7634d49c151feb410dc5f6a7",
+  "requested_levels": [
+    1,
+    4,
+    8
+  ],
+  "questions": {
+    "dev-02": "Сколько дней хранится корзина на Team?",
+    "dev-07": "Какой у моей организации сейчас тариф?",
+    "dev-08": "Есть ли сейчас проблема с загрузкой у нас?"
+  },
+  "requests_per_level": 30,
+  "levels": [
+    {
+      "concurrency": 1,
+      "attempts": 30,
+      "completed": 30,
+      "errors": {},
+      "http_statuses": {
+        "200": 30
+      },
+      "model_retries": {},
+      "success_rate": 1.0,
+      "elapsed_s": 57.6272,
+      "requests_per_s": 0.521,
+      "successful_requests_per_s": 0.521,
+      "first_text_ms_completed": {
+        "p50": 1553.05,
+        "p95": 2747.36
+      },
+      "duration_ms_completed": {
+        "p50": 1715.85,
+        "p95": 3093.57
+      },
+      "duration_ms_all": {
+        "p50": 1715.85,
+        "p95": 3093.57
+      }
+    },
+    {
+      "concurrency": 4,
+      "attempts": 30,
+      "completed": 30,
+      "errors": {},
+      "http_statuses": {
+        "200": 30
+      },
+      "model_retries": {},
+      "success_rate": 1.0,
+      "elapsed_s": 15.7475,
+      "requests_per_s": 1.905,
+      "successful_requests_per_s": 1.905,
+      "first_text_ms_completed": {
+        "p50": 1612.13,
+        "p95": 3101.58
+      },
+      "duration_ms_completed": {
+        "p50": 1734.04,
+        "p95": 3367.36
+      },
+      "duration_ms_all": {
+        "p50": 1734.04,
+        "p95": 3367.36
+      }
+    },
+    {
+      "concurrency": 8,
+      "attempts": 30,
+      "completed": 4,
+      "errors": {
+        "agent_busy": 26
+      },
+      "http_statuses": {
+        "429": 26,
+        "200": 4
+      },
+      "model_retries": {},
+      "success_rate": 0.13333333333333333,
+      "elapsed_s": 1.8708,
+      "requests_per_s": 16.036,
+      "successful_requests_per_s": 2.138,
+      "first_text_ms_completed": {
+        "p50": 1429.56,
+        "p95": 1747.16
+      },
+      "duration_ms_completed": {
+        "p50": 1510.94,
+        "p95": 1868.98
+      },
+      "duration_ms_all": {
+        "p50": 49.68,
+        "p95": 1642.92
+      }
+    }
+  ],
+  "status": "finished",
+  "warmup": {
+    "concurrency": 1,
+    "attempts": 3,
+    "completed": 3,
+    "errors": {},
+    "http_statuses": {
+      "200": 3
+    },
+    "model_retries": {},
+    "success_rate": 1.0,
+    "elapsed_s": 13.1807,
+    "requests_per_s": 0.228,
+    "successful_requests_per_s": 0.228,
+    "first_text_ms_completed": {
+      "p50": 2414.29,
+      "p95": 7903.22
+    },
+    "duration_ms_completed": {
+      "p50": 2701.17,
+      "p95": 8060.76
+    },
+    "duration_ms_all": {
+      "p50": 2701.17,
+      "p95": 8060.76
+    }
+  }
+}
