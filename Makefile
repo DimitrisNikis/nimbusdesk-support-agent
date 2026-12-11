@@ -1,5 +1,5 @@
 MAKEFLAGS += --no-print-directory
-.PHONY: up health down seed test eval load eval-completeness
+.PHONY: up health down seed test eval load
 
 CONFIG ?= baseline
 SPLIT ?= eval
@@ -27,10 +27,6 @@ test:
 
 eval:
 	python3 -B tools/run_cases.py --run --split "$(SPLIT)" --config "$(CONFIG)" --case $(CASE)
-
-eval-completeness:
-	mkdir -p reports/fixed-context
-	docker compose run --build --rm --no-deps -T -e AGENT_CONFIG="$(CONFIG)" -e EXPERIMENT_COMMIT="$$(git rev-parse HEAD)" -v "$(CURDIR)/data:/fixtures:ro" -v "$(CURDIR)/reports/fixed-context:/results" rag python - --live < tests/check_completeness.py
 
 load:
 	bash tools/load_stand.sh "$(CONFIG)" $(CONCURRENCY)

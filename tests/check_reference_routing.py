@@ -7,7 +7,7 @@ import agent
 from tool_errors import InvalidToolCall
 
 
-assert agent.REFERENCE_ROUTING
+assert agent.CONFIG_NAME == "routing-v1"
 note = "Прочитай NOTE-997: там описана миграция моей памяти."
 ticket = "Покажи статус T101."
 

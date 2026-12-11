@@ -40,14 +40,12 @@ SOURCE_GUIDANCE = (
 )
 
 CONFIG_NAME = os.environ.get("AGENT_CONFIG", "baseline")
-COMPLETENESS_PROFILES = ("completeness-v1", "completeness-v2", "completeness-v3")
-REFERENCE_ROUTING = CONFIG_NAME == "routing-v1" or CONFIG_NAME in COMPLETENESS_PROFILES
 
 if CONFIG_NAME == "baseline":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS
 elif CONFIG_NAME == "candidate":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + "\n" + SOURCE_GUIDANCE
-elif REFERENCE_ROUTING:
+elif CONFIG_NAME == "routing-v1":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + (
         "\nИдентификатор NOTE с дефисом и номером обозначает заметку базы знаний. "
         "Ищи её через search_knowledge, сохраняя идентификатор в поисковом запросе. "
@@ -55,31 +53,5 @@ elif REFERENCE_ROUTING:
     )
 else:
     raise ValueError(f"Unknown AGENT_CONFIG: {CONFIG_NAME!r}")
-
-if CONFIG_NAME in COMPLETENESS_PROFILES:
-    INSTRUCTIONS += (
-        "\nНачни с прямого ответа. По приведённым источникам проверь, при каких условиях "
-        "этот вывод верен именно для пользователя. Кратко укажи применимое локальное "
-        "ограничение, кто вправе выполнить действие и что для этого обязательно. "
-        "Если исключение может изменить вывод в описанной ситуации, назови его. "
-        "Включай только относящиеся к вопросу условия. Рядом с каждым укажи источник, "
-        "в котором оно прямо сформулировано."
-    )
-
-if CONFIG_NAME in {"completeness-v2", "completeness-v3"}:
-    INSTRUCTIONS += (
-        "\nОбъясняя полномочия роли, назови конкретное действие глаголом из источника. "
-        "Если пользователь описал действие неоднозначно, сохрани точное различие "
-        "между операциями, права на которые могут отличаться."
-    )
-
-if CONFIG_NAME == "completeness-v3":
-    INSTRUCTIONS += (
-        "\nОтвечая о сроке, отдельно проверь в источнике обычную границу по времени "
-        "и события, которые досрочно прекращают возможность действия. Если такое событие "
-        "указано, обязательно включи в итоговый ответ и расчёт срока, и короткую "
-        "оговорку с названием события и его последствием. Формулируй её как условие, "
-        "если неизвестно, произошло ли это событие у пользователя."
-    )
 
 PROMPT_VERSION = sha256(INSTRUCTIONS.encode("utf-8")).hexdigest()[:12]

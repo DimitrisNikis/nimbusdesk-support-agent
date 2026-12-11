@@ -15,7 +15,7 @@ from memory import forget, recall_memory, remember
 from tool_errors import InvalidToolCall
 from encoder import MODEL_ID
 from telemetry import child_span
-from prompts import INSTRUCTIONS, INSUFFICIENT_EVIDENCE, REFERENCE_ROUTING
+from prompts import CONFIG_NAME, INSTRUCTIONS, INSUFFICIENT_EVIDENCE
 
 
 SEARCH_TOOL = {
@@ -217,7 +217,7 @@ def parse_tool_call(name, raw_arguments):
     ):
         raise InvalidToolCall("invalid_tool_arguments")
 
-    if REFERENCE_ROUTING and name == "get_ticket" and re.fullmatch(
+    if CONFIG_NAME == "routing-v1" and name == "get_ticket" and re.fullmatch(
         r"NOTE-[0-9]+", arguments["ticket_id"], re.I
     ):
         raise InvalidToolCall("invalid_tool_arguments")
@@ -377,7 +377,7 @@ async def _run_turn(
     prepared = None
 
     for step in range(MAX_TOOL_CALLS + 1):
-        lookup = reference_lookup(question) if REFERENCE_ROUTING and step == 0 else None
+        lookup = reference_lookup(question) if CONFIG_NAME == "routing-v1" and step == 0 else None
         response, step_text = await model_step(client, inputs, step, emit, budget, lookup=lookup)
 
         if response.status != "completed":
