@@ -28,6 +28,10 @@ with closing(HTTPConnection("127.0.0.1", 8010, timeout=120)) as conn:
     if response.status != 200:
         raise SystemExit(f"HTTP {response.status}: {response.read().decode()}")
 
+    trace_id = response.getheader("X-Trace-ID")
+    if trace_id:
+        print(f"TRACE: request_id={response.getheader('X-Request-ID')} trace_id={trace_id}")
+
     if response.headers.get_content_type() == "application/json":
         replay = json.load(response)
         print(f"REPLAY: request_id={replay['request_id']} turn={replay['turn']}")

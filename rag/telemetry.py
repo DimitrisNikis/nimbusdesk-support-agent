@@ -1,5 +1,5 @@
 import os
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from functools import cache
 
 
@@ -36,3 +36,35 @@ def chat_span(request_id, dialog_id, started_ns):
         record_exception=False,
         set_status_on_exception=False,
     )
+
+@contextmanager
+def child_span(name, attributes):
+    endpoint = os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
+    if not endpoint:
+        yield None
+        return
+
+    from opentelemetry import trace
+    from opentelemetry.trace import Status, StatusCode
+
+    parent = trace.get_current_span()
+    if not parent.get_span_context().is_valid:
+        yield None
+        return
+
+    tracer = get_tracer(endpoint)
+    with tracer.start_as_current_span(
+        name,
+        attributes=attributes,
+        record_exception=False,
+        set_status_on_exception=False,
+    ) as span:
+        try:
+            yield span
+        except Exception as error:
+            span.set_attribute("error.type", type(error).__name__)
+            status_code = getattr(error, "status_code", None)
+            if isinstance(status_code, int):
+                span.set_attribute("http.response.status_code", status_code)
+            span.set_status(Status(StatusCode.ERROR))
+            raise

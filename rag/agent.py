@@ -13,6 +13,8 @@ from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 from history import connect_history, save_turn, start_turn
 from memory import forget, recall_memory, remember
 from tool_errors import InvalidToolCall
+from encoder import MODEL_ID
+from telemetry import child_span
 
 
 INSTRUCTIONS = """
@@ -315,7 +317,7 @@ async def model_step(client, inputs, step, emit, budget):
         "store": False,
     }
 
-    return await call_model(client, options, budget, emit)
+    return await call_model(client, options, budget, emit, step=step + 1)
 
 
 def run_turn(
@@ -456,15 +458,36 @@ async def _run_turn(
 
         elif call.name == "search_knowledge":
             query = tool_args["query"]
-
+            top_k = 3
             print(f"TOOL: search_knowledge | query={query}", flush=True)
-            result = search_knowledge(query, user_id=user_id, top_k=3)
 
-            for chunk in result["chunks"]:
-                source = chunk["source"]
-                citation = f"[{source['document_id']} v{source['version']}]"
-                sources.add(citation)
-                print(f"SOURCE: {citation} chunk={chunk['chunk_id']} score={chunk['score']:.4f}")
+            with child_span("search_knowledge", {
+                "rag.top_k": top_k,
+                "rag.embedding_model": MODEL_ID,
+                "rag.filters": "current documents; tenant and role access",
+            }) as span:
+                result = search_knowledge(query, user_id=user_id, top_k=top_k)
+
+                if span is not None:
+                    span.set_attribute("rag.result_count", len(result["chunks"]))
+
+                for rank, chunk in enumerate(result["chunks"], start=1):
+                    source = chunk["source"]
+                    citation = f"[{source['document_id']} v{source['version']}]"
+                    sources.add(citation)
+                    print(
+                        f"SOURCE: {citation} chunk={chunk['chunk_id']} "
+                        f"score={chunk['score']:.4f}"
+                    )
+
+                    if span is not None:
+                        span.add_event("rag.chunk", {
+                            "rag.rank": rank,
+                            "rag.document_id": source["document_id"],
+                            "rag.version": source["version"],
+                            "rag.chunk_id": chunk["chunk_id"],
+                            "rag.score": float(chunk["score"]),
+                        })
 
         else:
             raise ValueError(f"Unknown tool: {call.name}")

@@ -3,6 +3,9 @@ import math
 from email.utils import parsedate_to_datetime
 from time import monotonic, time
 import json
+from hashlib import sha256
+
+from telemetry import child_span
 
 
 class ModelFailure(RuntimeError):
@@ -146,7 +149,7 @@ def retry_after(headers):
     return max(0.0, seconds) if math.isfinite(seconds) else None
 
 
-async def one_attempt(client, options, timeout, budget, emit):
+async def one_attempt(client, options, timeout, budget, emit, span=None):
     if emit is None:
         response = await client.responses.create(**options, timeout=timeout)
         return response, response.output_text
@@ -154,6 +157,7 @@ async def one_attempt(client, options, timeout, budget, emit):
     response = None
     pieces = []
     commentary_items = set()
+    first_output_seen = False
 
     async with await client.responses.create(
         **options, timeout=timeout, stream=True
@@ -164,6 +168,19 @@ async def one_attempt(client, options, timeout, budget, emit):
                 break
 
             budget.remaining()
+
+            if (
+                span is not None
+                and not first_output_seen
+                and event.type in (
+                    "response.output_text.delta",
+                    "response.function_call_arguments.delta",
+                )
+                and event.delta
+                and event.item_id not in commentary_items
+            ):
+                span.add_event("model.first_output", {"openai.event_type": event.type})
+                first_output_seen = True
 
             if event.type == "response.output_item.added":
                 if getattr(event.item, "phase", None) == "commentary":
@@ -184,7 +201,7 @@ async def one_attempt(client, options, timeout, budget, emit):
     return response, "".join(pieces)
 
 
-async def call_model(client, options, budget, emit=None):
+async def call_model(client, options, budget, emit=None, *, step=0):
     import httpx
     from openai import APIStatusError, APITimeoutError
 
@@ -197,16 +214,50 @@ async def call_model(client, options, budget, emit=None):
         delay_hint = None
 
         try:
-            async with asyncio.timeout(timeout):
-                result = await one_attempt(client, attempt_options, timeout, budget, emit)
-            response, _ = result
-            budget.record_usage(options["model"], getattr(response, "usage", None), cap)
+            attributes = {
+                "openai.model": options["model"],
+                "openai.step": step,
+                "openai.attempt": budget.model_attempts,
+                "openai.retry_number": retry_no,
+                "openai.max_output_tokens": cap,
+                "openai.streaming": emit is not None,
+                "openai.prompt_version": sha256(
+                    options.get("instructions", "").encode("utf-8")
+                ).hexdigest()[:12],
+            }
 
-            if emit is not None and response.status == "incomplete":
-                raise ModelFailure("openai_stream_response.incomplete")
+            with child_span("openai.responses", attributes) as span:
+                async with asyncio.timeout(timeout):
+                    result = await one_attempt(
+                        client, attempt_options, timeout, budget, emit, span
+                    )
 
-            budget.remaining()
-            return result
+                response, _ = result
+                usage = getattr(response, "usage", None)
+                cost_before = budget.known_cost_usd
+                budget.record_usage(options["model"], usage, cap)
+
+                if span is not None:
+                    span.set_attribute("openai.response_status", response.status)
+                    span.set_attribute("openai.usage_available", usage is not None)
+
+                    if usage is not None:
+                        span.set_attribute("openai.input_tokens", usage.input_tokens)
+                        span.set_attribute("openai.output_tokens", usage.output_tokens)
+                        cached = getattr(usage.input_tokens_details, "cached_tokens", 0) or 0
+                        span.set_attribute("openai.cached_input_tokens", cached)
+
+                        if options["model"] in STANDARD_PRICES:
+                            span.set_attribute(
+                                "openai.estimated_cost_usd",
+                                round(budget.known_cost_usd - cost_before, 8),
+                            )
+
+                if emit is not None and response.status == "incomplete":
+                    raise ModelFailure("openai_stream_response.incomplete")
+
+                budget.remaining()
+                return result
 
         except APIStatusError as error:
             status = error.status_code
