@@ -1,0 +1,71 @@
+{
+  "case_id": "dev-10",
+  "request_id": "e9567e49-c071-435e-9c55-fc8b53cdef65",
+  "trace_id": "157ed5bbd812a348373afdd87152059e",
+  "question": "Разрешён ли файл 1200 МиБ по нашему текущему тарифу?",
+  "answer": "Нет. По вашему текущему тарифу Team максимальный размер одного файла — 1024 МиБ, а 1200 МиБ больше этого лимита [upload_limits v2].",
+  "retrieved_documents": [
+    "api_limits",
+    "deleted_retention",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "deleted_retention",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "9865f9cb-beb7-4e2c-8117-3e7cc3866678",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "214900cc1492fbe4"
+    }
+  ],
+  "expected_facts": [
+    "Team: 1024 МиБ; 1200 МиБ не разрешён"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Трасса подтверждает успешный вызов get_account и передачу модели найденного фрагмента upload_limits v2. Агент назвал текущий тариф Team и со ссылкой на документ объяснил, что файл размером 1200 МиБ превышает лимит одного файла в 1024 МиБ, поэтому загрузка невозможна.",
+    "expected": [
+      "Team: 1024 МиБ; 1200 МиБ не разрешён"
+    ]
+  }
+}
