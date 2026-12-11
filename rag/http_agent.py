@@ -1,6 +1,6 @@
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from time import perf_counter
+from time import perf_counter, time_ns
 from uuid import UUID, uuid4
 from contextlib import ExitStack
 from threading import BoundedSemaphore
@@ -9,6 +9,7 @@ from history import connect_history, finish_request, register_request, save_turn
 from nimbusdesk_client import nimbusdesk_request
 from llm_calls import MAX_ACTIVE_REQUESTS, ModelFailure, RequestBudget
 from tool_errors import InvalidToolCall, ToolUnavailable
+from telemetry import chat_span
 
 
 class ClientGone(Exception):
@@ -43,6 +44,7 @@ class AgentHandler(BaseHTTPRequestHandler):
 
     def handle_chat(self, cleanup):
         started = perf_counter()
+        started_ns = time_ns()
         budget = RequestBudget()
 
         if self.path != "/chat":
@@ -131,6 +133,11 @@ class AgentHandler(BaseHTTPRequestHandler):
                 "error": errors[action],
             })
             return
+        
+        span = cleanup.enter_context(chat_span(request_id, dialog_id, started_ns))
+        trace_id = None
+        if span is not None:
+            trace_id = f"{span.get_span_context().trace_id:032x}"
 
         def emit(event, data):
             nonlocal first_text_ms
@@ -144,6 +151,9 @@ class AgentHandler(BaseHTTPRequestHandler):
 
             if event == "text_delta" and data["text"].strip() and first_text_ms is None:
                 first_text_ms = round((perf_counter() - started) * 1000)
+                
+                if span is not None:
+                    span.add_event("first_text", {"nimbus.first_text_ms": first_text_ms})
 
         try:
             try:
@@ -151,6 +161,8 @@ class AgentHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache")
                 self.send_header("X-Request-ID", request_id)
+                if trace_id is not None:
+                    self.send_header("X-Trace-ID", trace_id)
                 self.end_headers()
             except (BrokenPipeError, ConnectionResetError) as error:
                 raise ClientGone from error
@@ -178,12 +190,19 @@ class AgentHandler(BaseHTTPRequestHandler):
         except ClientGone:
             with connect_history() as db:
                 finish_request(db, request_id, "cancelled", first_text_ms, budget=budget)
+            
+            if span is not None:
+                span.set_attribute("nimbus.request.status", "cancelled")
+
             print(f"CANCELLED: {request_id}", flush=True)
             return
 
         except Exception as error:
             with connect_history() as db:
                 finish_request(db, request_id, "failed", first_text_ms, budget=budget)
+            if span is not None:
+                span.set_attribute("nimbus.request.status", "failed")
+                span.set_attribute("error.type", type(error).__name__)
             print(f"FAILED: {request_id} {type(error).__name__}", flush=True)
             try:
                 known_error = isinstance(error, (ModelFailure, ToolUnavailable, InvalidToolCall))
@@ -192,6 +211,9 @@ class AgentHandler(BaseHTTPRequestHandler):
             except ClientGone:
                 pass
             return
+
+        if span is not None:
+            span.set_attribute("nimbus.request.status", "completed")
 
         try:
             emit("completed", {

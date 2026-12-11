@@ -1,3 +1,5 @@
+import os
+
 import json
 import socket
 import struct
@@ -55,7 +57,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
                 "/chat",
                 body=json.dumps({"question": "Проверка отмены", "dialog_id": str(dialog_id)}),
                 headers={
-                    "Authorization": "Bearer test-alice",
+                    "Authorization": f"Bearer {os.environ.get('NIMBUSDESK_USER_TOKEN', 'test-alice')}",
                     "Content-Type": "application/json",
                 },
             )
@@ -67,6 +69,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
                 assert response.status == 200, response.status
                 request_id = response.getheader("X-Request-ID")
                 assert request_id
+
+                if os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"):
+                    trace_id = response.getheader("X-Trace-ID")
+                    assert trace_id and len(trace_id) == 32, trace_id
+                    print(f"TRACE: request_id={request_id} trace_id={trace_id}", flush=True)
 
                 event = None
                 for raw_line in response:
