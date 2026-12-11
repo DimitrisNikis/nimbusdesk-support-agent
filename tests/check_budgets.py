@@ -59,7 +59,10 @@ async def check_usage():
     fake_attempt = AsyncMock(return_value=(response, "ok"))
     budget = RequestBudget()
 
-    with patch.object(llm_calls, "one_attempt", fake_attempt):
+    with (
+        patch.object(llm_calls, "one_attempt", fake_attempt),
+        patch.dict(llm_calls.STANDARD_PRICES, {model: (0.75, 0.075, 4.50)}),
+    ):
         _, text = await call_model(None, options, budget)
 
     assert text == "ok" and fake_attempt.await_count == 1

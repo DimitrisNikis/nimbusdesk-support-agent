@@ -1,3 +1,7 @@
+import os
+
+import httpx
+from openai import AsyncOpenAI
 import json
 import socket
 from contextlib import closing, contextmanager
@@ -107,6 +111,95 @@ def check_fault(address, tool, arguments, expected_code, *, started=True, raw=Fa
     print(f"PASS: {tool} -> {expected_code}; failed request, no text and no saved turn")
 
 
+def check_incomplete_usage(address, usage):
+    model = "gpt-5.4-mini-2026-03-17"
+    calls = 0
+
+    async def provider(request):
+        nonlocal calls
+        calls += 1
+        event = {
+            "type": "response.incomplete",
+            "sequence_number": 1,
+            "response": {
+                "id": "resp_incomplete_test",
+                "object": "response",
+                "created_at": 1,
+                "model": model,
+                "status": "incomplete",
+                "incomplete_details": {"reason": "content_filter"},
+                "output": [],
+                "usage": usage,
+            },
+        }
+        wire = f"event: response.incomplete\ndata: {json.dumps(event)}\n\n"
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/event-stream"},
+            content=wire.encode(),
+        )
+
+    def test_client(**kwargs):
+        return AsyncOpenAI(
+            api_key="test-only",
+            http_client=httpx.AsyncClient(transport=httpx.MockTransport(provider)),
+            **kwargs,
+        )
+
+    dialog_id = str(uuid4())
+    with patch.object(agent, "AsyncOpenAI", test_client), \
+         patch.dict(os.environ, {"OPENAI_MODEL": model}), \
+         patch.dict("llm_calls.STANDARD_PRICES", {model: (0.75, 0.075, 4.50)}):
+        with closing(HTTPConnection(*address, timeout=15)) as client:
+            client.request(
+                "POST", "/chat",
+                body=json.dumps({"question": "Проверка usage", "dialog_id": dialog_id}),
+                headers={
+                    "Authorization": "Bearer test-alice",
+                    "Content-Type": "application/json",
+                },
+            )
+            reply = client.getresponse()
+            assert reply.status == 200, reply.status
+            request_id = reply.getheader("X-Request-ID")
+            lines = reply.read().decode().splitlines()
+
+    names = [line[7:] for line in lines if line.startswith("event: ")]
+    payloads = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]
+    assert names == ["accepted", "error"], names
+    assert payloads[-1] == {
+        "request_id": request_id,
+        "code": "openai_stream_response.incomplete",
+    }, payloads
+    assert calls == 1, calls
+
+    with connect_history() as db:
+        status, turn, summary = db.execute(
+            """
+            SELECT status, turn_no, budget_summary
+            FROM agent.requests
+            WHERE request_id = %s AND dialog_id = %s AND user_id = 'alice'
+            """,
+            (request_id, dialog_id),
+        ).fetchone()
+
+    assert (status, turn) == ("failed", None), (status, turn)
+    assert summary["model_attempts"] == 1, summary
+
+    if usage is None:
+        assert summary["attempts_without_usage"] == 1, summary
+        assert summary["estimated_total_usd"] is None, summary
+        print("PASS: incomplete without usage keeps total cost unknown")
+    else:
+        assert summary["attempts_without_usage"] == 0, summary
+        assert summary["reported_input_tokens"] == 100, summary
+        assert summary["reported_cached_tokens"] == 20, summary
+        assert summary["reported_output_tokens"] == 10, summary
+        assert summary["known_cost_usd"] == 0.0001065, summary
+        assert summary["estimated_total_usd"] == 0.0001065, summary
+        print("PASS: incomplete usage and cost persisted exactly once on failed request")
+
+
 with serve(AgentHandler, run_turn=agent.run_turn) as agent_address:
     encoder = Mock()
     encoder.encode.return_value.tolist.return_value = [0.0] * 384
@@ -158,3 +251,12 @@ with serve(AgentHandler, run_turn=agent.run_turn) as agent_address:
         memory_tool.assert_not_called()
 
     print("PASS: invalid calls were rejected before tool execution")
+
+    check_incomplete_usage(agent_address, {
+        "input_tokens": 100,
+        "input_tokens_details": {"cached_tokens": 20},
+        "output_tokens": 10,
+        "output_tokens_details": {"reasoning_tokens": 0},
+        "total_tokens": 110,
+    })
+    check_incomplete_usage(agent_address, None)

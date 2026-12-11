@@ -159,6 +159,10 @@ async def one_attempt(client, options, timeout, budget, emit):
         **options, timeout=timeout, stream=True
     ) as stream:
         async for event in stream:
+            if event.type in ("response.completed", "response.incomplete"):
+                response = event.response
+                break
+
             budget.remaining()
 
             if event.type == "response.output_item.added":
@@ -171,10 +175,7 @@ async def one_attempt(client, options, timeout, budget, emit):
                     budget.text_sent = True
                     pieces.append(event.delta)
 
-            elif event.type == "response.completed":
-                response = event.response
-
-            elif event.type in ("response.failed", "response.incomplete", "error"):
+            elif event.type in ("response.failed", "error"):
                 raise ModelFailure(f"openai_stream_{event.type}")
 
     if response is None:
@@ -200,6 +201,10 @@ async def call_model(client, options, budget, emit=None):
                 result = await one_attempt(client, attempt_options, timeout, budget, emit)
             response, _ = result
             budget.record_usage(options["model"], getattr(response, "usage", None), cap)
+
+            if emit is not None and response.status == "incomplete":
+                raise ModelFailure("openai_stream_response.incomplete")
+
             budget.remaining()
             return result
 
