@@ -13,6 +13,7 @@ from search import search_knowledge
 from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 from history import connect_history, save_turn, start_turn
 from memory import forget, recall_memory, remember
+from tool_errors import InvalidToolCall
 
 
 INSTRUCTIONS = """
@@ -184,6 +185,43 @@ TOOLS = [
 ]
 
 
+TOOL_PARAMS = {tool["name"]: tool["parameters"] for tool in TOOLS}
+
+
+def parse_tool_call(name, raw_arguments):
+    if not isinstance(name, str) or name not in TOOL_PARAMS:
+        raise InvalidToolCall("unknown_tool")
+
+    if not isinstance(raw_arguments, str):
+        raise InvalidToolCall("invalid_tool_arguments")
+
+    try:
+        arguments = json.loads(raw_arguments)
+    except (ValueError, RecursionError):
+        raise InvalidToolCall("invalid_tool_arguments") from None
+
+    schema = TOOL_PARAMS[name]
+    if not isinstance(arguments, dict):
+        raise InvalidToolCall("invalid_tool_arguments")
+
+    fields = schema["properties"]
+    if not set(schema["required"]).issubset(arguments) or arguments.keys() - fields.keys():
+        raise InvalidToolCall("invalid_tool_arguments")
+
+    for field, value in arguments.items():
+        if not isinstance(value, str) or not value.strip():
+            raise InvalidToolCall("invalid_tool_arguments")
+        if "enum" in fields[field] and value not in fields[field]["enum"]:
+            raise InvalidToolCall("invalid_tool_arguments")
+
+    if name == "get_ticket" and not re.fullmatch(
+        r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", arguments["ticket_id"]
+    ):
+        raise InvalidToolCall("invalid_tool_arguments")
+
+    return arguments
+
+
 def format_proposal(proposal):
     return (
         "Черновик подготовлен и ожидает отдельного подтверждения.\n"
@@ -341,20 +379,16 @@ async def _run_turn(
             raise ValueError("Unexpected number of tool calls.")
 
         call = calls[0]
-        
-        if emit is not None:
-            if step_text.strip():
-                raise RuntimeError("Tool call arrived after visible answer text")
-            emit("tool_started", {"tool": call.name})
-        
+        if emit is not None and step_text.strip():
+            raise RuntimeError("Tool call arrived after visible answer text")
+
         budget.remaining()
-        
-        tool_args = json.loads(call.arguments)
+        tool_args = parse_tool_call(call.name, call.arguments)
+
+        if emit is not None:
+            emit("tool_started", {"tool": call.name})
 
         if call.name == "get_account":
-            if tool_args != {}:
-                raise ValueError("get_account takes no arguments.")
-
             result = nimbusdesk_get("/account", token)
             print(
                 f"TOOL: get_account | tenant={result['tenant_id']} "
@@ -363,12 +397,7 @@ async def _run_turn(
             )
         
         elif call.name == "get_service_status":
-            if not isinstance(tool_args, dict) or set(tool_args) != {"service_id"}:
-                raise ValueError("Invalid get_service_status arguments.")
-
             service_id = tool_args["service_id"]
-            if service_id not in SERVICE_IDS:
-                raise ValueError("Unknown service_id.")
 
             result = nimbusdesk_get(f"/services/{service_id}/status", token)
             print(
@@ -379,14 +408,7 @@ async def _run_turn(
             )
 
         elif call.name == "get_ticket":
-            if not isinstance(tool_args, dict) or set(tool_args) != {"ticket_id"}:
-                raise ValueError("Invalid get_ticket arguments.")
-
             ticket_id = tool_args["ticket_id"]
-            if not isinstance(ticket_id, str) or not re.fullmatch(
-                r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", ticket_id
-            ):
-                raise ValueError("Invalid ticket_id.")
 
             result = nimbusdesk_get(
                 f"/tickets/{ticket_id}",
@@ -400,17 +422,6 @@ async def _run_turn(
                 print(f"TOOL: get_ticket | ticket={ticket_id} status={result['status']}", flush=True)
         
         elif call.name in ("prepare_ticket", "revise_ticket"):
-            if not isinstance(tool_args, dict) or set(tool_args) != set(DRAFT_FIELDS):
-                raise ValueError("Invalid prepare_ticket fields.")
-
-            if any(not isinstance(value, str) or not value.strip() for value in tool_args.values()):
-                raise ValueError("Draft fields must be non-empty strings.")
-
-            if tool_args["service_id"] not in SERVICE_IDS:
-                raise ValueError("Unknown service_id.")
-            if tool_args["priority"] not in DRAFT_FIELDS["priority"]["enum"]:
-                raise ValueError("Invalid ticket priority.")
-
             if call.name == "revise_ticket":
                 if context["state"] != "active":
                     answer = (
@@ -436,9 +447,6 @@ async def _run_turn(
             )
 
         elif call.name == "recall_memory":
-            if not isinstance(tool_args, dict) or set(tool_args) != {"query"}:
-                raise ValueError("Invalid recall_memory arguments.")
-
             result = recall_memory(db, user_id, tool_args["query"])
             print(
                 f"TOOL: recall_memory | owner={user_id} hits={len(result['facts'])}",
@@ -446,12 +454,7 @@ async def _run_turn(
             )
 
         elif call.name == "search_knowledge":
-            if not isinstance(tool_args, dict) or set(tool_args) != {"query"}:
-                raise ValueError("Invalid search_knowledge arguments.")
-
             query = tool_args["query"]
-            if not isinstance(query, str) or not query.strip():
-                raise ValueError("The search query must be a non-empty string.")
 
             print(f"TOOL: search_knowledge | query={query}", flush=True)
             result = search_knowledge(query, user_id=user_id, top_k=3)

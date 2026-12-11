@@ -54,9 +54,10 @@ class FaultNimbusDesk(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def check_fault(address, tool, arguments, expected_code):
+def check_fault(address, tool, arguments, expected_code, *, started=True, raw=False):
     dialog_id = uuid4()
-    call = SimpleNamespace(type="function_call", name=tool, arguments=json.dumps(arguments))
+    encoded = arguments if raw else json.dumps(arguments)
+    call = SimpleNamespace(type="function_call", name=tool, arguments=encoded)
     response = SimpleNamespace(status="completed", output=[call])
     model_step = AsyncMock(return_value=(response, ""))
 
@@ -79,10 +80,15 @@ def check_fault(address, tool, arguments, expected_code):
     names = [line[7:] for line in lines if line.startswith("event: ")]
     payloads = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]
 
-    assert names == ["accepted", "tool_started", "error"], names
-    assert len(payloads) == 3 and all(p["request_id"] == request_id for p in payloads)
-    assert payloads[1]["tool"] == tool, payloads[1]
-    assert payloads[2]["code"] == expected_code, payloads[2]
+    expected_events = ["accepted", "tool_started", "error"] if started else ["accepted", "error"]
+    assert names == expected_events, names
+    assert len(payloads) == len(expected_events), payloads
+    assert all(p["request_id"] == request_id for p in payloads), payloads
+
+    if started:
+        assert payloads[1]["tool"] == tool, payloads[1]
+
+    assert payloads[-1]["code"] == expected_code, payloads[-1]
     model_step.assert_awaited_once()
 
     with connect_history() as db:
@@ -120,3 +126,35 @@ with serve(AgentHandler, run_turn=agent.run_turn) as agent_address:
     with serve(FaultNimbusDesk) as fault_address:
         with patch.object(nimbusdesk_client, "NIMBUSDESK_ADDRESS", fault_address):
             check_fault(agent_address, "get_account", {}, "http_tool_unavailable")
+
+    def only_dialog_context(path, token, **kwargs):
+        if path.startswith("/dialogs/") and path.endswith("/ticket-proposal"):
+            return {"state": "empty"}
+        raise AssertionError(f"Unexpected NimbusDesk tool request: {path}")
+
+    with patch.object(agent, "nimbusdesk_get", side_effect=only_dialog_context), \
+         patch.object(agent, "nimbusdesk_request") as write_request, \
+         patch.object(agent, "search_knowledge") as search_tool, \
+         patch.object(agent, "recall_memory") as memory_tool:
+
+        cases = [
+            ("unknown_operation", {}, "unknown_tool"),
+            ("get_account", {"tenant_id": "borealis"}, "invalid_tool_arguments"),
+            ("get_service_status", {"service_id": "missing"}, "invalid_tool_arguments"),
+            ("get_ticket", {}, "invalid_tool_arguments"),
+            ("search_knowledge", {"query": 123}, "invalid_tool_arguments"),
+            ("prepare_ticket", {"subject": "Incomplete draft"}, "invalid_tool_arguments"),
+        ]
+        for tool, arguments, code in cases:
+            check_fault(agent_address, tool, arguments, code, started=False)
+
+        check_fault(
+            agent_address, "recall_memory", '{"query":',
+            "invalid_tool_arguments", started=False, raw=True,
+        )
+
+        write_request.assert_not_called()
+        search_tool.assert_not_called()
+        memory_tool.assert_not_called()
+
+    print("PASS: invalid calls were rejected before tool execution")

@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from history import connect_history, finish_request, register_request, save_turn, start_turn
 from nimbusdesk_client import nimbusdesk_request
 from llm_calls import ModelFailure, RequestBudget
-from tool_errors import ToolUnavailable
+from tool_errors import InvalidToolCall, ToolUnavailable
 
 
 class ClientGone(Exception):
@@ -162,7 +162,7 @@ class AgentHandler(BaseHTTPRequestHandler):
                 finish_request(db, request_id, "failed", first_text_ms)
             print(f"FAILED: {request_id} {type(error).__name__}", flush=True)
             try:
-                known_error = isinstance(error, (ModelFailure, ToolUnavailable))
+                known_error = isinstance(error, (ModelFailure, ToolUnavailable, InvalidToolCall))
                 code = str(error) if known_error else "request_failed"
                 emit("error", {"code": code})
             except ClientGone:
