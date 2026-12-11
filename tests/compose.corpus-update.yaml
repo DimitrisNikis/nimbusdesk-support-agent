@@ -6,6 +6,10 @@ services:
         target: /fixtures/knowledge.jsonl
         read_only: true
 
+  agent:
+    environment:
+      NIMBUS_TEST_MEMORY_AUDIT: "1"
+
 volumes:
   model_cache:
     external: true

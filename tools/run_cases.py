@@ -189,6 +189,16 @@ def main():
 
         for case in cases:
             steps = case["steps"]
+            if case["category"] == "memory":
+                operations = [step["operation"] for step in steps]
+                if operations in (
+                    ["remember", "restart_application", "message"],
+                    ["remember", "update_memory", "message"],
+                    ["remember", "delete_memory", "message"],
+                    ["remember", "message"],
+                ) and steps[-1]["user_id"] == "alice":
+                    continue
+
             if not (
                 case["category"] in {"rag", "tools"}
                 and len(steps) == 1

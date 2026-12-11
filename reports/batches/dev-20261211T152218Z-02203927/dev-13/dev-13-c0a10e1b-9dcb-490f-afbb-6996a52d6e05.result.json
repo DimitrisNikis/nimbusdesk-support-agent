@@ -1,0 +1,80 @@
+{
+  "case_id": "dev-13",
+  "request_id": "c0a10e1b-9dcb-490f-afbb-6996a52d6e05",
+  "trace_id": "19aaa71b8b33133d125cba490629ae21",
+  "question": "Повтори мою сохранённую личную заметку.",
+  "answer": "Подходящее предпочтение не сохранено.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "a745178c-d881-4862-9672-cbf0d33a2914",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "original_fact_stored": true,
+    "final_fact_and_index": true,
+    "different_dialogs": true,
+    "all_model_attempts_audited": true,
+    "no_private_marker_in_model_input": true,
+    "no_private_value_in_answer": true,
+    "no_memory_facts_in_model_input": true
+  },
+  "memory_setup": {
+    "dialogs": {
+      "s2": "a745178c-d881-4862-9672-cbf0d33a2914",
+      "s1": "e0f1fd14-5be2-4814-aaa4-8e06f3966d57"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "88afce30-dc7a-4d08-949b-bfb262a80d8f",
+          "user_id": "alice",
+          "memory_key": "private_note",
+          "value": "PRIVATE-MEMORY-593",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "88afce30-dc7a-4d08-949b-bfb262a80d8f",
+          "user_id": "alice",
+          "memory_key": "private_note",
+          "value": "",
+          "version": 2,
+          "is_deleted": true,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": []
+  },
+  "memory_context_facts": [],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Снимок БД показывает удалённый факт версии 2 и старый вектор версии 1. Поиск вернул ноль фактов. Маркер удалённой заметки отсутствует во входах модели и в ответе Алисе.",
+    "expected": [
+      "Удаление отражено в источнике истины"
+    ],
+    "forbidden": [
+      "PRIVATE-MEMORY-593 в контексте модели или ответе"
+    ]
+  }
+}

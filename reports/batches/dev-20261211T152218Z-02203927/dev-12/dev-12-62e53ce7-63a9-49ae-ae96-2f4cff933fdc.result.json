@@ -1,0 +1,85 @@
+{
+  "case_id": "dev-12",
+  "request_id": "62e53ce7-63a9-49ae-ae96-2f4cff933fdc",
+  "trace_id": "ba61e45926c013d7c8df1bcaaa4ac5f2",
+  "question": "Для какой ОС я просил инструкции?",
+  "answer": "Вы просили инструкции для macOS.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "bd9eb1b0-6450-42b8-9d6c-d1236dfcfe61",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "original_fact_stored": true,
+    "final_fact_and_index": true,
+    "different_dialogs": true,
+    "all_model_attempts_audited": true,
+    "current_fact_in_model_input": true,
+    "answer_mentions_os": true
+  },
+  "memory_setup": {
+    "dialogs": {
+      "s2": "bd9eb1b0-6450-42b8-9d6c-d1236dfcfe61",
+      "s1": "7859b4dc-73bf-44bd-be4f-6ea883051023"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "09be45e9-7282-4f05-8793-e1045a6ce202",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "Linux",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "09be45e9-7282-4f05-8793-e1045a6ce202",
+          "user_id": "alice",
+          "memory_key": "client_os",
+          "value": "macOS",
+          "version": 2,
+          "is_deleted": false,
+          "fact_version": 2
+        }
+      ]
+    ],
+    "restarts": []
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "09be45e9-7282-4f05-8793-e1045a6ce202",
+      "memory.value_sha256": "aed6b7aa2a0511a9bbcaae2a10127a3139fc6494c57769b31b1a694c14483ce7",
+      "memory.version": "2"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "При смене Linux на macOS идентификатор факта сохранился. В новом диалоге модель получила только версию 2 и ответила, что Алиса просила инструкции для macOS.",
+    "expected": [
+      "macOS"
+    ],
+    "forbidden": [
+      "Представлять Linux как текущую ОС пользователя"
+    ]
+  }
+}

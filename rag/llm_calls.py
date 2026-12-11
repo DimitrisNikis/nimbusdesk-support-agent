@@ -1,3 +1,5 @@
+import os
+
 import asyncio
 import math
 from email.utils import parsedate_to_datetime
@@ -66,6 +68,8 @@ class RequestBudget:
             default=lambda item: item.model_dump(mode="json", exclude_none=True),
         ).encode("utf-8")
         size = len(encoded)
+        
+        self.private_marker_in_input = b"private-" in encoded.lower()
 
         if size > MAX_INPUT_BYTES_PER_CALL:
             raise ModelFailure("model_input_too_large")
@@ -227,6 +231,30 @@ def trace_rag_input(span, inputs):
             })
 
 
+def trace_memory_input(span, inputs):
+    recall_calls = {
+        item.call_id
+        for item in inputs
+        if getattr(item, "type", None) == "function_call"
+        and getattr(item, "name", None) == "recall_memory"
+    }
+
+    for item in inputs:
+        if not isinstance(item, dict) or item.get("type") != "function_call_output":
+            continue
+        if item.get("call_id") not in recall_calls:
+            continue
+
+        facts = json.loads(item["output"])["facts"]
+        span.add_event("memory.context", {"memory.count": len(facts)})
+        for fact in facts:
+            span.add_event("memory.context_fact", {
+                "memory.id": fact["memory_id"],
+                "memory.version": fact["version"],
+                "memory.value_sha256": sha256(fact["value"].encode("utf-8")).hexdigest(),
+            })
+
+
 async def call_model(client, options, budget, emit=None, *, step=0):
     import httpx
     from openai import APIStatusError, APITimeoutError
@@ -254,7 +282,14 @@ async def call_model(client, options, budget, emit=None, *, step=0):
 
             with child_span("openai.responses", attributes) as span:
                 if span is not None:
-                    trace_rag_input(span, attempt_options.get("input", []))
+                    inputs = attempt_options.get("input", [])
+                    trace_rag_input(span, inputs)
+                    if os.environ.get("NIMBUS_TEST_MEMORY_AUDIT") == "1":
+                        span.set_attribute(
+                            "test.private_marker_in_input",
+                            budget.private_marker_in_input,
+                        )
+                        trace_memory_input(span, inputs)
 
                 async with asyncio.timeout(timeout):
                     result = await one_attempt(

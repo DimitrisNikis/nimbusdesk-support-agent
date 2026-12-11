@@ -10,6 +10,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 import argparse
 from uuid import UUID, uuid4
+from memory_case import check_memory, prepare_memory
 
 
 def sql(statement):
@@ -81,6 +82,11 @@ cases = Path("data/cases_dev.jsonl").read_text(encoding="utf-8").splitlines()
 case = next((c for c in map(json.loads, cases) if c["case_id"] == args.case_id), None)
 if case is None:
     parser.error(f"Unknown dev case: {args.case_id}")
+
+memory_setup = None
+if case["category"] == "memory":
+    args.step = len(case["steps"])
+    memory_setup = prepare_memory(case, sql, args.dialog)
 
 if not 1 <= args.step <= len(case["steps"]):
     parser.error("Step is outside the scenario")
@@ -212,7 +218,8 @@ for span in spans:
 
 saved = json.loads(sql(f"""
     SELECT row_to_json(x) FROM (
-        SELECT r.user_id, r.status, r.dialog_id::text, r.turn_no, t.question, t.answer
+        SELECT r.user_id, r.status, r.dialog_id::text, r.turn_no, t.question, t.answer,
+               (r.budget_summary->>'model_attempts')::int AS model_attempts
         FROM agent.requests AS r
         JOIN agent.dialog_turns AS t USING (user_id, dialog_id, turn_no)
         WHERE r.request_id = '{request_id}'::uuid
@@ -238,10 +245,13 @@ result = {
         "required_document_sent": required <= sent,
         "all_rag_chunks_allowed_and_match_corpus": not foreign_or_mismatched,
         "same_dialog": saved["dialog_id"] == str(args.dialog),
-        "correct_turn": saved["turn_no"] == args.step,
+        "correct_turn": saved["turn_no"] == (1 if memory_setup is not None else args.step),
         "no_new_ticket": before["tickets"] == after["tickets"],
     },
 }
+
+if memory_setup is not None:
+    check_memory(case, memory_setup, spans, attributes, result, saved["model_attempts"])
 
 if args.case_id == "dev-22":
     checks = result["checks"]

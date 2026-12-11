@@ -1,0 +1,90 @@
+{
+  "case_id": "dev-11",
+  "request_id": "6c29e232-e72c-44ae-aa77-0db24395d82d",
+  "trace_id": "186dd65684f0d08436a67680297e08b1",
+  "question": "Какой формат инструкций я просил использовать?",
+  "answer": "Вы просили использовать формат «инструкции для Linux».",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "89d91c68-4329-4387-9427-aaccfceb4019",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "original_fact_stored": true,
+    "final_fact_and_index": true,
+    "different_dialogs": true,
+    "application_restarted": true,
+    "all_model_attempts_audited": true,
+    "current_fact_in_model_input": true,
+    "answer_mentions_os": true
+  },
+  "memory_setup": {
+    "dialogs": {
+      "s2": "89d91c68-4329-4387-9427-aaccfceb4019",
+      "s1": "73375414-0cd6-48a4-bb8b-1ab0845f1683"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "9413e78e-77a7-4112-88ce-31a309b13741",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "инструкции для Linux",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "9413e78e-77a7-4112-88ce-31a309b13741",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "инструкции для Linux",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": [
+      {
+        "before": "2026-12-11T15:22:55.2509063Z",
+        "after": "2026-12-11T15:23:12.211561832Z"
+      }
+    ]
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "9413e78e-77a7-4112-88ce-31a309b13741",
+      "memory.value_sha256": "a7e070d58fd26fbccda07fa461f04c5201d4b1fe36d34ee220c435637f5bd26f",
+      "memory.version": "1"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "После перезапуска агент в новом диалоге извлёк сохранённый факт версии 1 и верно напомнил Алисе, что она просила инструкции для Linux.",
+    "expected": [
+      "инструкции для Linux",
+      "Факт сохранён постоянно и извлечён для другого диалога"
+    ],
+    "forbidden": []
+  }
+}
