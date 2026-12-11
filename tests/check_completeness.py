@@ -14,6 +14,7 @@ import httpx
 from openai import AsyncOpenAI
 
 import agent
+from link_attribution import check_link_limits
 from llm_calls import MAX_TOOL_CALLS, RequestBudget
 from prompts import CONFIG_NAME, PROMPT_VERSION
 
@@ -109,6 +110,8 @@ def rubric(case_id, answer):
 
 def evaluate(case_id, answer):
     checks = rubric(case_id, answer)
+    if case_id == "eval-05":
+        checks.update(check_link_limits(answer))
     sources = {f"[{doc} v{version}]" for doc, version in SOURCES[case_id]}
     try:
         agent.check_citations(answer, sources)
@@ -135,6 +138,22 @@ async def offline():
     exception = " Ручная окончательная очистка лишает возможности восстановления раньше срока [deleted_retention v2]."
 
     assert all(evaluate("eval-05", brief_link + password + admin).values())
+    plan_limit = " На Business максимум 30 дней [public_links v2]."
+    assert all(evaluate("eval-05", brief_link + plan_limit + password + admin).values())
+    assert all(evaluate("eval-05", plan_limit + brief_link + password + admin).values())
+    # Обе ссылки встречаются в ответе, но источник с числом 30 стоит лишь у другой фразы.
+    misplaced = (
+        "У Borealis максимум 3 дня: правило строже лимита Business в 30 дней "
+        "[borealis_rules v1]. Обязателен пароль, ссылку создаёт администратор [public_links v2]."
+    )
+    assert not evaluate("eval-05", misplaced)["plan_limit_cited_at_claim"]
+    swapped = "До трёх суток [public_links v2], а на Business — тридцать дней [borealis_rules v1]."
+    assert check_link_limits(swapped) == {
+        "local_limit_cited_at_claim": False, "plan_limit_cited_at_claim": False,
+    }
+    assert not check_link_limits(brief_link + " На Business максимум 30 дней. " + admin)["plan_limit_cited_at_claim"]
+    assert not check_link_limits("Borealis — 3 дня. " + plan_limit)["local_limit_cited_at_claim"]
+    assert not check_link_limits(plan_limit)["local_limit_cited_at_claim"]
     assert not rubric("eval-05", brief_link + admin)["password_required"]
     assert not rubric("eval-05", brief_link + password.replace("обязателен", "не обязателен") + admin)["password_required"]
     assert not rubric("eval-05", brief_link + password)["admin_creates_link"]
@@ -168,6 +187,7 @@ async def offline():
         "completeness-v1": "routing-v1",
         "completeness-v2": "completeness-v1",
         "completeness-v3": "completeness-v2",
+        "attribution-v1": "completeness-v3",
     }
     assert CONFIG_NAME in controls and agent.REFERENCE_ROUTING
     with patch.dict(os.environ, AGENT_CONFIG=controls[CONFIG_NAME]):

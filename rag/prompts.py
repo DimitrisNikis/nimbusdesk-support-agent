@@ -40,7 +40,7 @@ SOURCE_GUIDANCE = (
 )
 
 CONFIG_NAME = os.environ.get("AGENT_CONFIG", "baseline")
-COMPLETENESS_PROFILES = ("completeness-v1", "completeness-v2", "completeness-v3")
+COMPLETENESS_PROFILES = ("completeness-v1", "completeness-v2", "completeness-v3", "attribution-v1")
 REFERENCE_ROUTING = CONFIG_NAME == "routing-v1" or CONFIG_NAME in COMPLETENESS_PROFILES
 
 if CONFIG_NAME == "baseline":
@@ -66,20 +66,28 @@ if CONFIG_NAME in COMPLETENESS_PROFILES:
         "в котором оно прямо сформулировано."
     )
 
-if CONFIG_NAME in {"completeness-v2", "completeness-v3"}:
+if CONFIG_NAME in {"completeness-v2", "completeness-v3", "attribution-v1"}:
     INSTRUCTIONS += (
         "\nОбъясняя полномочия роли, назови конкретное действие глаголом из источника. "
         "Если пользователь описал действие неоднозначно, сохрани точное различие "
         "между операциями, права на которые могут отличаться."
     )
 
-if CONFIG_NAME == "completeness-v3":
+if CONFIG_NAME in {"completeness-v3", "attribution-v1"}:
     INSTRUCTIONS += (
         "\nОтвечая о сроке, отдельно проверь в источнике обычную границу по времени "
         "и события, которые досрочно прекращают возможность действия. Если такое событие "
         "указано, обязательно включи в итоговый ответ и расчёт срока, и короткую "
         "оговорку с названием события и его последствием. Формулируй её как условие, "
         "если неизвестно, произошло ли это событие у пользователя."
+    )
+
+if CONFIG_NAME == "attribution-v1":
+    INSTRUCTIONS += "\n" + SOURCE_GUIDANCE + (
+        " При сравнении разных пределов пиши по одному правилу на строку: "
+        "область действия, значение, затем сразу ссылка на фрагмент с этим значением. "
+        "Если фрагмент лишь упоминает другое правило, бери его точное значение "
+        "из источника, где оно приведено явно."
     )
 
 PROMPT_VERSION = sha256(INSTRUCTIONS.encode("utf-8")).hexdigest()[:12]

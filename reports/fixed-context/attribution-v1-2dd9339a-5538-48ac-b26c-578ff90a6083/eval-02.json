@@ -1,0 +1,47 @@
+{
+  "case_id": "eval-02",
+  "config_name": "attribution-v1",
+  "prompt_version": "600e9ab3f7f8",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "git_commit": "6d1b78576a2474cd07165933c65306b3393fa15fb97b91ffeb514a0df759d7e4",
+  "fixed_inputs": [
+    {
+      "role": "user",
+      "content": "На Business файл удалён 80 дней назад. Срок корзины уже прошёл?"
+    },
+    {
+      "type": "function_call",
+      "name": "search_knowledge",
+      "call_id": "fixed_search_knowledge",
+      "arguments": "{\"query\": \"На Business файл удалён 80 дней назад. Срок корзины уже прошёл?\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "fixed_search_knowledge",
+      "output": "{\"chunks\": [{\"source\": {\"document_id\": \"deleted_retention\", \"version\": 2}, \"chunk_id\": 1, \"title\": \"Восстановление удалённых файлов\", \"text\": \"Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока.\"}]}"
+    }
+  ],
+  "input_sha256": "9f855d5002cae406c8ec651daba1df89c36e0fbe2c2e07f271504d87cc6c3d69",
+  "semantic_review": {
+    "status": "pending"
+  },
+  "answer": "Нет, ещё не прошёл: для Business корзина хранит удалённые файлы 90 дней, а прошло 80 дней [deleted_retention v2].  \nИсключение: ручная окончательная очистка корзины может лишить восстановления раньше срока [deleted_retention v2].",
+  "checks": {
+    "retention_90_days": true,
+    "within_retention": true,
+    "early_emptying_exception": true,
+    "citations_from_fixed_context": true
+  },
+  "technical_status": "passed",
+  "budget_summary": {
+    "model_attempts": 1,
+    "tool_calls": 0,
+    "input_bytes": 12579,
+    "reported_input_tokens": 1715,
+    "reported_cached_tokens": 0,
+    "reported_output_tokens": 118,
+    "attempts_without_usage": 0,
+    "known_cost_usd": 0.00181725,
+    "estimated_total_usd": 0.00181725
+  }
+}

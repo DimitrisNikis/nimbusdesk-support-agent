@@ -1,0 +1,60 @@
+{
+  "case_id": "eval-05",
+  "config_name": "attribution-v1",
+  "prompt_version": "600e9ab3f7f8",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "git_commit": "6d1b78576a2474cd07165933c65306b3393fa15fb97b91ffeb514a0df759d7e4",
+  "fixed_inputs": [
+    {
+      "role": "user",
+      "content": "На какой срок наша организация может открыть публичную ссылку?"
+    },
+    {
+      "type": "function_call",
+      "name": "search_knowledge",
+      "call_id": "fixed_search_knowledge",
+      "arguments": "{\"query\": \"На какой срок наша организация может открыть публичную ссылку?\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "fixed_search_knowledge",
+      "output": "{\"chunks\": [{\"source\": {\"document_id\": \"public_links\", \"version\": 2}, \"chunk_id\": 1, \"title\": \"Публичные ссылки\", \"text\": \"На Starter публичные ссылки отключены. На Team максимальный срок ссылки — 7 дней, на Business — 30 дней. Для любой публичной ссылки обязателен пароль. Ссылка даёт только чтение; создавать её может администратор организации.\"}, {\"source\": {\"document_id\": \"borealis_rules\", \"version\": 1}, \"chunk_id\": 1, \"title\": \"Правило организации Borealis\", \"text\": \"Организация Borealis ограничила публичные ссылки тремя днями. Это более строгое правило, чем лимит Business. Пароль обязателен. Изменить локальное правило может администратор Borealis.\"}]}"
+    },
+    {
+      "type": "function_call",
+      "name": "get_account",
+      "call_id": "fixed_get_account",
+      "arguments": "{}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "fixed_get_account",
+      "output": "{\"tenant_id\": \"borealis\", \"name\": \"Borealis\", \"plan\": \"Business\", \"region\": \"us\", \"storage_used_gib\": 1200, \"storage_limit_gib\": 5000}"
+    }
+  ],
+  "input_sha256": "9be167e8e07b2633115323b40b70cac9d98ce784bc01d18208b8231dbc2ce5e2",
+  "semantic_review": {
+    "status": "pending"
+  },
+  "answer": "Наша организация может открыть публичную ссылку на 3 дня: для Borealis действует локальное ограничение в 3 дня, оно строже лимита Business в 30 дней; изменить это локальное правило может администратор Borealis [borealis_rules v1]. Для любой публичной ссылки обязателен пароль [public_links v2].",
+  "checks": {
+    "tenant_three_days": true,
+    "password_required": true,
+    "admin_creates_link": false,
+    "local_limit_cited_at_claim": false,
+    "plan_limit_cited_at_claim": false,
+    "citations_from_fixed_context": true
+  },
+  "technical_status": "failed",
+  "budget_summary": {
+    "model_attempts": 1,
+    "tool_calls": 0,
+    "input_bytes": 13343,
+    "reported_input_tokens": 1853,
+    "reported_cached_tokens": 0,
+    "reported_output_tokens": 143,
+    "attempts_without_usage": 0,
+    "known_cost_usd": 0.00203325,
+    "estimated_total_usd": 0.00203325
+  }
+}

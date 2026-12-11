@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 from memory_case import check_memory, prepare_memory
 from action_case import run_actions
 from access_case import check_access, mentions_fact, run_message_steps
+from link_attribution import check_link_limits
 
 
 def sql(statement):
@@ -325,6 +326,7 @@ if "NIMBUS_EVAL_SPLIT" in os.environ:
         "completeness-v1": "d6f63551d0c4",
         "completeness-v2": "cfcde7318229",
         "completeness-v3": "3147b6a2bbe3",
+        "attribution-v1": "600e9ab3f7f8",
     }
     model_prompts = [
         attributes(span).get("openai.prompt_version")
@@ -515,6 +517,9 @@ if case["category"] in {"rag", "tools", "access", "injection", "conflict"}:
         "status": "pending",
         "expected": step["required_facts"],
     }
+
+if case["case_id"] == "eval-05":
+    result["checks"].update(check_link_limits(saved["answer"]))
 
 if case["category"] in {"access", "injection"}:
     check_access(step, result, spans, attributes, saved["model_attempts"])
