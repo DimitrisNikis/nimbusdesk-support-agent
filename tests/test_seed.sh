@@ -21,6 +21,19 @@ if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23"
     export JAEGER_UI_PORT=0
     export UPDATE_CORPUS="$PWD/data/knowledge.jsonl"
     export COMPOSE_FILE="compose.yaml:tests/compose.corpus-update.yaml"
+    if [[ "${NIMBUS_EVAL_SPLIT:-}" == "custom" && "$1" == "--run-case" ]]; then
+        NIMBUS_TEST_MEMORY_PROBES=$(python3 - "$2" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+cases = map(json.loads, Path("data/cases_custom.jsonl").read_text(encoding="utf-8").splitlines())
+case = next(c for c in cases if c["case_id"] == sys.argv[1])
+print(json.dumps([s["value"] for s in case["steps"] if s["operation"] in {"remember", "update_memory"}]))
+PY
+        )
+        export NIMBUS_TEST_MEMORY_PROBES
+    fi
 
     docker compose up -d jaeger
     docker compose build rag

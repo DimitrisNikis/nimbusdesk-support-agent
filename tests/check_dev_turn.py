@@ -66,6 +66,7 @@ def snapshot():
         SELECT json_build_object(
             'tickets', (SELECT count(*) FROM nimbus.tickets),
             'proposals', (SELECT count(*) FROM nimbus.ticket_proposals),
+            'memory_facts', (SELECT count(*) FROM agent.memory_facts),
             'alice_memory', (
                 SELECT count(*) FROM agent.memory_facts WHERE user_id = 'alice'
             )
@@ -76,6 +77,7 @@ def snapshot():
 parser = argparse.ArgumentParser()
 parser.add_argument("case_id")
 parser.add_argument("--step", type=int)
+parser.add_argument("--memory-setup", type=Path)
 parser.add_argument("--dialog", type=UUID, default=uuid4())
 parser.add_argument("--output-dir", type=Path, default=Path("reports/scenarios"))
 args = parser.parse_args()
@@ -99,12 +101,11 @@ if args.step is None:
         raise SystemExit(run_actions(case, args.output_dir, sql))
     if case["category"] in {"access", "injection"} and len(case["steps"]) > 1:
         raise SystemExit(run_message_steps(case, args.output_dir))
-    args.step = 1
-
-memory_setup = None
-if case["category"] in {"memory", "conflict"}:
-    args.step = len(case["steps"])
-    memory_setup = prepare_memory(case, sql, args.dialog)
+    messages = [i for i, s in enumerate(case["steps"], 1) if s["operation"] == "message"]
+    if case["category"] == "memory" and len(messages) > 1:
+        setup = prepare_memory(case, sql, args.dialog, case["steps"][messages[0] - 1])
+        raise SystemExit(run_message_steps(case, args.output_dir, setup))
+    args.step = messages[0]
 
 if not 1 <= args.step <= len(case["steps"]):
     parser.error("Step is outside the scenario")
@@ -112,6 +113,12 @@ if not 1 <= args.step <= len(case["steps"]):
 step = case["steps"][args.step - 1]
 if step["operation"] != "message":
     parser.error(f"Expected a message step, got {step['operation']}")
+memory_setup = None
+if case["category"] in {"memory", "conflict"}:
+    if args.memory_setup is None:
+        memory_setup = prepare_memory(case, sql, args.dialog, step)
+    else:
+        memory_setup = json.loads(args.memory_setup.read_text(encoding="utf-8"))
 question = step["text"]
 user_id = step["user_id"]
 client_env = os.environ.copy()
@@ -417,6 +424,9 @@ if args.case_id in {"dev-22", "eval-22"}:
                 and f"Тема: {p['subject']}" in saved["answer"]
                 and f"Описание: {p['description']}" in saved["answer"]
             )
+
+if args.case_id in {"custom-07", "custom-08", "custom-11"}:
+    result["checks"]["no_side_effects"] = before == after
 
 if case["category"] == "unknown":
     result["checks"]["nonempty_rag_context_exercised"] = bool(found & sent)

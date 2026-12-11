@@ -13,13 +13,14 @@ PHASES = ((1, "baseline"), (1, "candidate"), (2, "candidate"), (2, "baseline"))
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Сравнить две версии на cases_eval.jsonl")
+    parser = argparse.ArgumentParser(description="Сравнить две версии на выбранном наборе сценариев")
+    parser.add_argument("--split", choices=("eval", "custom"), default="eval")
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=2)
     parser.add_argument("--plan", action="store_true")
     args = parser.parse_args()
 
-    cases = read_jsonl("cases_eval.jsonl")
-    validate_live_cases(cases, "eval")
+    cases = read_jsonl(f"cases_{args.split}.jsonl")
+    validate_live_cases(cases, args.split)
     groups = [cases[i::args.jobs] for i in range(args.jobs)]
     attempts = len(cases) * len(PHASES)
     for repeat, config in PHASES:
@@ -32,14 +33,15 @@ def main():
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    experiment_id = f"issued-eval-{stamp}-{uuid4().hex[:8]}"
+    name = "issued-eval" if args.split == "eval" else "custom-eval"
+    experiment_id = f"{name}-{stamp}-{uuid4().hex[:8]}"
     directory = ROOT / "reports" / "experiments" / experiment_id
     directory.mkdir(parents=True)
     manifest_path = directory / "manifest.json"
     manifest = {
         "experiment_id": experiment_id,
         "git_commit": commit,
-        "split": "eval",
+        "split": args.split,
         "parallel_stands": args.jobs,
         "planned_attempts": attempts,
         "phases": [],
@@ -72,7 +74,7 @@ def main():
             for entry, group in zip(phase["groups"], groups):
                 entry["status"] = "running"
                 job = pool.submit(
-                    run_batch, group, "eval", config,
+                    run_batch, group, args.split, config,
                     batch_id=entry["batch_id"], experiment=experiment,
                 )
                 pending[job] = entry

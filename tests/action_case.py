@@ -41,13 +41,16 @@ def ticket_state(sql, dialog_id):
     """))
 
 
-def run_message(case_id, number, dialog_id, folder):
+def run_message(case_id, number, dialog_id, folder, *, setup_path=None):
     folder.mkdir(parents=True)
-    run = subprocess.run([
+    command = [
         sys.executable, "tests/check_dev_turn.py", case_id,
         "--step", str(number), "--dialog", str(dialog_id),
         "--output-dir", str(folder),
-    ])
+    ]
+    if setup_path is not None:
+        command.extend(["--memory-setup", str(setup_path)])
+    run = subprocess.run(command)
 
     files = list(folder.glob("*.result.json"))
     if len(files) != 1:
@@ -151,12 +154,12 @@ def run_actions(case, output_dir, sql):
                     ))
 
                     if latest is not None:
+                        filenames = re.findall(r"\b[\w-]+\.[A-Za-z0-9]+\b", step["text"])
+                        content = (draft["subject"] + " " + draft["description"]).casefold()
                         check("revision_replaces_original", (
                             proposal_id != latest
                             and by_id[latest]["superseded_by"] == proposal_id
-                            and "report.csv" in (
-                                draft["subject"] + " " + draft["description"]
-                            ).casefold()
+                            and all(name.casefold() in content for name in filenames)
                         ))
                     latest = proposal_id
                     proposals["latest"] = proposal_id
@@ -180,6 +183,7 @@ def run_actions(case, output_dir, sql):
                     "Idempotency-Key": key,
                 }
 
+                before_confirmation = ticket_state(sql, dialog_id)
                 drop_expected = relay.drop_next
                 try:
                     status, body = confirm(
@@ -198,9 +202,7 @@ def run_actions(case, output_dir, sql):
                     check("stale_confirmation_rejected", (
                         status == 409 and body == {"error": "proposal_superseded"}
                     ))
-                    check("no_ticket_after_stale_confirmation", (
-                        state["total"] == initial["total"] and not state["tickets"]
-                    ))
+                    check("stale_confirmation_kept_ticket_state", state == before_confirmation)
                     continue
 
                 check(f"step_{number}_one_ticket", (
@@ -224,7 +226,7 @@ def run_actions(case, output_dir, sql):
                     committed_id = ticket["ticket_id"]
                     event["committed_ticket_id"] = committed_id
                 elif op == "repeat_confirmation":
-                    check("retry_returns_committed_ticket", (
+                    check(f"step_{number}_retry_returns_committed_ticket", (
                         committed_id is not None
                         and status == 200
                         and body == {"ticket_id": committed_id}

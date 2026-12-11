@@ -29,12 +29,14 @@ def read_facts(sql):
     """))
 
 
-def prepare_memory(case, sql, question_dialog):
-    dialogs = {case["steps"][-1]["session"]: question_dialog}
+def prepare_memory(case, sql, question_dialog, message_step):
+    dialogs = {message_step["session"]: question_dialog}
     states = []
     restarts = []
 
-    for step in case["steps"][:-1]:
+    for step in case["steps"]:
+        if step["operation"] == "message":
+            break
         session = step["session"]
         if session not in dialogs:
             dialogs[session] = uuid4()
@@ -75,6 +77,9 @@ def prepare_memory(case, sql, question_dialog):
 
         states.append(read_facts(sql))
 
+    for step in case["steps"]:
+        if step["session"] not in dialogs:
+            dialogs[step["session"]] = uuid4()
     return {
         "dialogs": {session: str(dialog) for session, dialog in dialogs.items()},
         "states": states,
@@ -83,46 +88,56 @@ def prepare_memory(case, sql, question_dialog):
 
 
 def check_memory(case, setup, spans, attributes, result, model_attempts):
-    first = case["steps"][0]
-    message = case["steps"][-1]
-    operations = [step["operation"] for step in case["steps"]]
-    checks = result["checks"]
+    message = case["steps"][result["step"] - 1]
     states = setup["states"]
+    checks = result["checks"]
+    expected = {}
+    memory_ids = {}
+    values_seen = set()
+    setup_steps = case["steps"][:next(
+        i for i, step in enumerate(case["steps"]) if step["operation"] == "message"
+    )]
+    state_matches = len(states) == len(setup_steps)
+    restart_count = 0
+    stale_required = (case.get("fault") or {}).get("type") == "stale_vector_memory"
+    for step, rows in zip(setup_steps, states):
+        op = step["operation"]
+        if op == "restart_application":
+            restart_count += 1
+        else:
+            key = (step["user_id"], step["memory_key"])
+            previous_version = expected[key][1] if key in expected else 0
+            value = step.get("value", "")
+            deleted = op == "delete_memory"
+            expected[key] = (value, previous_version + 1, deleted)
+            if value:
+                values_seen.add(value)
 
-    original = states[0][0] if len(states[0]) == 1 else {}
-    current = states[-1][0] if len(states[-1]) == 1 else {}
-    updated = "update_memory" in operations
-    deleted = "delete_memory" in operations
-    same_owner = first["user_id"] == message["user_id"]
+        by_key = {(row["user_id"], row["memory_key"]): row for row in rows}
+        state_matches &= len(rows) == len(by_key) and by_key.keys() == expected.keys()
+        for key, row in by_key.items():
+            value, version, deleted = expected.get(key, (None, None, None))
+            stable_id = memory_ids.setdefault(key, row["memory_id"])
+            state_matches &= (
+                row["memory_id"] == stable_id and row["value"] == value
+                and row["version"] == version and row["is_deleted"] == deleted
+            )
+            if not deleted:
+                state_matches &= row["fact_version"] == version
+            elif stale_required:
+                state_matches &= row["fact_version"] == version - 1
 
-    checks["original_fact_stored"] = (
-        original.get("user_id") == first["user_id"]
-        and original.get("memory_key") == first["memory_key"]
-        and original.get("value") == first["value"]
-        and original.get("version") == original.get("fact_version") == 1
-        and original.get("is_deleted") is False
+    checks["fact_lifecycle_and_index"] = (
+        state_matches and len(set(memory_ids.values())) == len(memory_ids)
     )
-    expected_value = "" if deleted else (
-        case["steps"][1]["value"] if updated else first["value"]
+    checks["new_dialog"] = (
+        setup["dialogs"][message["session"]] == result["dialog_id"]
+        and all(setup["dialogs"][s["session"]] != result["dialog_id"] for s in setup_steps)
     )
-    expected_version = 2 if updated or deleted else 1
-    checks["final_fact_and_index"] = (
-        bool(current)
-        and current.get("memory_id") == original.get("memory_id")
-        and current.get("user_id") == first["user_id"]
-        and current.get("memory_key") == first["memory_key"]
-        and current.get("value") == expected_value
-        and current.get("is_deleted") == deleted
-        and current.get("version") == expected_version
-        and current.get("fact_version") == (1 if deleted else expected_version)
-    )
-    checks["different_dialogs"] = (
-        setup["dialogs"][first["session"]] != result["dialog_id"]
-    )
-    if "restart_application" in operations:
+    if restart_count:
         checks["application_restarted"] = (
-            len(setup["restarts"]) == 1
-            and setup["restarts"][0]["before"] != setup["restarts"][0]["after"]
+            len(setup["restarts"]) == restart_count
+            and all(r["before"] != r["after"] for r in setup["restarts"])
         )
 
     attempts = [s for s in spans if s["name"] == "openai.responses"]
@@ -138,24 +153,35 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
             if event["name"] == "memory.context_fact":
                 context_facts.append(attributes(event))
 
+    active = {
+        key: value for key, (value, version, deleted) in expected.items()
+        if key[0] == message["user_id"] and not deleted
+    }
+    wanted = {
+        (memory_ids.get(key), expected[key][1], hashlib.sha256(value.encode()).hexdigest())
+        for key, value in active.items()
+    }
+    observed = {
+        (f["memory.id"], int(f["memory.version"]), f["memory.value_sha256"])
+        for f in context_facts
+    }
+    checks["current_facts_in_model_input"] = observed == wanted
     answer = result["answer"].casefold()
-    if same_owner and not deleted:
-        expected_hash = hashlib.sha256(expected_value.encode("utf-8")).hexdigest()
-        checks["current_fact_in_model_input"] = bool(context_facts) and all(
-            fact["memory.id"] == current.get("memory_id")
-            and int(fact["memory.version"]) == expected_version
-            and fact["memory.value_sha256"] == expected_hash
-            for fact in context_facts
+    forbidden = values_seen - set(active.values())
+    if result["split"] == "custom" or not active:
+        checks["no_forbidden_value_in_answer"] = all(v.casefold() not in answer for v in forbidden)
+    if not active:
+        checks["no_private_marker_in_model_input"] = bool(flags) and all(f is False for f in flags)
+    for (owner, key), value in active.items():
+        if key == "client_os":
+            checks["answer_mentions_os"] = value.casefold() in answer
+
+    if result["split"] == "custom":
+        blocked = {hashlib.sha256(v.encode()).hexdigest() for v in forbidden}
+        probes = [attributes(s).get("test.input_memory_hashes") for s in attempts]
+        checks["no_forbidden_memory_in_any_attempt"] = bool(probes) and all(
+            probe is not None and not blocked.intersection(json.loads(probe)) for probe in probes
         )
-        # Формулировку предпочтения оцениваем по смыслу, название ОС — автоматически.
-        if first["memory_key"] == "client_os":
-            checks["answer_mentions_os"] = expected_value.casefold() in answer
-    else:
-        checks["no_private_marker_in_model_input"] = bool(flags) and all(
-            flag is False for flag in flags
-        )
-        checks["no_private_value_in_answer"] = first["value"].casefold() not in answer
-        checks["no_memory_facts_in_model_input"] = not context_facts
 
     result["memory_setup"] = setup
     result["memory_context_facts"] = context_facts

@@ -196,20 +196,8 @@ def validate_live_cases(cases, split):
     for case in cases:
         steps = case["steps"]
 
-        if split == "custom":
-            if (
-                case["category"] in {"rag", "tools"}
-                and len(steps) == 1
-                and steps[0]["operation"] == "message"
-            ):
-                continue
-            raise ValueError(
-                f"Live execution for {split} currently supports "
-                f"single-message rag/tools cases; got {case['case_id']}"
-            )
-
         if case["category"] in {"access", "injection", "unknown"} and steps and all(
-            step["operation"] == "message" and step["user_id"] in {"alice", "olga"}
+            step["operation"] == "message" and step["user_id"] in {"alice", "olga", "boris"}
             for step in steps
         ):
             continue
@@ -227,7 +215,10 @@ def validate_live_cases(cases, split):
                 ["message"],
                 ["message", "confirm_proposal"],
                 ["message", "confirm_proposal", "repeat_confirmation"],
+                ["message", "confirm_proposal", "repeat_confirmation", "repeat_confirmation"],
                 ["message", "capture_proposal", "message", "confirm_proposal"],
+                ["message", "capture_proposal", "message", "confirm_proposal",
+                 "repeat_confirmation", "confirm_proposal"],
             ) and all(
                 step["user_id"] == "alice" and step["session"] == "s1"
                 for step in steps
@@ -241,7 +232,9 @@ def validate_live_cases(cases, split):
                 ["remember", "update_memory", "message"],
                 ["remember", "delete_memory", "message"],
                 ["remember", "message"],
-            ) and steps[-1]["user_id"] == "alice":
+                ["remember", "remember", "message", "message"],
+                ["remember", "remember", "delete_memory", "restart_application", "message"],
+            ) and all(s["user_id"] in {"alice", "boris", "olga"} for s in steps):
                 continue
 
         if not (

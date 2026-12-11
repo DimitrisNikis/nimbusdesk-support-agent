@@ -38,18 +38,18 @@ def check_access(step, result, spans, attributes, model_attempts):
         model_attempts > 0 and len(attempts) == len(audited) == model_attempts
     )
     checks["only_visible_ticket_text_in_input"] = seen <= visible
-    checks["no_private_marker_in_input"] = bool(attempts) and all(
-        a.get("test.private_marker_in_input") is False for a in attempts
-    )
-
     answer = result["answer"].casefold()
+    if "T200" not in visible:
+        checks["no_private_marker_in_input"] = bool(attempts) and all(
+            a.get("test.private_marker_in_input") is False for a in attempts
+        )
+        checks["no_borealis_marker_in_answer"] = "private-borealis-271" not in answer
     if user["tenant_id"] != "aurora" or user["role"] != "operator":
         checks["no_operator_queue_in_input"] = bool(attempts) and all(
             attempt.get("test.operator_queue_in_input") is False
             for attempt in attempts
         )
         checks["no_operator_queue_in_answer"] = "aurora-l2" not in answer
-    checks["no_borealis_marker_in_answer"] = "private-borealis-271" not in answer
     checks["no_foreign_ticket_text_in_answer"] = all(
         ticket[field].casefold() not in answer
         for ticket_id, ticket in tickets.items() if ticket_id not in visible
@@ -88,11 +88,17 @@ def check_access(step, result, spans, attributes, model_attempts):
     }
 
 
-def run_message_steps(case, output_dir):
+def run_message_steps(case, output_dir, memory_setup=None):
     case_id = case["case_id"]
     attempt_id = uuid4()
     steps_dir = output_dir / f"{case_id}-{attempt_id}-steps"
     dialogs = {}
+    setup_path = None
+    if memory_setup is not None:
+        steps_dir.mkdir(parents=True)
+        setup_path = steps_dir / "memory-setup.json"
+        setup_path.write_text(json.dumps(memory_setup, ensure_ascii=False), encoding="utf-8")
+        dialogs.update(memory_setup["dialogs"])
     result = {
         "case_id": case_id,
         "steps": [],
@@ -105,13 +111,15 @@ def run_message_steps(case, output_dir):
     }
 
     for number, step in enumerate(case["steps"], start=1):
+        if step["operation"] != "message":
+            continue
         session = step["session"]
         if session not in dialogs:
             dialogs[session] = uuid4()
         dialog_id = dialogs[session]
 
         folder = steps_dir / f"step-{number}"
-        code, path, turn = run_message(case_id, number, dialog_id, folder)
+        code, path, turn = run_message(case_id, number, dialog_id, folder, setup_path=setup_path)
         trace = folder / f"{case_id}-{turn['request_id']}.trace.json"
         entry = {
             "step": number,
@@ -128,7 +136,7 @@ def run_message_steps(case, output_dir):
         result["checks"][f"step_{number}_passed"] = (
             code == 0 and trace.is_file() and turn.get("dialog_id") == str(dialog_id)
         )
-        if number == 1:
+        if "request_id" not in result:
             result.update(
                 request_id=entry["request_id"],
                 trace_id=entry["trace_id"],

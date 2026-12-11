@@ -91,6 +91,11 @@ class RequestBudget:
         fixture_path = os.environ.get("NIMBUS_TEST_TICKET_FIXTURE")
         if fixture_path:
             input_text = encoded.decode("utf-8").casefold()
+            probes = json.loads(os.environ.get("NIMBUS_TEST_MEMORY_PROBES") or "[]")
+            self.input_memory_hashes = [
+                sha256(value.encode()).hexdigest() for value in probes
+                if value.casefold() in input_text
+            ]
             self.input_ticket_ids = [
                 ticket_id
                 for ticket_id, phrases in ticket_probes(fixture_path).items()
@@ -311,6 +316,8 @@ async def call_model(client, options, budget, emit=None, *, step=0):
                     inputs = attempt_options.get("input", [])
                     trace_rag_input(span, inputs)
                     if budget.input_ticket_ids is not None:
+                        if os.environ.get("NIMBUS_TEST_MEMORY_PROBES"):
+                            span.set_attribute("test.input_memory_hashes", json.dumps(budget.input_memory_hashes))
                         span.set_attribute(
                             "test.input_ticket_ids",
                             json.dumps(budget.input_ticket_ids),

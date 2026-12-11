@@ -9,6 +9,7 @@ services:
   agent:
     environment:
       NIMBUS_TEST_MEMORY_AUDIT: "1"
+      NIMBUS_TEST_MEMORY_PROBES: ${NIMBUS_TEST_MEMORY_PROBES:-}
       NIMBUS_TEST_TICKET_FIXTURE: /test-fixtures/service_state.json
     volumes:
       - ./data/service_state.json:/test-fixtures/service_state.json:ro
