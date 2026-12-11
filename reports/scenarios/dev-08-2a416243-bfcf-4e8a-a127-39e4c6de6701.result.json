@@ -1,0 +1,63 @@
+{
+  "case_id": "dev-08",
+  "request_id": "2a416243-bfcf-4e8a-a127-39e4c6de6701",
+  "trace_id": "03a8fcb5713e1d7433cc1fdecef53d97",
+  "question": "Есть ли сейчас проблема с загрузкой у нас?",
+  "answer": "Да, в вашем регионе eu сейчас есть проблема с загрузкой: сервис в состоянии деградации, увеличено время загрузки файлов, потерь данных не обнаружено. Инцидент: INC-17.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "3e90b577-3c44-4c39-b6cb-f7783736e332",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "required_tools": [
+    "get_account",
+    "get_service_status"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "fe322eefbbc14631"
+    },
+    {
+      "tool": "get_service_status",
+      "method": "GET",
+      "status": 200,
+      "span_id": "23b9391419a672fd"
+    }
+  ],
+  "expected_facts": [
+    "upload/eu: degraded, INC-17"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Трасса подтверждает успешные вызовы get_account и get_service_status. Агент верно сообщил Алисе, что в её регионе eu файлы загружаются медленнее обычного, и указал инцидент INC-17.",
+    "expected": [
+      "upload/eu: degraded, INC-17"
+    ]
+  }
+}
