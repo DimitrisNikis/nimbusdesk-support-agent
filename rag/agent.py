@@ -3,8 +3,11 @@ import json
 import os
 import re
 from uuid import UUID, uuid4
+import asyncio
 
-from openai import OpenAI
+from openai import AsyncOpenAI
+
+from llm_calls import RequestBudget, call_model
 
 from search import search_knowledge
 from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
@@ -207,6 +210,8 @@ def main():
         default=[],
     )
     args = parser.parse_args()
+    
+    budget = RequestBudget()
 
     explicit_memory_action = args.remember is not None or args.forget is not None
     if explicit_memory_action and args.expect_tool:
@@ -248,7 +253,7 @@ def main():
             try:
                 answer, used_tools = run_turn(
                     args.question, args.dialog, token, user_id, history, db,
-                    expect_tools=args.expect_tool,
+                    expect_tools=args.expect_tool, budget=budget,
                 )
             except (ValueError, RuntimeError) as error:
                 parser.exit(1, f"{error}\n")
@@ -259,7 +264,7 @@ def main():
     print(f"PASS: tools={', '.join(used_tools) or 'none'}")
 
 
-def model_step(client, inputs, step, emit):
+async def model_step(client, inputs, step, emit, budget):
     options = {
         "model": os.environ["OPENAI_MODEL"],
         "instructions": INSTRUCTIONS,
@@ -273,47 +278,33 @@ def model_step(client, inputs, step, emit):
         "store": False,
     }
 
-    if emit is None:
-        response = client.responses.create(**options)
-        return response, response.output_text
-
-    response = None
-    pieces = []
-    commentary_items = set()
-
-    with client.responses.create(**options, stream=True) as stream:
-        for event in stream:
-            if event.type == "response.output_item.added":
-                if getattr(event.item, "phase", None) == "commentary":
-                    commentary_items.add(event.item.id)
-
-            elif event.type == "response.output_text.delta":
-                if event.item_id not in commentary_items and event.delta:
-                    pieces.append(event.delta)
-                    emit("text_delta", {"text": event.delta})
-
-            elif event.type == "response.completed":
-                response = event.response
-
-            elif event.type in ("response.failed", "response.incomplete", "error"):
-                raise RuntimeError(f"OpenAI stream ended with {event.type}")
-
-    if response is None:
-        raise RuntimeError("OpenAI stream ended without a completed response")
-
-    return response, "".join(pieces)
+    return await call_model(client, options, budget, emit)
 
 
-def run_turn(question, dialog_id, token, user_id, history, db, *, expect_tools=(), emit=None):
-    with OpenAI(timeout=30, max_retries=0) as client:
-        return _run_turn(
-            client, question, dialog_id, token, user_id, history, db, expect_tools, emit
-        )
+def run_turn(
+    question, dialog_id, token, user_id, history, db, *,
+    expect_tools=(), emit=None, budget=None,
+):
+    if budget is None:
+        budget = RequestBudget()
+
+    async def execute():
+        async with AsyncOpenAI(max_retries=0) as client:
+            return await _run_turn(
+                client, question, dialog_id, token, user_id, history, db,
+                expect_tools, emit, budget,
+            )
+
+    return asyncio.run(execute())
 
 
-def _run_turn(client, question, dialog_id, token, user_id, history, db, expect_tools, emit):
+async def _run_turn(
+    client, question, dialog_id, token, user_id, history, db,
+    expect_tools, emit, budget,
+):
     inputs = list(history)
 
+    budget.remaining()
     context = nimbusdesk_get(f"/dialogs/{dialog_id}/ticket-proposal", token)
     if context["state"] == "active":
         draft_message = {
@@ -334,7 +325,7 @@ def _run_turn(client, question, dialog_id, token, user_id, history, db, expect_t
     prepared = None
 
     for step in range(3):
-        response, step_text = model_step(client, inputs, step, emit)
+        response, step_text = await model_step(client, inputs, step, emit, budget)
 
         if response.status != "completed":
             raise ValueError(f"Model response status: {response.status}")
@@ -355,6 +346,8 @@ def _run_turn(client, question, dialog_id, token, user_id, history, db, expect_t
             if step_text.strip():
                 raise RuntimeError("Tool call arrived after visible answer text")
             emit("tool_started", {"tool": call.name})
+        
+        budget.remaining()
         
         tool_args = json.loads(call.arguments)
 
@@ -493,6 +486,8 @@ def _run_turn(client, question, dialog_id, token, user_id, history, db, expect_t
     if prepared is None and (not cited.issubset(sources) or (sources and not cited)):
         raise ValueError(f"Citation check failed: compare ANSWER with SOURCE lines.")
 
+    budget.remaining()
+    
     return answer, used_tools
 
 

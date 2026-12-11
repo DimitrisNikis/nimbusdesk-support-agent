@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from history import connect_history, finish_request, register_request, save_turn, start_turn
 from nimbusdesk_client import nimbusdesk_request
+from llm_calls import ModelFailure, RequestBudget
 
 
 class ClientGone(Exception):
@@ -26,6 +27,8 @@ class AgentHandler(BaseHTTPRequestHandler):
     
     def do_POST(self):
         started = perf_counter()
+        
+        budget = RequestBudget()
 
         if self.path != "/chat":
             self.send_error(404)
@@ -130,13 +133,20 @@ class AgentHandler(BaseHTTPRequestHandler):
             emit("accepted", {"dialog_id": str(dialog_id)})
 
             with connect_history() as db:
+                db.execute(
+                    "SELECT set_config('statement_timeout', %s, true)",
+                    (f"{max(1, int(budget.remaining() * 1000))}ms",),
+                )
                 turn, history = start_turn(db, user_id, dialog_id)
                 answer, tools = self.server.run_turn(
-                    question, dialog_id, token, user_id, history, db, emit=emit
+                    question, dialog_id, token, user_id, history, db,
+                    emit=emit, budget=budget,
                 )
                 if first_text_ms is None:
                     emit("text_delta", {"text": answer})
-
+                
+                budget.remaining()
+                
                 save_turn(db, user_id, dialog_id, turn, question, answer)
                 finish_request(db, request_id, "completed", first_text_ms, turn)
 
@@ -151,7 +161,8 @@ class AgentHandler(BaseHTTPRequestHandler):
                 finish_request(db, request_id, "failed", first_text_ms)
             print(f"FAILED: {request_id} {type(error).__name__}", flush=True)
             try:
-                emit("error", {"code": "request_failed"})
+                code = str(error) if isinstance(error, ModelFailure) else "request_failed"
+                emit("error", {"code": code})
             except ClientGone:
                 pass
             return

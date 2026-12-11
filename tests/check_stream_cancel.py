@@ -16,7 +16,7 @@ resume = Event()
 dialog_id = uuid4()
 
 
-def slow_turn(question, dialog_id, token, user_id, history, db, *, emit):
+def slow_turn(question, dialog_id, token, user_id, history, db, *, emit, budget=None):
     emit("text_delta", {"text": "Первая часть ответа."})
 
     if not resume.wait(timeout=10):

@@ -18,7 +18,7 @@ question = "Проверка повтора"
 answer = "Один сохранённый ответ"
 
 
-def fake_turn(question, dialog_id, token, user_id, history, db, *, emit):
+def fake_turn(question, dialog_id, token, user_id, history, db, *, emit, budget=None):
     generations.append(dialog_id)
     entered.set()
     if not release.wait(timeout=10):
