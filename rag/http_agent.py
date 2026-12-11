@@ -155,6 +155,13 @@ class AgentHandler(BaseHTTPRequestHandler):
                 if span is not None:
                     span.add_event("first_text", {"nimbus.first_text_ms": first_text_ms})
 
+            if event == "model_retry" and span is not None:
+                span.add_event("model_retry", {
+                    "retry.reason": data["reason"],
+                    "retry.number": data["retry"],
+                    "retry.delay_s": data["delay_s"],
+                })
+
         try:
             try:
                 self.send_response(200)

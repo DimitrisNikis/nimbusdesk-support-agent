@@ -392,7 +392,7 @@ async def _run_turn(
             emit("tool_started", {"tool": call.name})
 
         if call.name == "get_account":
-            result = nimbusdesk_get("/account", token)
+            result = nimbusdesk_get("/account", token, tool_name=call.name)
             print(
                 f"TOOL: get_account | tenant={result['tenant_id']} "
                 f"plan={result['plan']} region={result['region']}",
@@ -402,7 +402,7 @@ async def _run_turn(
         elif call.name == "get_service_status":
             service_id = tool_args["service_id"]
 
-            result = nimbusdesk_get(f"/services/{service_id}/status", token)
+            result = nimbusdesk_get(f"/services/{service_id}/status", token, tool_name=call.name)
             print(
                 f"TOOL: get_service_status | service={result['service_id']} "
                 f"region={result['region']} status={result['status']} "
@@ -414,9 +414,9 @@ async def _run_turn(
             ticket_id = tool_args["ticket_id"]
 
             result = nimbusdesk_get(
-                f"/tickets/{ticket_id}",
-                token,
+                f"/tickets/{ticket_id}", token,
                 not_found_error="ticket_not_found",
+                tool_name=call.name,
             )
 
             if "error" in result:
@@ -440,7 +440,7 @@ async def _run_turn(
                 path = f"/dialogs/{dialog_id}/ticket-proposals"
 
             _, prepared = nimbusdesk_request(
-                "POST", path, token, payload=tool_args, success=(201,)
+                "POST", path, token, payload=tool_args, success=(201,), tool_name=call.name
             )
             
             print(

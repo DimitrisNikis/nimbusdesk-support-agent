@@ -1,4 +1,5 @@
 import os
+import sys
 
 import httpx
 from openai import AsyncOpenAI
@@ -200,7 +201,150 @@ def check_incomplete_usage(address, usage):
         print("PASS: incomplete usage and cost persisted exactly once on failed request")
 
 
+def check_retry_trace(address, token):
+    attempts = 0
+    model = "mock-recovery"
+    call_id = "call_account_recovery"
+
+    async def provider(request):
+        nonlocal attempts
+        attempts += 1
+
+        if attempts == 1:
+            return httpx.Response(
+                429,
+                headers={"Retry-After": "1"},
+                json={"error": {"message": "Test rate limit", "code": "rate_limit_exceeded"}},
+            )
+
+        if attempts == 2:
+            output = [{
+                "type": "function_call",
+                "id": "fc_recovery",
+                "call_id": call_id,
+                "name": "get_account",
+                "arguments": "{}",
+                "status": "completed",
+            }]
+            delta = {
+                "type": "response.function_call_arguments.delta",
+                "item_id": "fc_recovery",
+                "output_index": 0,
+                "sequence_number": 1,
+                "delta": "{}",
+            }
+        elif attempts == 3:
+            inputs = json.loads(request.content)["input"]
+            results = [
+                item for item in inputs
+                if item.get("type") == "function_call_output"
+                and item.get("call_id") == call_id
+            ]
+            assert len(results) == 1, results
+            account = json.loads(results[0]["output"])
+            assert (account["tenant_id"], account["plan"]) == ("aurora", "Team"), account
+
+            text = f"По данным учётной записи у вас тариф {account['plan']}."
+            output = [{
+                "type": "message",
+                "id": "msg_recovery",
+                "role": "assistant",
+                "status": "completed",
+                "content": [{"type": "output_text", "text": text, "annotations": []}],
+            }]
+            delta = {
+                "type": "response.output_text.delta",
+                "item_id": "msg_recovery",
+                "output_index": 0,
+                "content_index": 0,
+                "sequence_number": 1,
+                "delta": text,
+            }
+        else:
+            raise AssertionError(f"Unexpected provider attempt {attempts}")
+
+        completed = {
+            "type": "response.completed",
+            "sequence_number": 2,
+            "response": {
+                "id": f"resp_recovery_{attempts}",
+                "object": "response",
+                "created_at": 1,
+                "model": model,
+                "status": "completed",
+                "output": output,
+                "usage": None,
+            },
+        }
+        wire = "".join(f"data: {json.dumps(item)}\n\n" for item in (delta, completed))
+        return httpx.Response(
+            200, headers={"Content-Type": "text/event-stream"}, content=wire.encode()
+        )
+
+    def test_client(**kwargs):
+        return AsyncOpenAI(
+            api_key="test-only",
+            http_client=httpx.AsyncClient(transport=httpx.MockTransport(provider)),
+            **kwargs,
+        )
+
+    dialog_id = str(uuid4())
+    with patch.object(agent, "AsyncOpenAI", test_client), \
+         patch.dict(os.environ, {"OPENAI_MODEL": model}):
+        with closing(HTTPConnection(*address, timeout=30)) as client:
+            client.request(
+                "POST", "/chat",
+                body=json.dumps({"question": "Какой у нас тариф?", "dialog_id": dialog_id}),
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Content-Type": "application/json",
+                },
+            )
+            reply = client.getresponse()
+            assert reply.status == 200, reply.status
+            request_id = reply.getheader("X-Request-ID")
+            trace_id = reply.getheader("X-Trace-ID")
+            lines = reply.read().decode().splitlines()
+
+    names = [line[7:] for line in lines if line.startswith("event: ")]
+    data = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]
+    assert names == ["accepted", "model_retry", "tool_started", "text_delta", "completed"], names
+    assert request_id and all(item["request_id"] == request_id for item in data), data
+    assert (data[1]["reason"], data[1]["retry"], data[1]["delay_s"]) == ("http_429", 1, 1)
+    assert data[2]["tool"] == "get_account", data[2]
+    assert "Team" in data[3]["text"], data[3]
+    assert data[4]["tools"] == ["get_account"], data[4]
+    assert attempts == 3, attempts
+
+    with connect_history() as db:
+        saved = db.execute(
+            """
+            SELECT r.status, r.budget_summary, t.answer
+            FROM agent.requests AS r
+            JOIN agent.dialog_turns AS t USING (user_id, dialog_id, turn_no)
+            WHERE r.request_id = %s AND r.dialog_id = %s AND r.user_id = 'alice'
+            """,
+            (request_id, dialog_id),
+        ).fetchone()
+
+    assert saved is not None and saved[0] == "completed", saved
+    assert saved[1]["model_attempts"] == 3 and saved[1]["tool_calls"] == 1, saved
+    assert saved[2] == data[3]["text"], saved
+
+    if os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"):
+        assert trace_id and len(trace_id) == 32, trace_id
+        print(f"TRACE: request_id={request_id} trace_id={trace_id}", flush=True)
+
+    print("PASS: recovered from HTTP 429, called get_account once and saved the answer")
+
+
 with serve(AgentHandler, run_turn=agent.run_turn) as agent_address:
+    if sys.argv[1:] == ["--trace-retry"]:
+        check_retry_trace(agent_address, os.environ["NIMBUSDESK_USER_TOKEN"])
+        raise SystemExit(0)
+
+    check_retry_trace(agent_address, "test-alice")
+    
     encoder = Mock()
     encoder.encode.return_value.tolist.return_value = [0.0] * 384
 
