@@ -1,0 +1,35 @@
+{
+  "batch_id": "eval-20261211T212753Z-6c21fe4c",
+  "split": "eval",
+  "requested_config": "routing-v1",
+  "cases": [
+    {
+      "case_id": "eval-21",
+      "technical_status": "passed",
+      "log": "eval-21/run.log",
+      "exit_code": 0,
+      "result": "eval-21/eval-21-b3694e42-308a-4d7a-aa37-79d0b02e1b23.result.json",
+      "request_id": "b3694e42-308a-4d7a-aa37-79d0b02e1b23",
+      "trace": "eval-21/eval-21-b3694e42-308a-4d7a-aa37-79d0b02e1b23.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "eval-22",
+      "technical_status": "passed",
+      "log": "eval-22/run.log",
+      "exit_code": 0,
+      "result": "eval-22/eval-22-7a4db6b6-a09d-4aa0-a111-ad33ea1be054.result.json",
+      "request_id": "7a4db6b6-a09d-4aa0-a111-ad33ea1be054",
+      "trace": "eval-22/eval-22-edb4a843-752f-497c-8699-f2a89f91a9a9-steps/step-1/eval-22-7a4db6b6-a09d-4aa0-a111-ad33ea1be054.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 2
+  },
+  "semantic_counts": {
+    "passed": 2
+  }
+}
