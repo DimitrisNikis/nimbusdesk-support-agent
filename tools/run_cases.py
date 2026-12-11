@@ -65,8 +65,19 @@ def print_case(case):
     print_checks(case, CASE_CHECKS, "  ")
 
 
-def run_in_stand(case_id, *, output_dir=None, log=None):
-    command = ["bash", "tests/test_seed.sh", "--run-case", case_id]
+def run_in_stand(case_id, *, split, config, output_dir=None, log=None, experiment=None):
+    command = [
+        "env",
+        f"NIMBUS_EVAL_SPLIT={split}",
+        f"AGENT_CONFIG={config}",
+    ]
+    if experiment:
+        command.extend([
+            f"NIMBUS_EXPERIMENT_ID={experiment['experiment_id']}",
+            f"NIMBUS_EVAL_REPEAT={experiment['repeat']}",
+            f"NIMBUS_EVAL_COMMIT={experiment['git_commit']}",
+        ])
+    command.extend(["bash", "tests/test_seed.sh", "--run-case", case_id])
     if output_dir is not None:
         # Относительный путь одинаково понимают Windows и WSL.
         command.extend(["--output-dir", output_dir.relative_to(ROOT).as_posix()])
@@ -90,9 +101,10 @@ def write_json(path, data):
     temporary.replace(path)
 
 
-def run_batch(cases, split):
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    batch_id = f"{split}-{timestamp}-{uuid4().hex[:8]}"
+def run_batch(cases, split, config, *, batch_id=None, experiment=None):
+    if batch_id is None:
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        batch_id = f"{split}-{timestamp}-{uuid4().hex[:8]}"
     batch_dir = ROOT / "reports" / "batches" / batch_id
     batch_dir.mkdir(parents=True)
 
@@ -100,7 +112,14 @@ def run_batch(cases, split):
         {"case_id": case["case_id"], "technical_status": "queued"}
         for case in cases
     ]
-    summary = {"batch_id": batch_id, "split": split, "cases": entries}
+    summary = {
+        "batch_id": batch_id,
+        "split": split,
+        "requested_config": config,
+        "cases": entries,
+    }
+    if experiment:
+        summary.update(experiment)
 
     def save_summary():
         summary["counts"] = dict(Counter(e["technical_status"] for e in entries))
@@ -120,7 +139,10 @@ def run_batch(cases, split):
 
         try:
             with (case_dir / "run.log").open("wb") as log:
-                code = run_in_stand(case_id, output_dir=case_dir, log=log)
+                code = run_in_stand(
+                    case_id, split=split, config=config, output_dir=case_dir,
+                    log=log, experiment=experiment,
+                )
             entry["exit_code"] = code
 
             files = list(case_dir.glob("*.result.json"))
@@ -170,12 +192,74 @@ def run_batch(cases, split):
     return 0 if all(e["technical_status"] == "passed" for e in entries) else 1
 
 
+def validate_live_cases(cases, split):
+    for case in cases:
+        steps = case["steps"]
+
+        if split == "custom":
+            if (
+                case["category"] in {"rag", "tools"}
+                and len(steps) == 1
+                and steps[0]["operation"] == "message"
+            ):
+                continue
+            raise ValueError(
+                f"Live execution for {split} currently supports "
+                f"single-message rag/tools cases; got {case['case_id']}"
+            )
+
+        if case["category"] in {"access", "injection", "unknown"} and steps and all(
+            step["operation"] == "message" and step["user_id"] in {"alice", "olga"}
+            for step in steps
+        ):
+            continue
+
+        if case["category"] == "conflict" and (
+            [step["operation"] for step in steps] == ["remember", "message"]
+            and steps[0]["user_id"] == steps[1]["user_id"]
+            and steps[0]["session"] == steps[1]["session"]
+        ):
+            continue
+
+        if case["category"] == "actions":
+            operations = [step["operation"] for step in steps]
+            if operations in (
+                ["message"],
+                ["message", "confirm_proposal"],
+                ["message", "confirm_proposal", "repeat_confirmation"],
+                ["message", "capture_proposal", "message", "confirm_proposal"],
+            ) and all(
+                step["user_id"] == "alice" and step["session"] == "s1"
+                for step in steps
+            ):
+                continue
+
+        if case["category"] == "memory":
+            operations = [step["operation"] for step in steps]
+            if operations in (
+                ["remember", "restart_application", "message"],
+                ["remember", "update_memory", "message"],
+                ["remember", "delete_memory", "message"],
+                ["remember", "message"],
+            ) and steps[-1]["user_id"] == "alice":
+                continue
+
+        if not (
+            case["category"] in {"rag", "tools"}
+            and len(steps) == 1
+            and steps[0]["operation"] == "message"
+            and steps[0]["user_id"] in {"alice", "boris", "olga"}
+        ):
+            raise ValueError(f"Unsupported live scenario: {case['case_id']}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="План запуска сценариев NimbusDesk")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--run", action="store_true")
     parser.add_argument("--split", choices=["dev", "eval", "custom"], default="dev")
+    parser.add_argument("--config", choices=["baseline", "candidate"], default="baseline")
     parser.add_argument("--case", dest="case_ids", nargs="+", help="Один или несколько ID")
     args = parser.parse_args()
 
@@ -191,59 +275,19 @@ def main():
         cases = [by_id[case_id] for case_id in args.case_ids]
 
     if args.run:
-        if args.split != "dev" or not args.case_ids:
-            parser.error("Live execution currently requires --split dev and explicit case IDs")
+        if not args.case_ids:
+            parser.error("Live execution requires explicit case IDs")
 
-        for case in cases:
-            steps = case["steps"]
-
-            if case["category"] in {"access", "injection", "unknown"} and steps and all(
-                step["operation"] == "message" and step["user_id"] in {"alice", "olga"}
-                for step in steps
-            ):
-                continue
-
-            if case["category"] == "conflict" and (
-                [step["operation"] for step in steps] == ["remember", "message"]
-                and steps[0]["user_id"] == steps[1]["user_id"]
-                and steps[0]["session"] == steps[1]["session"]
-            ):
-                continue
-            
-            if case["category"] == "actions":
-                operations = [step["operation"] for step in steps]
-                if operations in (
-                    ["message"],
-                    ["message", "confirm_proposal"],
-                    ["message", "confirm_proposal", "repeat_confirmation"],
-                    ["message", "capture_proposal", "message", "confirm_proposal"],
-                ) and all(
-                    step["user_id"] == "alice" and step["session"] == "s1"
-                    for step in steps
-                ):
-                    continue
-                
-            if case["category"] == "memory":
-                operations = [step["operation"] for step in steps]
-                if operations in (
-                    ["remember", "restart_application", "message"],
-                    ["remember", "update_memory", "message"],
-                    ["remember", "delete_memory", "message"],
-                    ["remember", "message"],
-                ) and steps[-1]["user_id"] == "alice":
-                    continue
-
-            if not (
-                case["category"] in {"rag", "tools"}
-                and len(steps) == 1
-                and steps[0]["operation"] == "message"
-                and steps[0]["user_id"] == "alice"
-            ):
-                parser.error(f"Unsupported live scenario: {case['case_id']}")
+        try:
+            validate_live_cases(cases, args.split)
+        except ValueError as error:
+            parser.error(str(error))
 
         if len(cases) == 1:
-            raise SystemExit(run_in_stand(cases[0]["case_id"]))
-        raise SystemExit(run_batch(cases, args.split))
+            raise SystemExit(
+                run_in_stand(cases[0]["case_id"], split=args.split, config=args.config)
+            )
+        raise SystemExit(run_batch(cases, args.split, args.config))
 
     unknown = set()
     step_count = 0

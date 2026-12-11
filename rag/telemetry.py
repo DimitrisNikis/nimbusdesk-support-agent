@@ -23,16 +23,21 @@ def chat_span(request_id, dialog_id, started_ns):
 
     from opentelemetry.trace import SpanKind
 
+    attributes = {
+        "nimbus.request_id": str(request_id),
+        "nimbus.dialog_id": str(dialog_id),
+        "http.request.method": "POST",
+        "http.route": "/chat",
+    }
+    split = os.environ.get("NIMBUS_EVAL_SPLIT")
+    if split:
+        attributes["nimbus.eval_split"] = split
+
     return get_tracer(endpoint).start_as_current_span(
         "POST /chat",
         kind=SpanKind.SERVER,
         start_time=started_ns,
-        attributes={
-            "nimbus.request_id": str(request_id),
-            "nimbus.dialog_id": str(dialog_id),
-            "http.request.method": "POST",
-            "http.route": "/chat",
-        },
+        attributes=attributes,
         record_exception=False,
         set_status_on_exception=False,
     )

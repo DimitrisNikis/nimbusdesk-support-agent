@@ -148,7 +148,8 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
             for fact in context_facts
         )
         # Формулировку предпочтения оцениваем по смыслу, название ОС — автоматически.
-        checks["answer_mentions_os"] = expected_value.split()[-1].casefold() in answer
+        if first["memory_key"] == "client_os":
+            checks["answer_mentions_os"] = expected_value.casefold() in answer
     else:
         checks["no_private_marker_in_model_input"] = bool(flags) and all(
             flag is False for flag in flags

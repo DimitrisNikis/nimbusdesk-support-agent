@@ -83,7 +83,9 @@ class RequestBudget:
         ).encode("utf-8")
         size = len(encoded)
         
-        self.private_marker_in_input = b"private-" in encoded.lower()
+        lower_input = encoded.lower()
+        self.private_marker_in_input = b"private-" in lower_input
+        self.operator_queue_in_input = b"aurora-l2" in lower_input
 
         self.input_ticket_ids = None
         fixture_path = os.environ.get("NIMBUS_TEST_TICKET_FIXTURE")
@@ -318,6 +320,9 @@ async def call_model(client, options, budget, emit=None, *, step=0):
                         span.set_attribute(
                             "test.private_marker_in_input",
                             budget.private_marker_in_input,
+                        )
+                        span.set_attribute(
+                            "test.operator_queue_in_input", budget.operator_queue_in_input
                         )
                         trace_memory_input(span, inputs)
 

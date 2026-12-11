@@ -1,5 +1,9 @@
 MAKEFLAGS += --no-print-directory
-.PHONY: up health down seed test
+.PHONY: up health down seed test eval
+
+CONFIG ?= baseline
+SPLIT ?= eval
+CASE ?= eval-07
 
 up:
 	docker compose up -d --wait db
@@ -18,3 +22,6 @@ seed:
 
 test:
 	bash tests/test_seed.sh
+
+eval:
+	python3 -B tools/run_cases.py --run --split "$(SPLIT)" --config "$(CONFIG)" --case $(CASE)

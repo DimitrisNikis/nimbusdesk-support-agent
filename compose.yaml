@@ -67,6 +67,7 @@ services:
     command: ["python", "-u", "http_agent.py"]
     environment:
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
+      NIMBUS_EVAL_SPLIT: ${NIMBUS_EVAL_SPLIT:-}
     ports:
       - "127.0.0.1:${AGENT_PORT:-8010}:8010"
     depends_on:

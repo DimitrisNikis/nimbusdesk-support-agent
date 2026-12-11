@@ -60,6 +60,7 @@ def run_message(case_id, number, dialog_id, folder):
 
 def run_actions(case, output_dir, sql):
     case_id = case["case_id"]
+    expected_service = "search" if case_id.startswith("eval-") else "upload"
     dialog_id = uuid4()
     steps_dir = output_dir / f"{case_id}-{dialog_id}-steps"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -138,7 +139,7 @@ def run_actions(case, output_dir, sql):
                         and draft["superseded_by"] is None
                         and draft["user_id"] == step["user_id"]
                         and draft["tenant_id"] == "aurora"
-                        and draft["service_id"] == "upload"
+                        and draft["service_id"] == expected_service
                         and f"Тема: {draft['subject']}" in event["answer"]
                         and f"Описание: {draft['description']}" in event["answer"]
                     ))

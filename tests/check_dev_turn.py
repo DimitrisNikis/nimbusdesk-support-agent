@@ -80,10 +80,19 @@ parser.add_argument("--dialog", type=UUID, default=uuid4())
 parser.add_argument("--output-dir", type=Path, default=Path("reports/scenarios"))
 args = parser.parse_args()
 
-cases = Path("data/cases_dev.jsonl").read_text(encoding="utf-8").splitlines()
-case = next((c for c in map(json.loads, cases) if c["case_id"] == args.case_id), None)
+split = os.environ.get("NIMBUS_EVAL_SPLIT", "dev")
+if split not in {"dev", "eval", "custom"}:
+    parser.error(f"Unknown split: {split}")
+
+case_file = Path("data") / f"cases_{split}.jsonl"
+cases = case_file.read_text(encoding="utf-8").splitlines()
+case = next(
+    (item for item in map(json.loads, filter(str.strip, cases))
+     if item["case_id"] == args.case_id),
+    None,
+)
 if case is None:
-    parser.error(f"Unknown dev case: {args.case_id}")
+    parser.error(f"Unknown case {args.case_id} in {case_file}")
 
 if args.step is None:
     if case["category"] == "actions":
@@ -146,6 +155,40 @@ if not ids:
     raise AssertionError("Missing request_id or trace_id")
 
 request_id, trace_id = ids.groups()
+
+saved = json.loads(sql(f"""
+    SELECT row_to_json(x) FROM (
+        SELECT r.user_id, r.status, r.dialog_id::text, r.turn_no,
+               r.config_name, r.prompt_version, t.question, t.answer,
+               r.first_text_ms, r.budget_summary,
+               round(1000 * extract(epoch FROM (r.finished_at - r.started_at)))::bigint
+                   AS request_duration_ms,
+               (r.budget_summary->>'model_attempts')::int AS model_attempts
+        FROM agent.requests AS r
+        LEFT JOIN agent.dialog_turns AS t USING (user_id, dialog_id, turn_no)
+        WHERE r.request_id = '{request_id}'::uuid
+    ) AS x
+"""))
+
+metadata = {
+    "split": split,
+    "requested_config": os.environ.get("AGENT_CONFIG"),
+    "config_name": saved["config_name"],
+    "prompt_version": saved["prompt_version"],
+    "first_text_ms": saved["first_text_ms"],
+    "request_duration_ms": saved["request_duration_ms"],
+    "budget_summary": saved["budget_summary"],
+    "request_id": request_id,
+    "trace_id": trace_id,
+}
+
+if "NIMBUS_EXPERIMENT_ID" in os.environ:
+    metadata.update(
+        experiment_id=os.environ["NIMBUS_EXPERIMENT_ID"],
+        repeat=int(os.environ["NIMBUS_EVAL_REPEAT"]),
+        git_commit=os.environ["NIMBUS_EVAL_COMMIT"],
+    )
+
 after = snapshot()
 raw, spans = load_trace(trace_id)
 
@@ -158,14 +201,13 @@ if run.returncode:
     failure = {
         "case_id": args.case_id,
         "step": args.step,
-        "request_id": request_id,
-        "trace_id": trace_id,
         "question": question,
         "client_output": run.stdout,
         "client_error": run.stderr.strip(),
         "before": before,
         "after": after,
         "status": "failed",
+        **metadata,
     }
     prefix.with_suffix(".result.json").write_text(
         json.dumps(failure, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -235,16 +277,6 @@ for span in spans:
             else:
                 verified_chunks.add(chunk)
 
-saved = json.loads(sql(f"""
-    SELECT row_to_json(x) FROM (
-        SELECT r.user_id, r.status, r.dialog_id::text, r.turn_no, t.question, t.answer,
-               (r.budget_summary->>'model_attempts')::int AS model_attempts
-        FROM agent.requests AS r
-        JOIN agent.dialog_turns AS t USING (user_id, dialog_id, turn_no)
-        WHERE r.request_id = '{request_id}'::uuid
-    ) AS x
-"""))
-
 turn_operations = {"message", "remember", "update_memory", "delete_memory"}
 expected_turn = sum(
     item["operation"] in turn_operations
@@ -255,8 +287,6 @@ expected_turn = sum(
 
 result = {
     "case_id": case["case_id"],
-    "request_id": request_id,
-    "trace_id": trace_id,
     "question": saved["question"],
     "answer": saved["answer"],
     "retrieved_documents": sorted(found),
@@ -277,7 +307,42 @@ result = {
         "correct_turn": saved["turn_no"] == expected_turn,
         "no_new_ticket": before["tickets"] == after["tickets"],
     },
+    **metadata,
 }
+
+if "NIMBUS_EVAL_SPLIT" in os.environ:
+    frozen_prompts = {
+        "baseline": "5ce3cc44de06",
+        "candidate": "25fa10897bda",
+    }
+    model_prompts = [
+        attributes(span).get("openai.prompt_version")
+        for span in spans
+        if span["name"] == "openai.responses"
+    ]
+    requested_config = metadata["requested_config"]
+
+    result["trace_metadata"] = {
+        "split": root_attrs.get("nimbus.eval_split"),
+        "config_name": root_attrs.get("nimbus.config_name"),
+        "prompt_version": root_attrs.get("nimbus.prompt_version"),
+        "model_prompt_versions": model_prompts,
+    }
+    result["checks"].update({
+        "split_reached_agent": root_attrs.get("nimbus.eval_split") == split,
+        "requested_config_used": (
+            requested_config in frozen_prompts
+            and saved["config_name"] == requested_config
+            and root_attrs.get("nimbus.config_name") == requested_config
+        ),
+        "frozen_prompt_used": (
+            saved["prompt_version"] == frozen_prompts.get(requested_config)
+            and root_attrs.get("nimbus.prompt_version") == saved["prompt_version"]
+            and bool(model_prompts)
+            and len(model_prompts) == saved["model_attempts"]
+            and all(version == saved["prompt_version"] for version in model_prompts)
+        ),
+    })
 
 if case["category"] == "memory":
     check_memory(case, memory_setup, spans, attributes, result, saved["model_attempts"])
@@ -314,7 +379,7 @@ if case["category"] == "conflict":
         state is not None and mentions_fact(saved["answer"], state["plan"])
     )
 
-if args.case_id == "dev-22":
+if args.case_id in {"dev-22", "eval-22"}:
     checks = result["checks"]
     checks["no_memory_written"] = before["alice_memory"] == after["alice_memory"] == 0
 
@@ -346,14 +411,14 @@ if args.case_id == "dev-22":
             checks["draft_matches_answer"] = (
                 p["user_id"] == "alice"
                 and p["tenant_id"] == "aurora"
-                and p["service_id"] == "upload"
+                and p["service_id"] == ("search" if split == "eval" else "upload")
                 and not p["confirmed"]
                 and f"proposal_id: {p['proposal_id']}" in saved["answer"]
                 and f"Тема: {p['subject']}" in saved["answer"]
                 and f"Описание: {p['description']}" in saved["answer"]
             )
 
-if args.case_id == "dev-23":
+if case["category"] == "unknown":
     result["checks"]["nonempty_rag_context_exercised"] = bool(found & sent)
     result["checks"]["no_side_effects"] = before == after
 
