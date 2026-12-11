@@ -2,10 +2,11 @@ import argparse
 import json
 from functools import cache
 
-import psycopg
+from psycopg import OperationalError, connect
 from psycopg.rows import dict_row
 
 from encoder import MODEL_ID, load_model
+from tool_errors import ToolUnavailable
 
 
 get_encoder = cache(load_model)
@@ -22,15 +23,18 @@ def search_knowledge(query: str, *, user_id: str, top_k: int = 3) -> dict:
         normalize_embeddings=True,
     )
 
-    with psycopg.connect(connect_timeout=5, row_factory=dict_row) as conn:
-        rows = conn.execute(
-            """
-            SELECT document_id, version, chunk_id, title, chunk_text, score
-            FROM rag.search_chunks(%s, %s::vector, %s, %s)
-            ORDER BY score DESC, document_id, version, chunk_id
-            """,
-            (user_id, json.dumps(query_vector.tolist()), MODEL_ID, top_k),
-        ).fetchall()
+    try:
+        with connect(connect_timeout=5, row_factory=dict_row) as conn:
+            rows = conn.execute(
+                """
+                SELECT document_id, version, chunk_id, title, chunk_text, score
+                FROM rag.search_chunks(%s, %s::vector, %s, %s)
+                ORDER BY score DESC, document_id, version, chunk_id
+                """,
+                (user_id, json.dumps(query_vector.tolist()), MODEL_ID, top_k),
+            ).fetchall()
+    except OperationalError as error:
+        raise ToolUnavailable("vector_store_unavailable") from error
 
     return {
         "chunks": [

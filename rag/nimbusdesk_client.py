@@ -1,6 +1,11 @@
 import json
 from contextlib import closing
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
+
+from tool_errors import ToolUnavailable
+
+
+NIMBUSDESK_ADDRESS = ("nimbusdesk", 8000)
 
 
 def nimbusdesk_request(
@@ -16,9 +21,13 @@ def nimbusdesk_request(
         headers["Content-Type"] = "application/json"
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
-    with closing(HTTPConnection("nimbusdesk", 8000, timeout=5)) as conn:
+    with closing(HTTPConnection(*NIMBUSDESK_ADDRESS, timeout=5)) as conn:
         conn.request(method, path, body=body, headers=headers)
         response = conn.getresponse()
+        
+        if method == "GET" and 500 <= response.status < 600:
+            raise ToolUnavailable("http_tool_unavailable")
+        
         data = None
         if response.headers.get_content_type() == "application/json":
             data = json.load(response)
@@ -35,5 +44,8 @@ def nimbusdesk_request(
 
 
 def nimbusdesk_get(path, token, *, not_found_error=None):
-    _, data = nimbusdesk_request("GET", path, token, not_found_error=not_found_error)
+    try:
+        _, data = nimbusdesk_request("GET", path, token, not_found_error=not_found_error)
+    except (OSError, HTTPException) as error:
+        raise ToolUnavailable("http_tool_unavailable") from error
     return data

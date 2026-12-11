@@ -161,8 +161,11 @@ for test_file in tests/check_stream_cancel.py tests/check_chat_retry.py; do
         -v "$PWD/rag:/agent-test:ro" \
         nimbusdesk python - < "$test_file"
 done
-docker compose run --build --rm --no-deps -T \
-    -e OPENAI_API_KEY= rag python - < tests/check_llm_faults.py
+docker compose build rag
+for test_file in tests/check_llm_faults.py tests/check_tool_faults.py; do
+    docker compose run --rm --no-deps -T \
+        -e OPENAI_API_KEY= rag python - < "$test_file"
+done
 docker compose exec -T nimbusdesk python - < tests/check_account.py
 docker compose exec -T nimbusdesk python - < tests/check_lost_response.py
 
