@@ -164,7 +164,11 @@ async def offline():
                         ]}],
         })
 
-    controls = {"completeness-v1": "routing-v1", "completeness-v2": "completeness-v1"}
+    controls = {
+        "completeness-v1": "routing-v1",
+        "completeness-v2": "completeness-v1",
+        "completeness-v3": "completeness-v2",
+    }
     assert CONFIG_NAME in controls and agent.REFERENCE_ROUTING
     with patch.dict(os.environ, AGENT_CONFIG=controls[CONFIG_NAME]):
         control = runpy.run_module("prompts")["INSTRUCTIONS"]

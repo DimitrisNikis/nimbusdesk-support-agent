@@ -324,6 +324,7 @@ if "NIMBUS_EVAL_SPLIT" in os.environ:
         "routing-v1": "9c5484dbde96",
         "completeness-v1": "d6f63551d0c4",
         "completeness-v2": "cfcde7318229",
+        "completeness-v3": "3147b6a2bbe3",
     }
     model_prompts = [
         attributes(span).get("openai.prompt_version")
