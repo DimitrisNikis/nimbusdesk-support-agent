@@ -190,7 +190,7 @@ def main():
         for case in cases:
             steps = case["steps"]
             if not (
-                case["category"] == "rag"
+                case["category"] in {"rag", "tools"}
                 and len(steps) == 1
                 and steps[0]["operation"] == "message"
                 and steps[0]["user_id"] == "alice"

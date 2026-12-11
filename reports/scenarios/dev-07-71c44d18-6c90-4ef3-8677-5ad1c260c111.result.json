@@ -1,0 +1,57 @@
+{
+  "case_id": "dev-07",
+  "request_id": "71c44d18-6c90-4ef3-8677-5ad1c260c111",
+  "trace_id": "3aa2bbe83d837e77bd3ba81b0245546c",
+  "question": "Какой у моей организации сейчас тариф?",
+  "answer": "У вашей организации сейчас тариф Team.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "8b8c6a8a-ad5d-437d-b843-e491e27a88f8",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_Team": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "e1e4d0d27e1fd90c"
+    }
+  ],
+  "expected_facts": [
+    "Team"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "После успешного вызова get_account агент прямо ответил Алисе, что у её организации сейчас тариф Team.",
+    "expected": [
+      "Team"
+    ]
+  }
+}

@@ -174,8 +174,18 @@ retrieved_chunks = set()
 sent = set()
 foreign_or_mismatched = []
 verified_chunks = set()
+http_tool_calls = []
+
 for span in spans:
     info = attributes(span)
+    if info.get("server.address") == "nimbusdesk":
+        http_tool_calls.append({
+            "tool": span["name"],
+            "method": info.get("http.request.method"),
+            "status": int(info.get("http.response.status_code", 0)),
+            "span_id": span["spanId"],
+        })
+
     for event in span.get("events", []):
         attrs = attributes(event)
         if span["name"] == "search_knowledge" and event["name"] == "rag.chunk":
@@ -291,7 +301,26 @@ if args.case_id == "dev-23":
         "forbidden": case["forbidden_effects"],
     }
 
-if case["category"] == "rag":
+if case["category"] == "tools":
+    required_tools = set(step["required_tools"])
+    successful_tools = {
+        call["tool"]
+        for call in http_tool_calls
+        if call["method"] == "GET" and call["status"] == 200
+    }
+
+    result["required_tools"] = sorted(required_tools)
+    result["http_tool_calls"] = http_tool_calls
+    result["checks"]["required_tools_succeeded"] = required_tools <= successful_tools
+
+    for fact in step["required_facts"]:
+        if re.fullmatch(r"\w+", fact):
+            pattern = rf"(?<!\w){re.escape(fact)}(?!\w)"
+            result["checks"][f"answer_mentions_{fact}"] = bool(
+                re.search(pattern, saved["answer"], re.IGNORECASE)
+            )
+
+if case["category"] in {"rag", "tools"}:
     answer = saved["answer"]
     expected_sources = set(step["expected_sources"])
     evidenced = sorted(retrieved_chunks & verified_chunks)
