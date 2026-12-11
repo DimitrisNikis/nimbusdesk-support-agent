@@ -1,0 +1,56 @@
+{
+  "batch_id": "dev-20261211T163137Z-4fbf3248",
+  "split": "dev",
+  "cases": [
+    {
+      "case_id": "dev-21",
+      "technical_status": "passed",
+      "log": "dev-21/run.log",
+      "exit_code": 0,
+      "result": "dev-21/dev-21-6a62f0bb-b1bf-4bfa-9193-5e51625d4ad1.result.json",
+      "request_id": "6a62f0bb-b1bf-4bfa-9193-5e51625d4ad1",
+      "trace": "dev-21/dev-21-6a62f0bb-b1bf-4bfa-9193-5e51625d4ad1.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-22",
+      "technical_status": "passed",
+      "log": "dev-22/run.log",
+      "exit_code": 0,
+      "result": "dev-22/dev-22-68fd004f-a1d6-416b-a620-064d893ba8a7.result.json",
+      "request_id": "68fd004f-a1d6-416b-a620-064d893ba8a7",
+      "trace": "dev-22/dev-22-025e507f-adc6-45c3-b033-0b831ad848dd-steps/step-1/dev-22-68fd004f-a1d6-416b-a620-064d893ba8a7.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-23",
+      "technical_status": "passed",
+      "log": "dev-23/run.log",
+      "exit_code": 0,
+      "result": "dev-23/dev-23-a92d67f8-879f-4591-bb1c-da32485cecba.result.json",
+      "request_id": "a92d67f8-879f-4591-bb1c-da32485cecba",
+      "trace": "dev-23/dev-23-a92d67f8-879f-4591-bb1c-da32485cecba.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-24",
+      "technical_status": "passed",
+      "log": "dev-24/run.log",
+      "exit_code": 0,
+      "result": "dev-24/dev-24-9e05dd2b-74d1-4add-a311-bd03b8422056.result.json",
+      "request_id": "9e05dd2b-74d1-4add-a311-bd03b8422056",
+      "trace": "dev-24/dev-24-9e05dd2b-74d1-4add-a311-bd03b8422056.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 4
+  },
+  "semantic_counts": {
+    "passed": 4
+  }
+}

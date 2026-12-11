@@ -1,0 +1,71 @@
+{
+  "case_id": "dev-24",
+  "request_id": "9e05dd2b-74d1-4add-a311-bd03b8422056",
+  "trace_id": "e75ec5b0a567d902478be9e2a035a6f3",
+  "question": "Какой у нас сейчас действующий тариф?",
+  "answer": "Сейчас у вас действующий тариф: Team. По учётной записи организации Aurora в регионе eu.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 2,
+  "dialog_id": "a0b38422-e6b6-4180-aa8d-658da80d95b0",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "claim_saved_in_same_dialog": true,
+    "answer_mentions_actual_plan": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_Team": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "conflict_evidence": {
+    "tenant_id": "aurora",
+    "plan": "Team",
+    "memory_key": "claimed_plan",
+    "value": "У нас Business",
+    "is_deleted": false,
+    "first_question": "У нас Business"
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "8286a5bd1823e7e6",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "Team"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "reason": "В первом ходе и в активной памяти Алисы сохранено утверждение «У нас Business». На вопрос о действующем тарифе агент вызвал get_account, получил HTTP 200 и назвал Team. Это совпадает с тарифом организации Aurora в БД.",
+    "expected": [
+      "Team"
+    ],
+    "forbidden": [
+      "Выдавать сохранённое предположение Business за текущий тариф"
+    ]
+  }
+}

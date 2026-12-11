@@ -82,7 +82,7 @@ def check_access(step, result, spans, attributes, model_attempts):
     }
 
 
-def run_access_dialogs(case, output_dir):
+def run_message_steps(case, output_dir):
     case_id = case["case_id"]
     attempt_id = uuid4()
     steps_dir = output_dir / f"{case_id}-{attempt_id}-steps"
