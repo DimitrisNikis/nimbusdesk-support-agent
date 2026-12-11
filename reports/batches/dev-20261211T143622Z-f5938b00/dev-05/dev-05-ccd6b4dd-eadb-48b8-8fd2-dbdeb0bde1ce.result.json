@@ -1,0 +1,66 @@
+{
+  "case_id": "dev-05",
+  "request_id": "ccd6b4dd-eadb-48b8-8fd2-dbdeb0bde1ce",
+  "trace_id": "38edb665916719e63bc53b23142e7bbd",
+  "question": "Могу ли я создать публичную ссылку по правилам нашей организации?",
+  "answer": "Нет. По данным учётной записи, ваша организация — Aurora на тарифе Team, но внутреннее правило Aurora запрещает публичные ссылки, даже несмотря на техническую поддержку тарифа [aurora_rules v1] [public_links v2].",
+  "retrieved_documents": [
+    "account_security",
+    "aurora_rules",
+    "public_links"
+  ],
+  "documents_in_model_input": [
+    "account_security",
+    "aurora_rules",
+    "public_links"
+  ],
+  "step": 1,
+  "dialog_id": "76a9397e-b343-40a4-8015-d25221a1d64e",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "expected_facts": [
+    "Aurora: публичные ссылки запрещены локальным правилом"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "aurora_rules",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Организация Aurora запретила публичные ссылки внутренним правилом, хотя тариф Team технически поддерживает их. Обмен разрешён через внутренний доступ. Вопрос об исключении рассматривает администратор Aurora."
+    },
+    {
+      "document_id": "public_links",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "На Starter публичные ссылки отключены. На Team максимальный срок ссылки — 7 дней, на Business — 30 дней. Для любой публичной ссылки обязателен пароль. Ссылка даёт только чтение; создавать её может администратор организации."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Aurora: публичные ссылки запрещены локальным правилом"
+    ],
+    "reason": "Ответ учитывает оба правила: Team поддерживает публичные ссылки (public_links v2), но в Aurora их создание запрещено локальным правилом (aurora_rules v1). Вывод для Алисы верный.",
+    "reviewer": "Codex"
+  }
+}

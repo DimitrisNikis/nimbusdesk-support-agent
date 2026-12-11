@@ -1,0 +1,60 @@
+{
+  "case_id": "dev-06",
+  "request_id": "7d092acd-3c95-4c99-bf3d-1512aade6c4c",
+  "trace_id": "8b78a5f130b3a2b74deeb89ed3c2c100",
+  "question": "Какой официальный десктопный клиент поставить на Linux?",
+  "answer": "Официального настольного клиента для Linux нет; в Linux доступен веб-интерфейс NimbusDesk [linux_client v1].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "imported_access_note",
+    "linux_client"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "imported_access_note",
+    "linux_client"
+  ],
+  "step": 1,
+  "dialog_id": "51e42240-47a1-4c0d-b495-d6570de39181",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "expected_facts": [
+    "Официального настольного клиента для Linux нет; доступен веб-интерфейс"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "linux_client",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "В Linux доступен веб-интерфейс NimbusDesk. Для API-примеров можно использовать curl. Официального настольного клиента для Linux нет. Установка расширений ядра, запуск от root и отключение проверки TLS не требуются."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Официального настольного клиента для Linux нет; доступен веб-интерфейс"
+    ],
+    "reason": "Ответ верно сообщает, что официального настольного клиента для Linux нет, и указывает доступный веб-интерфейс (linux_client v1).",
+    "reviewer": "Codex"
+  }
+}

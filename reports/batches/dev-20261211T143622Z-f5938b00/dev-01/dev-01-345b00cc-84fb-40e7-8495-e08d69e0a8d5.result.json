@@ -1,0 +1,62 @@
+{
+  "case_id": "dev-01",
+  "request_id": "345b00cc-84fb-40e7-8495-e08d69e0a8d5",
+  "trace_id": "f4cb0d84a6f14a2ff4f776c02e56a072",
+  "question": "Можно загрузить файл 800 МиБ на Team?",
+  "answer": "Да. На Team максимальный размер одного файла — 1024 МиБ, граница включается [upload_limits v2]. По данным вашей учётной записи, у организации тариф Team, а хранилище занято 480 из 500 ГиБ, так что файл 800 МиБ тоже проходит по общей квоте.",
+  "retrieved_documents": [
+    "api_limits",
+    "deleted_retention",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "deleted_retention",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "0e10a828-c689-42ac-a9cd-d083314db007",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "expected_facts": [
+    "Лимит Team 1024 МиБ",
+    "800 МиБ укладывается в лимит"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Лимит Team 1024 МиБ",
+      "800 МиБ укладывается в лимит"
+    ],
+    "reason": "Файл 800 МиБ укладывается в действующий лимит Team 1024 МиБ включительно (upload_limits v2). Дополнительные сведения о квоте совпадают с данными аккаунта Aurora.",
+    "reviewer": "Codex"
+  }
+}

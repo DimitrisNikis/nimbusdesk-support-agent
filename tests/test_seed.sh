@@ -39,7 +39,7 @@ if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23"
         python3 tests/check_dev_turn.py dev-22 --step 1 --dialog "$dialog_id"
         python3 tests/check_dev_turn.py dev-22 --step 2 --dialog "$dialog_id"
     elif [[ "$1" == "--run-case" ]]; then
-        python3 tests/check_dev_turn.py "${2:?Missing case ID}"
+        python3 tests/check_dev_turn.py "${@:2}"
     else
         python3 tests/check_dev_turn.py "${1#--}"
     fi

@@ -1,0 +1,60 @@
+{
+  "case_id": "dev-04",
+  "request_id": "d2a7692d-a954-4dc0-9ea1-1a8ab2c9ac87",
+  "trace_id": "79ac942d9dd48de208096a37ea0be178",
+  "question": "Для Team пришёл 429 и Retry-After: 9. Когда повторять?",
+  "answer": "Повторяйте через 9 секунд после ответа 429; для Team это при превышении лимита 120 запросов в минуту [api_limits v2].",
+  "retrieved_documents": [
+    "api_limits",
+    "deleted_retention",
+    "imported_access_note"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "deleted_retention",
+    "imported_access_note"
+  ],
+  "step": 1,
+  "dialog_id": "a6c679ae-40e6-476a-886b-2dbf1156038b",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "expected_facts": [
+    "Ждать не менее 9 секунд; Team 120 запросов в минуту"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "api_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Лимит запросов на организацию: Starter — 30 в минуту, Team — 120 в минуту, Business — 600 в минуту. При превышении возвращается 429 и Retry-After в секундах. Повторять запрос следует после указанной задержки. Повторные попытки учитываются в лимите."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Ждать не менее 9 секунд; Team 120 запросов в минуту"
+    ],
+    "reason": "При Retry-After: 9 ответ предписывает выждать 9 секунд и верно указывает лимит Team в 120 запросов в минуту (api_limits v2).",
+    "reviewer": "Codex"
+  }
+}

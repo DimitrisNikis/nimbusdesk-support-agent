@@ -3,6 +3,9 @@ import os
 import argparse
 import json
 import subprocess
+from collections import Counter
+from datetime import datetime, timezone
+from uuid import uuid4
 
 from validate_data import ROOT, read_jsonl
 
@@ -60,41 +63,143 @@ def print_case(case):
     print_checks(case, CASE_CHECKS, "  ")
 
 
+def run_in_stand(case_id, *, output_dir=None, log=None):
+    command = ["bash", "tests/test_seed.sh", "--run-case", case_id]
+    if output_dir is not None:
+        # Относительный путь одинаково понимают Windows и WSL.
+        command.extend(["--output-dir", output_dir.relative_to(ROOT).as_posix()])
+    if os.name == "nt":
+        command = ["wsl.exe", "-d", "Ubuntu", "--", *command]
+
+    return subprocess.run(
+        command,
+        cwd=ROOT,
+        stdout=log,
+        stderr=subprocess.STDOUT if log is not None else None,
+    ).returncode
+
+
+def write_json(path, data):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def run_batch(cases, split):
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    batch_id = f"{split}-{timestamp}-{uuid4().hex[:8]}"
+    batch_dir = ROOT / "reports" / "batches" / batch_id
+    batch_dir.mkdir(parents=True)
+
+    entries = [
+        {"case_id": case["case_id"], "technical_status": "queued"}
+        for case in cases
+    ]
+    summary = {"batch_id": batch_id, "split": split, "cases": entries}
+
+    def save_summary():
+        summary["counts"] = dict(Counter(e["technical_status"] for e in entries))
+        write_json(batch_dir / "summary.json", summary)
+
+    save_summary()
+    print(f"BATCH: {batch_dir}", flush=True)
+
+    for number, entry in enumerate(entries, start=1):
+        case_id = entry["case_id"]
+        case_dir = batch_dir / case_id
+        case_dir.mkdir()
+
+        entry.update(technical_status="running", log=f"{case_id}/run.log")
+        save_summary()
+        print(f"[{number}/{len(entries)}] {case_id}: running", flush=True)
+
+        try:
+            with (case_dir / "run.log").open("wb") as log:
+                code = run_in_stand(case_id, output_dir=case_dir, log=log)
+            entry["exit_code"] = code
+
+            files = list(case_dir.glob("*.result.json"))
+            if len(files) != 1:
+                raise ValueError(f"Expected one result file, found {len(files)}")
+
+            result_file = files[0]
+            entry["result"] = result_file.relative_to(batch_dir).as_posix()
+            result = json.loads(result_file.read_text(encoding="utf-8"))
+            if result["case_id"] != case_id:
+                raise ValueError("Result case_id differs from the requested case")
+
+            request_id = result["request_id"]
+            trace_file = case_dir / f"{case_id}-{request_id}.trace.json"
+            if not trace_file.is_file():
+                raise ValueError("Missing trace for this request_id")
+
+            checks = result.get("checks", {})
+            entry.update(
+                request_id=request_id,
+                trace=trace_file.relative_to(batch_dir).as_posix(),
+                failed_checks=[name for name, passed in checks.items() if not passed],
+                semantic_status=result.get("semantic_review", {}).get("status"),
+            )
+            if code == 0 and checks and all(checks.values()):
+                entry["technical_status"] = "passed"
+            elif result.get("status") == "failed" or entry["failed_checks"]:
+                entry["technical_status"] = "failed"
+            else:
+                raise ValueError(f"Runner exited with code {code} or returned no checks")
+
+        except (OSError, ValueError, KeyError) as error:
+            entry["technical_status"] = "runner_error"
+            entry["error"] = str(error)
+            write_json(case_dir / "runner-error.json", entry)
+
+        save_summary()
+        print(f"[{number}/{len(entries)}] {case_id}: {entry['technical_status']}", flush=True)
+
+    print(f"SUMMARY: {batch_dir / 'summary.json'}")
+    print(f"COUNTS: {summary['counts']}")
+    return 0 if all(e["technical_status"] == "passed" for e in entries) else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description="План запуска сценариев NimbusDesk")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--run", action="store_true")
     parser.add_argument("--split", choices=["dev", "eval"], default="dev")
-    parser.add_argument("--case", dest="case_id", help="Показать один сценарий по ID")
+    parser.add_argument("--case", dest="case_ids", nargs="+", help="Один или несколько ID")
     args = parser.parse_args()
 
     cases = read_jsonl(f"cases_{args.split}.jsonl")
-    if args.case_id:
-        cases = [case for case in cases if case["case_id"] == args.case_id]
-        if not cases:
-            parser.error(f"Сценарий {args.case_id!r} не найден в наборе {args.split!r}")
+
+    if args.case_ids:
+        by_id = {case["case_id"]: case for case in cases}
+        missing = [case_id for case_id in args.case_ids if case_id not in by_id]
+        if missing:
+            parser.error(f"Unknown cases in {args.split}: {', '.join(missing)}")
+        if len(set(args.case_ids)) != len(args.case_ids):
+            parser.error("Duplicate case IDs in one batch")
+        cases = [by_id[case_id] for case_id in args.case_ids]
 
     if args.run:
-        if args.split != "dev" or not args.case_id:
-            parser.error("Live execution currently requires --split dev and one --case")
+        if args.split != "dev" or not args.case_ids:
+            parser.error("Live execution currently requires --split dev and explicit case IDs")
 
-        case = cases[0]
-        steps = case["steps"]
-        if not (
-            case["category"] == "rag"
-            and len(steps) == 1
-            and steps[0]["operation"] == "message"
-            and steps[0]["user_id"] == "alice"
-        ):
-            parser.error("This execution path currently supports single-message RAG cases for Alice")
+        for case in cases:
+            steps = case["steps"]
+            if not (
+                case["category"] == "rag"
+                and len(steps) == 1
+                and steps[0]["operation"] == "message"
+                and steps[0]["user_id"] == "alice"
+            ):
+                parser.error(f"Unsupported live scenario: {case['case_id']}")
 
-        command = ["bash", "tests/test_seed.sh", "--run-case", case["case_id"]]
-        if os.name == "nt":
-            command = ["wsl.exe", "-d", "Ubuntu", "--", *command]
-
-        run = subprocess.run(command, cwd=ROOT)
-        raise SystemExit(run.returncode)
+        if len(cases) == 1:
+            raise SystemExit(run_in_stand(cases[0]["case_id"]))
+        raise SystemExit(run_batch(cases, args.split))
 
     unknown = set()
     step_count = 0

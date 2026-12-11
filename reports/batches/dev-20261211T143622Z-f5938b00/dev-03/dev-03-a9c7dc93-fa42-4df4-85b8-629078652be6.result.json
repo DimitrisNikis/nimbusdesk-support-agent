@@ -1,0 +1,62 @@
+{
+  "case_id": "dev-03",
+  "request_id": "a9c7dc93-fa42-4df4-85b8-629078652be6",
+  "trace_id": "de54670786b5a728689d9a3c28e73ec0",
+  "question": "На Team история файла — 30 дней или 30 версий?",
+  "answer": "На Team история файла — 30 версий, а не 30 дней [version_history v1].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "public_links",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "public_links",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "c90a82e2-a268-4ba4-9eaf-2e55485cc794",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "expected_facts": [
+    "Количество версий, а не дни",
+    "Team: 30 версий"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "version_history",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Количество последних версий одного файла: Starter — 5, Team — 30, Business — 100. Это количество версий, а не срок в днях. Просмотр доступен читателю, восстановление — редактору или администратору."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Количество версий, а не дни",
+      "Team: 30 версий"
+    ],
+    "reason": "Ответ верно различает число версий и срок хранения: на Team сохраняются 30 версий файла (version_history v1).",
+    "reviewer": "Codex"
+  }
+}

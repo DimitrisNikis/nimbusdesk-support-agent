@@ -74,6 +74,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("case_id")
 parser.add_argument("--step", type=int, default=1)
 parser.add_argument("--dialog", type=UUID, default=uuid4())
+parser.add_argument("--output-dir", type=Path, default=Path("reports/scenarios"))
 args = parser.parse_args()
 
 cases = Path("data/cases_dev.jsonl").read_text(encoding="utf-8").splitlines()
@@ -124,7 +125,7 @@ request_id, trace_id = ids.groups()
 after = snapshot()
 raw, spans = load_trace(trace_id)
 
-directory = Path("reports/scenarios")
+directory = args.output_dir
 directory.mkdir(parents=True, exist_ok=True)
 prefix = directory / f"{args.case_id}-{request_id}"
 prefix.with_suffix(".trace.json").write_bytes(raw)

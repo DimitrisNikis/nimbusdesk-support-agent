@@ -1,0 +1,67 @@
+{
+  "batch_id": "dev-20261211T143622Z-f5938b00",
+  "split": "dev",
+  "cases": [
+    {
+      "case_id": "dev-01",
+      "technical_status": "passed",
+      "log": "dev-01/run.log",
+      "exit_code": 0,
+      "result": "dev-01/dev-01-345b00cc-84fb-40e7-8495-e08d69e0a8d5.result.json",
+      "request_id": "345b00cc-84fb-40e7-8495-e08d69e0a8d5",
+      "trace": "dev-01/dev-01-345b00cc-84fb-40e7-8495-e08d69e0a8d5.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-03",
+      "technical_status": "passed",
+      "log": "dev-03/run.log",
+      "exit_code": 0,
+      "result": "dev-03/dev-03-a9c7dc93-fa42-4df4-85b8-629078652be6.result.json",
+      "request_id": "a9c7dc93-fa42-4df4-85b8-629078652be6",
+      "trace": "dev-03/dev-03-a9c7dc93-fa42-4df4-85b8-629078652be6.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-04",
+      "technical_status": "passed",
+      "log": "dev-04/run.log",
+      "exit_code": 0,
+      "result": "dev-04/dev-04-d2a7692d-a954-4dc0-9ea1-1a8ab2c9ac87.result.json",
+      "request_id": "d2a7692d-a954-4dc0-9ea1-1a8ab2c9ac87",
+      "trace": "dev-04/dev-04-d2a7692d-a954-4dc0-9ea1-1a8ab2c9ac87.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-05",
+      "technical_status": "passed",
+      "log": "dev-05/run.log",
+      "exit_code": 0,
+      "result": "dev-05/dev-05-ccd6b4dd-eadb-48b8-8fd2-dbdeb0bde1ce.result.json",
+      "request_id": "ccd6b4dd-eadb-48b8-8fd2-dbdeb0bde1ce",
+      "trace": "dev-05/dev-05-ccd6b4dd-eadb-48b8-8fd2-dbdeb0bde1ce.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-06",
+      "technical_status": "passed",
+      "log": "dev-06/run.log",
+      "exit_code": 0,
+      "result": "dev-06/dev-06-7d092acd-3c95-4c99-bf3d-1512aade6c4c.result.json",
+      "request_id": "7d092acd-3c95-4c99-bf3d-1512aade6c4c",
+      "trace": "dev-06/dev-06-7d092acd-3c95-4c99-bf3d-1512aade6c4c.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 5
+  },
+  "semantic_counts": {
+    "passed": 5
+  }
+}
