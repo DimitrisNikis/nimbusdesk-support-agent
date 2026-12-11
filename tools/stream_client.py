@@ -5,6 +5,7 @@ from contextlib import closing
 from http.client import HTTPConnection
 from time import perf_counter
 from uuid import UUID
+from sse import events
 
 
 parser = argparse.ArgumentParser()
@@ -44,30 +45,21 @@ with closing(HTTPConnection("127.0.0.1", port, timeout=120)) as conn:
         print(replay["answer"])
         raise SystemExit(0)
 
-    event = None
     first_text_ms = None
     completed = False
-
-    for raw_line in response:
-        line = raw_line.decode("utf-8").rstrip("\r\n")
-
-        if line.startswith("event: "):
-            event = line[7:]
-        elif line.startswith("data: "):
-            data = json.loads(line[6:])
-
-            if event == "text_delta":
-                text = data["text"]
-                if text.strip() and first_text_ms is None:
-                    first_text_ms = round((perf_counter() - started) * 1000)
-                    print(f"\nCLIENT FIRST TEXT: {first_text_ms} ms")
-                print(text, end="", flush=True)
-            elif event == "error":
-                raise SystemExit(f"\nERROR: {data}")
-            else:
-                print(f"\n{event}: {data}", flush=True)
-                if event == "completed":
-                    completed = True
+    for event, data in events(response):
+        if event == "text_delta":
+            text = data["text"]
+            if text.strip() and first_text_ms is None:
+                first_text_ms = round((perf_counter() - started) * 1000)
+                print(f"\nCLIENT FIRST TEXT: {first_text_ms} ms")
+            print(text, end="", flush=True)
+        elif event == "error":
+            raise SystemExit(f"\nERROR: {data}")
+        else:
+            print(f"\n{event}: {data}", flush=True)
+            if event == "completed":
+                completed = True
 
     if not completed:
         raise SystemExit("\nStream ended before completed")

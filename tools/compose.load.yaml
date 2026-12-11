@@ -1,0 +1,4 @@
+volumes:
+  model_cache:
+    external: true
+    name: nimbusdesk-project_model_cache
