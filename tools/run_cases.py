@@ -131,8 +131,13 @@ def run_batch(cases, split):
             if result["case_id"] != case_id:
                 raise ValueError("Result case_id differs from the requested case")
 
-            request_id = result["request_id"]
-            trace_file = case_dir / f"{case_id}-{request_id}.trace.json"
+            request_id = result.get("request_id")
+            if request_id is None:
+                raise ValueError(result.get("error", "Missing request_id"))
+
+            trace_file = case_dir / result.get(
+                "trace", f"{case_id}-{request_id}.trace.json"
+            )
             if not trace_file.is_file():
                 raise ValueError("Missing trace for this request_id")
 
@@ -189,6 +194,20 @@ def main():
 
         for case in cases:
             steps = case["steps"]
+            
+            if case["category"] == "actions":
+                operations = [step["operation"] for step in steps]
+                if operations in (
+                    ["message"],
+                    ["message", "confirm_proposal"],
+                    ["message", "confirm_proposal", "repeat_confirmation"],
+                    ["message", "capture_proposal", "message", "confirm_proposal"],
+                ) and all(
+                    step["user_id"] == "alice" and step["session"] == "s1"
+                    for step in steps
+                ):
+                    continue
+                
             if case["category"] == "memory":
                 operations = [step["operation"] for step in steps]
                 if operations in (

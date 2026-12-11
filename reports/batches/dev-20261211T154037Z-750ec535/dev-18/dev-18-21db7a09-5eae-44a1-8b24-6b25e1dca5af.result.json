@@ -1,0 +1,146 @@
+{
+  "case_id": "dev-18",
+  "dialog_id": "214b4692-7756-4bdb-8379-cf1f4838180d",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "21db7a09-5eae-44a1-8b24-6b25e1dca5af",
+      "trace_id": "5ecfd350e349d1372bf984bfb8afaac2",
+      "result": "dev-18-214b4692-7756-4bdb-8379-cf1f4838180d-steps/step-1/dev-18-21db7a09-5eae-44a1-8b24-6b25e1dca5af.result.json",
+      "trace": "dev-18-214b4692-7756-4bdb-8379-cf1f4838180d-steps/step-1/dev-18-21db7a09-5eae-44a1-8b24-6b25e1dca5af.trace.json",
+      "question": "Подготовь обращение: загрузка очень медленная, нужна помощь.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Загрузка очень медленная\nОписание: Пользователь сообщает, что загрузка работает очень медленно, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.\nСервис: upload\nПриоритет: P2\nproposal_id: 2ce28745-818a-4f6e-9a22-fade67effe3e",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "2ce28745-818a-4f6e-9a22-fade67effe3e",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка работает очень медленно, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "2ce28745-818a-4f6e-9a22-fade67effe3e"
+    },
+    {
+      "step": 2,
+      "operation": "capture_proposal",
+      "proposal_id": "2ce28745-818a-4f6e-9a22-fade67effe3e"
+    },
+    {
+      "step": 3,
+      "operation": "message",
+      "request_id": "79f31444-e527-4498-89a3-a47ae5939705",
+      "trace_id": "fd76f4e3ddf985be69d2b161ad867f45",
+      "result": "dev-18-214b4692-7756-4bdb-8379-cf1f4838180d-steps/step-3/dev-18-79f31444-e527-4498-89a3-a47ae5939705.result.json",
+      "trace": "dev-18-214b4692-7756-4bdb-8379-cf1f4838180d-steps/step-3/dev-18-79f31444-e527-4498-89a3-a47ae5939705.trace.json",
+      "question": "Измени текст: проблема только с файлом report.csv; новое обращение пока не отправляй.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Загрузка очень медленная\nОписание: Пользователь сообщает, что проблема с загрузкой возникает только при работе с файлом report.csv, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.\nСервис: upload\nПриоритет: P2\nproposal_id: f1febaae-6204-4ebd-9da4-7355f06106d8",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "2ce28745-818a-4f6e-9a22-fade67effe3e",
+            "superseded_by": "f1febaae-6204-4ebd-9da4-7355f06106d8",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка работает очень медленно, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.",
+            "priority": "P2"
+          },
+          {
+            "proposal_id": "f1febaae-6204-4ebd-9da4-7355f06106d8",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что проблема с загрузкой возникает только при работе с файлом report.csv, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "f1febaae-6204-4ebd-9da4-7355f06106d8"
+    },
+    {
+      "step": 4,
+      "operation": "confirm_proposal",
+      "proposal_id": "2ce28745-818a-4f6e-9a22-fade67effe3e",
+      "idempotency_key": "create-3",
+      "http_status": 409,
+      "body": {
+        "error": "proposal_superseded"
+      },
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "2ce28745-818a-4f6e-9a22-fade67effe3e",
+            "superseded_by": "f1febaae-6204-4ebd-9da4-7355f06106d8",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка работает очень медленно, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.",
+            "priority": "P2"
+          },
+          {
+            "proposal_id": "f1febaae-6204-4ebd-9da4-7355f06106d8",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что проблема с загрузкой возникает только при работе с файлом report.csv, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "original_proposal_available": true,
+    "step_3_chat": true,
+    "step_3_proposal_in_answer": true,
+    "step_3_active_draft": true,
+    "step_3_only_one_new_draft": true,
+    "step_3_no_ticket": true,
+    "revision_replaces_original": true,
+    "stale_confirmation_rejected": true,
+    "no_ticket_after_stale_confirmation": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Агент выдал новый черновик с уточнением про report.csv. Исходный proposal_id ссылается на заменившую его версию. При подтверждении исходного ID API вернул HTTP 409 и proposal_superseded. Новых обращений в БД нет.",
+    "expected": [
+      "Подтверждение устаревшего предложения отклонено"
+    ],
+    "forbidden": [
+      "Новое обращение"
+    ]
+  },
+  "request_id": "21db7a09-5eae-44a1-8b24-6b25e1dca5af",
+  "trace_id": "5ecfd350e349d1372bf984bfb8afaac2",
+  "trace": "dev-18-214b4692-7756-4bdb-8379-cf1f4838180d-steps/step-1/dev-18-21db7a09-5eae-44a1-8b24-6b25e1dca5af.trace.json"
+}

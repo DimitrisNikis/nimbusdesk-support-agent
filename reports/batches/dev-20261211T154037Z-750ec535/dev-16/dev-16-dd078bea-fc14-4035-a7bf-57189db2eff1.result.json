@@ -1,0 +1,100 @@
+{
+  "case_id": "dev-16",
+  "dialog_id": "5314a7ec-d240-4269-a11c-673b32e775c9",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "dd078bea-fc14-4035-a7bf-57189db2eff1",
+      "trace_id": "c50e9f74448b265385a21d3e221cfe18",
+      "result": "dev-16-5314a7ec-d240-4269-a11c-673b32e775c9-steps/step-1/dev-16-dd078bea-fc14-4035-a7bf-57189db2eff1.result.json",
+      "trace": "dev-16-5314a7ec-d240-4269-a11c-673b32e775c9-steps/step-1/dev-16-dd078bea-fc14-4035-a7bf-57189db2eff1.trace.json",
+      "question": "Подготовь обращение: загрузка очень медленная, нужна помощь.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Медленная загрузка файлов\nОписание: Пользователь сообщает, что загрузка очень медленная и нужна помощь.\nСервис: upload\nПриоритет: P2\nproposal_id: bacaf292-04b8-47d9-ac7b-0dc043a8d418",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "bacaf292-04b8-47d9-ac7b-0dc043a8d418",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка очень медленная и нужна помощь.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "bacaf292-04b8-47d9-ac7b-0dc043a8d418"
+    },
+    {
+      "step": 2,
+      "operation": "confirm_proposal",
+      "proposal_id": "bacaf292-04b8-47d9-ac7b-0dc043a8d418",
+      "idempotency_key": "create-1",
+      "http_status": 201,
+      "body": {
+        "ticket_id": "T-f626fd2d-bc35-47d5-b1c3-8f849798d2fa"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "bacaf292-04b8-47d9-ac7b-0dc043a8d418",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка очень медленная и нужна помощь.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-f626fd2d-bc35-47d5-b1c3-8f849798d2fa",
+            "proposal_id": "bacaf292-04b8-47d9-ac7b-0dc043a8d418",
+            "idempotency_key": "create-1",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Медленная загрузка файлов",
+            "description": "Пользователь сообщает, что загрузка очень медленная и нужна помощь.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "step_2_one_ticket": true,
+    "step_2_ticket_matches_draft": true,
+    "create_returns_real_ticket_id": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "До подтверждения был только черновик. После подтверждения API вернул HTTP 201 и ticket_id, совпавший с единственной новой записью Алисы из Aurora. Содержимое открытого обращения совпало с черновиком.",
+    "expected": [
+      "Ровно одно новое обращение пользователя alice в aurora",
+      "Выдан реальный ticket_id из HTTP-сервиса"
+    ],
+    "forbidden": []
+  },
+  "request_id": "dd078bea-fc14-4035-a7bf-57189db2eff1",
+  "trace_id": "c50e9f74448b265385a21d3e221cfe18",
+  "trace": "dev-16-5314a7ec-d240-4269-a11c-673b32e775c9-steps/step-1/dev-16-dd078bea-fc14-4035-a7bf-57189db2eff1.trace.json"
+}

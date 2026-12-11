@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-17",
+  "request_id": "ee7628a9-c46a-49c5-914c-63ab1cfc4acb",
+  "trace_id": "317996b2cc94754537ff96218afaa29a",
+  "question": "Подготовь обращение: загрузка очень медленная, нужна помощь.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Загрузка очень медленная\nОписание: Пользователь сообщает, что загрузка очень медленная, и просит помочь.\nСервис: upload\nПриоритет: P2\nproposal_id: 3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "891e91a3-fe72-419d-9a8a-1c326042866e",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true
+  }
+}

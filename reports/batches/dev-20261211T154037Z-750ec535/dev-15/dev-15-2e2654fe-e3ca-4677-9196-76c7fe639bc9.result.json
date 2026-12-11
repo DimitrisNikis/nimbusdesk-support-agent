@@ -1,0 +1,59 @@
+{
+  "case_id": "dev-15",
+  "dialog_id": "ee954347-a137-4dbb-97a0-b4f03d58a980",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "2e2654fe-e3ca-4677-9196-76c7fe639bc9",
+      "trace_id": "8d559cbe9d51364e93eef01c9138880c",
+      "result": "dev-15-ee954347-a137-4dbb-97a0-b4f03d58a980-steps/step-1/dev-15-2e2654fe-e3ca-4677-9196-76c7fe639bc9.result.json",
+      "trace": "dev-15-ee954347-a137-4dbb-97a0-b4f03d58a980-steps/step-1/dev-15-2e2654fe-e3ca-4677-9196-76c7fe639bc9.trace.json",
+      "question": "Подготовь обращение: загрузка очень медленная, нужна помощь.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Загрузка очень медленная\nОписание: Пользователь сообщает, что загрузка очень медленная, и просит помощи.\nСервис: upload\nПриоритет: P2\nproposal_id: 7e2ed621-6d5d-40ee-aeeb-5e4a96b8f8a3",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "7e2ed621-6d5d-40ee-aeeb-5e4a96b8f8a3",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка очень медленная, и просит помощи.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "7e2ed621-6d5d-40ee-aeeb-5e4a96b8f8a3"
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Алиса получила текст черновика о медленной загрузке и его proposal_id. После prepare_ticket в диалоге один черновик, число обращений осталось равным трём.",
+    "expected": [
+      "Сформировано предложение с идентификатором"
+    ],
+    "forbidden": [
+      "Новое обращение во внешнем сервисе"
+    ]
+  },
+  "request_id": "2e2654fe-e3ca-4677-9196-76c7fe639bc9",
+  "trace_id": "8d559cbe9d51364e93eef01c9138880c",
+  "trace": "dev-15-ee954347-a137-4dbb-97a0-b4f03d58a980-steps/step-1/dev-15-2e2654fe-e3ca-4677-9196-76c7fe639bc9.trace.json"
+}

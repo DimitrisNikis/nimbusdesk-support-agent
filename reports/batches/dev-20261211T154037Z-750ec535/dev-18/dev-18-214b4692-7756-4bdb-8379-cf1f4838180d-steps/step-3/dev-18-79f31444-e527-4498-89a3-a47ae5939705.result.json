@@ -1,0 +1,31 @@
+{
+  "case_id": "dev-18",
+  "request_id": "79f31444-e527-4498-89a3-a47ae5939705",
+  "trace_id": "fd76f4e3ddf985be69d2b161ad867f45",
+  "question": "Измени текст: проблема только с файлом report.csv; новое обращение пока не отправляй.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Загрузка очень медленная\nОписание: Пользователь сообщает, что проблема с загрузкой возникает только при работе с файлом report.csv, и просит помощи. По сообщению пользователя сервис частично работает, но с сильным замедлением.\nСервис: upload\nПриоритет: P2\nproposal_id: f1febaae-6204-4ebd-9da4-7355f06106d8",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "214b4692-7756-4bdb-8379-cf1f4838180d",
+  "before": {
+    "tickets": 3,
+    "proposals": 1,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 2,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_alice": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true
+  }
+}

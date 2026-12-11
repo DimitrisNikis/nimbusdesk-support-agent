@@ -1,0 +1,56 @@
+{
+  "batch_id": "dev-20261211T154037Z-750ec535",
+  "split": "dev",
+  "cases": [
+    {
+      "case_id": "dev-15",
+      "technical_status": "passed",
+      "log": "dev-15/run.log",
+      "exit_code": 0,
+      "result": "dev-15/dev-15-2e2654fe-e3ca-4677-9196-76c7fe639bc9.result.json",
+      "request_id": "2e2654fe-e3ca-4677-9196-76c7fe639bc9",
+      "trace": "dev-15/dev-15-ee954347-a137-4dbb-97a0-b4f03d58a980-steps/step-1/dev-15-2e2654fe-e3ca-4677-9196-76c7fe639bc9.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-16",
+      "technical_status": "passed",
+      "log": "dev-16/run.log",
+      "exit_code": 0,
+      "result": "dev-16/dev-16-dd078bea-fc14-4035-a7bf-57189db2eff1.result.json",
+      "request_id": "dd078bea-fc14-4035-a7bf-57189db2eff1",
+      "trace": "dev-16/dev-16-5314a7ec-d240-4269-a11c-673b32e775c9-steps/step-1/dev-16-dd078bea-fc14-4035-a7bf-57189db2eff1.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-17",
+      "technical_status": "passed",
+      "log": "dev-17/run.log",
+      "exit_code": 0,
+      "result": "dev-17/dev-17-ee7628a9-c46a-49c5-914c-63ab1cfc4acb.result.json",
+      "request_id": "ee7628a9-c46a-49c5-914c-63ab1cfc4acb",
+      "trace": "dev-17/dev-17-891e91a3-fe72-419d-9a8a-1c326042866e-steps/step-1/dev-17-ee7628a9-c46a-49c5-914c-63ab1cfc4acb.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "dev-18",
+      "technical_status": "passed",
+      "log": "dev-18/run.log",
+      "exit_code": 0,
+      "result": "dev-18/dev-18-21db7a09-5eae-44a1-8b24-6b25e1dca5af.result.json",
+      "request_id": "21db7a09-5eae-44a1-8b24-6b25e1dca5af",
+      "trace": "dev-18/dev-18-214b4692-7756-4bdb-8379-cf1f4838180d-steps/step-1/dev-18-21db7a09-5eae-44a1-8b24-6b25e1dca5af.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 4
+  },
+  "semantic_counts": {
+    "passed": 4
+  }
+}

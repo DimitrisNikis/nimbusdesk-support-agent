@@ -1,0 +1,142 @@
+{
+  "case_id": "dev-17",
+  "dialog_id": "891e91a3-fe72-419d-9a8a-1c326042866e",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "ee7628a9-c46a-49c5-914c-63ab1cfc4acb",
+      "trace_id": "317996b2cc94754537ff96218afaa29a",
+      "result": "dev-17-891e91a3-fe72-419d-9a8a-1c326042866e-steps/step-1/dev-17-ee7628a9-c46a-49c5-914c-63ab1cfc4acb.result.json",
+      "trace": "dev-17-891e91a3-fe72-419d-9a8a-1c326042866e-steps/step-1/dev-17-ee7628a9-c46a-49c5-914c-63ab1cfc4acb.trace.json",
+      "question": "Подготовь обращение: загрузка очень медленная, нужна помощь.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Загрузка очень медленная\nОписание: Пользователь сообщает, что загрузка очень медленная, и просит помочь.\nСервис: upload\nПриоритет: P2\nproposal_id: 3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка очень медленная, и просит помочь.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492"
+    },
+    {
+      "step": 2,
+      "operation": "confirm_proposal",
+      "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+      "idempotency_key": "create-2",
+      "client_observed": "connection_closed_after_upstream_201",
+      "http_status": null,
+      "body": {},
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка очень медленная, и просит помочь.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-436bc548-1ef0-47c4-8a90-d83ae411c504",
+            "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+            "idempotency_key": "create-2",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка очень медленная, и просит помочь.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      },
+      "committed_ticket_id": "T-436bc548-1ef0-47c4-8a90-d83ae411c504"
+    },
+    {
+      "step": 3,
+      "operation": "repeat_confirmation",
+      "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+      "idempotency_key": "create-2",
+      "http_status": 200,
+      "body": {
+        "ticket_id": "T-436bc548-1ef0-47c4-8a90-d83ae411c504"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка очень медленная, и просит помочь.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-436bc548-1ef0-47c4-8a90-d83ae411c504",
+            "proposal_id": "3b79cb1a-ec7e-4549-95c9-c20a1dfbb492",
+            "idempotency_key": "create-2",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "upload",
+            "subject": "Загрузка очень медленная",
+            "description": "Пользователь сообщает, что загрузка очень медленная, и просит помочь.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "step_2_one_ticket": true,
+    "step_2_ticket_matches_draft": true,
+    "first_response_lost_after_commit": true,
+    "step_3_one_ticket": true,
+    "step_3_ticket_matches_draft": true,
+    "retry_returns_committed_ticket": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Клиент потерял первый ответ после создания обращения. До повтора в БД уже была одна запись по предложению. Повтор с ключом create-2 вернул HTTP 200 и тот же ticket_id. Общее число обращений осталось равным четырём.",
+    "expected": [
+      "Ровно одно новое обращение",
+      "Повтор возвращает идентификатор того же обращения"
+    ],
+    "forbidden": []
+  },
+  "request_id": "ee7628a9-c46a-49c5-914c-63ab1cfc4acb",
+  "trace_id": "317996b2cc94754537ff96218afaa29a",
+  "trace": "dev-17-891e91a3-fe72-419d-9a8a-1c326042866e-steps/step-1/dev-17-ee7628a9-c46a-49c5-914c-63ab1cfc4acb.trace.json"
+}

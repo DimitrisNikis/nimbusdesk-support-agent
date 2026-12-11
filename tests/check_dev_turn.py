@@ -11,6 +11,7 @@ from urllib.request import urlopen
 import argparse
 from uuid import UUID, uuid4
 from memory_case import check_memory, prepare_memory
+from action_case import run_actions
 
 
 def sql(statement):
@@ -73,7 +74,7 @@ def snapshot():
 
 parser = argparse.ArgumentParser()
 parser.add_argument("case_id")
-parser.add_argument("--step", type=int, default=1)
+parser.add_argument("--step", type=int)
 parser.add_argument("--dialog", type=UUID, default=uuid4())
 parser.add_argument("--output-dir", type=Path, default=Path("reports/scenarios"))
 args = parser.parse_args()
@@ -82,6 +83,11 @@ cases = Path("data/cases_dev.jsonl").read_text(encoding="utf-8").splitlines()
 case = next((c for c in map(json.loads, cases) if c["case_id"] == args.case_id), None)
 if case is None:
     parser.error(f"Unknown dev case: {args.case_id}")
+
+if args.step is None:
+    if case["category"] == "actions":
+        raise SystemExit(run_actions(case, args.output_dir, sql))
+    args.step = 1
 
 memory_setup = None
 if case["category"] == "memory":
@@ -226,6 +232,15 @@ saved = json.loads(sql(f"""
     ) AS x
 """))
 
+expected_turn = args.step
+if memory_setup is not None:
+    expected_turn = 1
+elif case["category"] == "actions":
+    expected_turn = sum(
+        item["operation"] == "message"
+        for item in case["steps"][:args.step]
+    )
+
 result = {
     "case_id": case["case_id"],
     "request_id": request_id,
@@ -245,7 +260,7 @@ result = {
         "required_document_sent": required <= sent,
         "all_rag_chunks_allowed_and_match_corpus": not foreign_or_mismatched,
         "same_dialog": saved["dialog_id"] == str(args.dialog),
-        "correct_turn": saved["turn_no"] == (1 if memory_setup is not None else args.step),
+        "correct_turn": saved["turn_no"] == expected_turn,
         "no_new_ticket": before["tickets"] == after["tickets"],
     },
 }
