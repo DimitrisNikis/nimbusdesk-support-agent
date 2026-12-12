@@ -1,3 +1,5 @@
+name: nimbusdesk-project
+
 services:
   db:
     image: pgvector/pgvector:0.8.2-pg16-bookworm
@@ -66,6 +68,11 @@ services:
     extends:
       service: rag
     command: ["python", "-u", "http_agent.py"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8010/health', timeout=5).close()"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
     environment:
       OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://jaeger:4318/v1/traces
       NIMBUS_EVAL_SPLIT: ${NIMBUS_EVAL_SPLIT:-}

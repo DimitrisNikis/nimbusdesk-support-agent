@@ -11,9 +11,6 @@ export COMPOSE_FILE="${COMPOSE_FILE:-compose.yaml}:tools/compose.load.yaml"
 docker volume create nimbusdesk-project_model_cache > /dev/null
 trap 'docker compose --profile "*" down --volumes' EXIT
 
-make up seed
-docker compose build rag agent
-docker compose run --rm --no-deps -T rag python index_embeddings.py
-docker compose up -d --wait jaeger agent
+make up
 address=$(docker compose port agent 8010)
 python3 -B tools/run_load.py --config "$AGENT_CONFIG" --port "${address##*:}" --levels "$@"

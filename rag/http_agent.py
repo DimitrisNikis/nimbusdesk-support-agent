@@ -5,6 +5,7 @@ from threading import BoundedSemaphore
 from time import perf_counter, time_ns
 from uuid import UUID, uuid4
 
+import psycopg
 from history import (
     connect_history,
     finish_request,
@@ -44,6 +45,18 @@ class AgentHandler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+    def do_GET(self):
+        if self.path != "/health":
+            self.send_error(404)
+            return
+        try:
+            with connect_history() as db:
+                db.execute("SELECT 1 FROM agent.requests LIMIT 0")
+        except psycopg.Error:
+            self.send_json(503, {"status": "unavailable", "database": "unavailable"})
+            return
+        self.send_json(200, {"status": "ok", "database": "ok"})
 
     def do_POST(self):
         with ExitStack() as cleanup:

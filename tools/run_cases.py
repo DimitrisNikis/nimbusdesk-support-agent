@@ -291,7 +291,11 @@ def main():
         choices=["baseline", "candidate", "routing-v1", "policy-v1", "policy-v2"],
         default="baseline",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--all", action="store_true", help="Все сценарии выбранного набора"
+    )
+    selection.add_argument(
         "--case", dest="case_ids", nargs="+", help="Один или несколько ID"
     )
     args = parser.parse_args()
@@ -308,8 +312,8 @@ def main():
         cases = [by_id[case_id] for case_id in args.case_ids]
 
     if args.run:
-        if not args.case_ids:
-            parser.error("Live execution requires explicit case IDs")
+        if not (args.case_ids or args.all):
+            parser.error("Live execution requires --case or --all")
 
         try:
             validate_live_cases(cases, args.split)

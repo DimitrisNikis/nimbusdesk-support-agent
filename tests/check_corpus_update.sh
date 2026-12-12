@@ -33,7 +33,7 @@ visible_upload_limit() {
     "
 }
 
-make up seed
+make up-core seed
 docker compose build rag
 docker compose run --rm -T rag python index_embeddings.py
 

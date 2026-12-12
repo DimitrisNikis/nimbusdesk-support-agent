@@ -13,7 +13,7 @@ db_sql() {
         -U postgres -d nimbusdesk "$@"
 }
 
-make up
+make up-core
 make seed
 
 if [[ "${1:-}" == "--dev-21" || "${1:-}" == "--dev-22" || "${1:-}" == "--dev-23" || "${1:-}" == "--run-case" ]]; then
@@ -234,7 +234,7 @@ INSERT INTO nimbus.tickets (
 SQL
 
 make down
-make up
+make up-core
 make seed
 
 actual=$(db_sql -Atc "
