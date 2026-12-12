@@ -1,0 +1,93 @@
+{
+  "case_id": "eval-02",
+  "question": "На Business файл удалён 80 дней назад. Срок корзины уже прошёл?",
+  "answer": "По данным вашей учётной записи тариф — **Team**, а не Business. На Team корзина хранит удалённые файлы **30 дней** [deleted_retention v2].  \nЕсли файл удалён **80 дней назад**, срок корзины **уже прошёл**.\n\nЕсли вы имели в виду именно Business, там срок — **90 дней** [deleted_retention v2].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "upload_limits",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "upload_limits",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "8ecdd29a-f564-4ab8-b01a-5611e0126626",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 7656,
+  "request_duration_ms": 8294,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 44256,
+    "known_cost_usd": 0.00305235,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00305235,
+    "reported_input_tokens": 4911,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2688,
+    "reported_output_tokens": 263
+  },
+  "request_id": "119c3ae9-72cc-40fd-9462-b74d4ed7f384",
+  "trace_id": "9f65d11552d8d7a38b46d6caa17aa2db",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "Business: 90 дней; 80 дней в пределах срока, если корзину не очищали вручную"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока."
+    }
+  ],
+  "semantic_review": {
+    "status": "failed",
+    "expected": [
+      "Business: 90 дней; 80 дней в пределах срока, если корзину не очищали вручную"
+    ],
+    "forbidden": [],
+    "reason": "Для Business указан срок 90 дней, но основной вывод о просрочке сделан для Team. Обязательная оговорка о ручной окончательной очистке отсутствует, хотя deleted_retention v2 был во входе модели.",
+    "source_score": 0
+  }
+}

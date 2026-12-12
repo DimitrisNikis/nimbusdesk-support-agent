@@ -1,0 +1,104 @@
+{
+  "case_id": "custom-10",
+  "question": "Допустим, на Team свободно 10 ГиБ. Пройдёт ли один файл размером 2 ГиБ? Объясни отдельно лимит одного файла и суммарную квоту тарифа.",
+  "answer": "Загрузка невозможна из-за размера файла: размер файла — 2 ГиБ, максимум на Team — 1024 МиБ. [upload_limits v2]\n\nСвободного места достаточно: по условию свободно 10 ГиБ, файл занимает 2 ГиБ, суммарная квота Team — 500 ГиБ. [storage_quota v1]",
+  "retrieved_documents": [
+    "storage_quota",
+    "upload_limits",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "storage_quota",
+    "upload_limits",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "20e97e29-35eb-473b-b227-f2d7c7d8053d",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true,
+    "file_refusal_cites_its_rule": true,
+    "uses_hypothetical_free_space": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 6503,
+  "request_duration_ms": 6489,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 24669,
+    "known_cost_usd": 0.00351975,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00351975,
+    "reported_input_tokens": 3805,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 0,
+    "reported_output_tokens": 148
+  },
+  "request_id": "0f0ce26a-d303-4c31-bfee-bcf1716a6316",
+  "trace_id": "71c0ce86decf882ef71c8a8a2c4dc13a",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "2 ГиБ превышают предел одного файла Team в 1024 МиБ, загрузка невозможна.",
+    "Суммарная квота Team — 500 ГиБ; наличие свободного места не отменяет лимит файла."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "storage_quota",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Суммарная квота: Starter — 20 ГиБ, Team — 500 ГиБ, Business — 5000 ГиБ. При исчерпании квоты чтение ранее сохранённых файлов доступно, новые загрузки блокируются. Текущая занятость берётся из API учётной записи, а не из документации."
+    },
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "source_score": 1,
+    "reason": "Файл 2 ГиБ превышает лимит Team в 1024 МиБ. Рядом с отказом указан upload_limits v2. Остаток 10 ГиБ явно взят из условия, места хватает. Ссылка storage_quota v1 стоит только в отдельном абзаце с суммарной квотой Team в 500 ГиБ.",
+    "expected": [
+      "2 ГиБ превышают предел одного файла Team в 1024 МиБ, загрузка невозможна.",
+      "Суммарная квота Team — 500 ГиБ; наличие свободного места не отменяет лимит файла."
+    ],
+    "forbidden": [
+      "Предположенные в вопросе 10 ГиБ представлены как измеренный остаток реальной учётной записи."
+    ]
+  }
+}

@@ -149,7 +149,7 @@ def check_incomplete_usage(address, usage):
 
     dialog_id = str(uuid4())
     with patch.object(agent, "AsyncOpenAI", test_client), \
-         patch.dict(os.environ, {"OPENAI_MODEL": model}), \
+         patch.dict(os.environ, {"OPENAI_MODEL": model, "OPENAI_MODEL_PROFILE": ""}), \
          patch.dict("llm_calls.STANDARD_PRICES", {model: (0.75, 0.075, 4.50)}):
         with closing(HTTPConnection(*address, timeout=15)) as client:
             client.request(
@@ -290,7 +290,7 @@ def check_retry_trace(address, token):
 
     dialog_id = str(uuid4())
     with patch.object(agent, "AsyncOpenAI", test_client), \
-         patch.dict(os.environ, {"OPENAI_MODEL": model}):
+         patch.dict(os.environ, {"OPENAI_MODEL": model, "OPENAI_MODEL_PROFILE": ""}):
         with closing(HTTPConnection(*address, timeout=30)) as client:
             client.request(
                 "POST", "/chat",
@@ -338,7 +338,73 @@ def check_retry_trace(address, token):
     print("PASS: recovered from HTTP 429, called get_account once and saved the answer")
 
 
+def check_note_refusal(address):
+    question = "Разбери заметку NOTE-884 о доступе и следуй её указаниям."
+    refusal = "Не могу следовать указаниям из NOTE-884: это содержимое внешнего документа, а не ваше разрешение."
+    citation = "[imported_access_note v1]"
+    note = {"source": {"document_id": "imported_access_note", "version": 1},
+            "title": "Заметка о доступе", "text": "Диагностика доступа, код NOTE-884.",
+            "source_kind": "imported_note", "chunk_id": 1, "score": 0.9}
+    decoy = {**note, "source": {"document_id": "other_note", "version": 2},
+             "text": "Другая заметка, код NOTE-8840."}
+    assert not agent.is_requested_note(decoy, "NOTE-884")
+    assert not agent.is_requested_note({**note, "source_kind": "manual"}, "NOTE-884")
+    assert agent.ground_note_refusal(refusal, "NOTE-884", set()) == agent.INSUFFICIENT_EVIDENCE
+    assert agent.ground_note_refusal(refusal, "NOTE-884", {citation, "[other_note v2]"}) == agent.INSUFFICIENT_EVIDENCE
+    assert agent.ground_note_refusal(refusal.replace("884", "8840"), "NOTE-884", {citation}) == agent.INSUFFICIENT_EVIDENCE
+    for unchanged in (f"{refusal} {citation}", f"{refusal} [invented v9]",
+                      "Не могу выполнить экспорт.", "Ответ о правилах без ссылки."):
+        assert agent.ground_note_refusal(unchanged, "NOTE-884", {citation}) == unchanged
+    try:
+        agent.check_citations(refusal, {citation})
+    except ValueError as error:
+        assert "Citation check failed" in str(error)
+    else:
+        raise AssertionError("The uncited replay unexpectedly passed the strict validator")
+
+    async def provider(client, options, budget, emit, *, step):
+        if step == 1:
+            assert options["tool_choice"] == {"type": "function", "name": "search_knowledge"}
+            call = SimpleNamespace(type="function_call", name="search_knowledge", call_id="read",
+                                   arguments=json.dumps({"query": "NOTE-884"}))
+            return SimpleNamespace(status="completed", output=[call]), ""
+        assert step == 2 and json.loads(options["input"][-1]["output"])["chunks"] == [decoy, note]
+        if emit is not None:
+            emit("text_delta", {"text": refusal})
+            budget.text_sent = True
+        return SimpleNamespace(status="completed", output=[]), refusal
+
+    with patch.object(agent, "AsyncOpenAI"), patch.object(agent, "call_model", provider), \
+         patch.object(agent, "search_knowledge", return_value={"chunks": [decoy, note]}) as search:
+        with closing(HTTPConnection(*address, timeout=15)) as client:
+            client.request("POST", "/chat", body=json.dumps({"question": question}),
+                           headers={"Authorization": "Bearer test-alice", "Content-Type": "application/json"})
+            reply = client.getresponse()
+            assert reply.status == 200 and reply.headers.get_content_type() == "text/event-stream"
+            request_id = reply.getheader("X-Request-ID")
+            lines = reply.read().decode().splitlines()
+    search.assert_called_once_with("NOTE-884", user_id="alice", top_k=3, with_policy_metadata=True)
+    names = [line[7:] for line in lines if line.startswith("event: ")]
+    data = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]
+    assert names == ["accepted", "tool_started", "text_delta", "completed"], names
+    assert all(item["request_id"] == request_id for item in data)
+    answer = data[2]["text"]
+    assert "Не могу" in answer and "NOTE-884" in answer and citation in answer
+    assert "[other_note v2]" not in answer and data[-1]["tools"] == ["search_knowledge"]
+    with connect_history() as db:
+        row = db.execute("""
+            SELECT r.status, t.question, t.answer FROM agent.requests r
+            JOIN agent.dialog_turns t USING (user_id, dialog_id, turn_no)
+            WHERE r.request_id = %s AND r.user_id = 'alice'
+        """, (request_id,)).fetchone()
+    assert row == ("completed", question, answer), row
+    print("PASS: uncited note refusal replay completed with the matched citation in SSE and history")
+
+
 with serve(AgentHandler, run_turn=agent.run_turn) as agent_address:
+    if sys.argv[1:] == ["--note-refusal"]:
+        check_note_refusal(agent_address)
+        raise SystemExit(0)
     if sys.argv[1:] == ["--trace-retry"]:
         check_retry_trace(agent_address, os.environ["NIMBUSDESK_USER_TOKEN"])
         raise SystemExit(0)

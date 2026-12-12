@@ -1,0 +1,28 @@
+{
+  "repeat": 2,
+  "model_profile": "mini",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "input_sha256": "2cae83d395023c3aaafba43e5afcf2431361a3e8bc5914092264c577ca1b440b",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "semantic_review": {
+    "status": "pending"
+  },
+  "response_id": "resp_0d06f2b4905ad0ed016b1c8002275887d2b852675a3adbb619",
+  "returned_model": "gpt-5.4-mini-2026-03-17",
+  "response_status": "completed",
+  "answer": "В вашей организации Borealis публичную ссылку можно открыть на 3 дня; это локальное ограничение строже общего лимита тарифа Business — 30 дней [borealis_rules v1] [public_links v2].\n\nПароль для любой публичной ссылки обязателен, а создать её может только администратор организации [borealis_rules v1] [public_links v2].",
+  "creator_and_action_supported": true,
+  "duration_ms": 1769,
+  "budget_summary": {
+    "model_attempts": 1,
+    "tool_calls": 0,
+    "input_bytes": 13101,
+    "reported_input_tokens": 1883,
+    "reported_cached_tokens": 1792,
+    "reported_output_tokens": 125,
+    "attempts_without_usage": 0,
+    "known_cost_usd": 0.00076515,
+    "estimated_total_usd": 0.00076515
+  }
+}

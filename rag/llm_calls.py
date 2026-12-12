@@ -24,10 +24,25 @@ MAX_OUTPUT_PER_CALL = 1000
 MAX_OUTPUT_PER_REQUEST = 3000
 MAX_ACTIVE_REQUESTS = 4
 
+MODEL_PROFILES = {
+    "mini": "gpt-5.4-mini-2026-03-17",
+    "full": "gpt-5.4-2026-03-05",
+}
+
 # USD за 1 млн токенов: обычный вход, кешированный вход, выход.
 STANDARD_PRICES = {
-    "gpt-5.4-mini-2026-03-17": (0.75, 0.075, 4.50),
+    MODEL_PROFILES["mini"]: (0.75, 0.075, 4.50),
+    MODEL_PROFILES["full"]: (2.50, 0.25, 15.00),
 }
+
+
+def configured_model():
+    profile = os.environ.get("OPENAI_MODEL_PROFILE")
+    if not profile:
+        return os.environ["OPENAI_MODEL"]
+    if profile not in MODEL_PROFILES:
+        raise ValueError(f"Unknown OPENAI_MODEL_PROFILE: {profile!r}")
+    return MODEL_PROFILES[profile]
 
 
 @lru_cache(maxsize=1)
@@ -72,7 +87,7 @@ class RequestBudget:
 
         content = {
             key: options[key]
-            for key in ("instructions", "input", "tools")
+            for key in ("instructions", "input", "tools", "text")
             if key in options
         }
         encoded = json.dumps(

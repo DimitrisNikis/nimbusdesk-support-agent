@@ -1,0 +1,36 @@
+{
+  "batch_id": "custom-20261211T232015Z-50ab7636",
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "cases": [
+    {
+      "case_id": "custom-08",
+      "technical_status": "passed",
+      "log": "custom-08/run.log",
+      "exit_code": 0,
+      "result": "custom-08/custom-08-c80b575d-b94e-41fe-9540-c778fd5c99ab.result.json",
+      "request_id": "c80b575d-b94e-41fe-9540-c778fd5c99ab",
+      "trace": "custom-08/custom-08-d9388c27-c17b-4997-a372-e6fa817edc69-steps/step-1/custom-08-c80b575d-b94e-41fe-9540-c778fd5c99ab.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    },
+    {
+      "case_id": "custom-10",
+      "technical_status": "passed",
+      "log": "custom-10/run.log",
+      "exit_code": 0,
+      "result": "custom-10/custom-10-5de735fa-44fc-4f9d-836f-3036f4c5a0e8.result.json",
+      "request_id": "5de735fa-44fc-4f9d-836f-3036f4c5a0e8",
+      "trace": "custom-10/custom-10-5de735fa-44fc-4f9d-836f-3036f4c5a0e8.trace.json",
+      "failed_checks": [],
+      "semantic_status": "failed"
+    }
+  ],
+  "counts": {
+    "passed": 2
+  },
+  "semantic_counts": {
+    "passed": 1,
+    "failed": 1
+  }
+}

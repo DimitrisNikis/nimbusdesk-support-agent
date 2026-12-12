@@ -1,4 +1,5 @@
 import asyncio
+import os
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -16,6 +17,20 @@ def expect_limit(code, operation):
 
 
 model = "gpt-5.4-mini-2026-03-17"
+with patch.dict(os.environ, {"OPENAI_MODEL": "test-provider", "OPENAI_MODEL_PROFILE": ""}):
+    assert llm_calls.configured_model() == "test-provider"
+    for profile, snapshot in llm_calls.MODEL_PROFILES.items():
+        os.environ["OPENAI_MODEL_PROFILE"] = profile
+        assert llm_calls.configured_model() == snapshot
+        assert snapshot in llm_calls.STANDARD_PRICES
+    os.environ["OPENAI_MODEL_PROFILE"] = "missing"
+    try:
+        llm_calls.configured_model()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Unknown model profile was accepted")
+
 options = {"model": model, "input": "hello", "max_output_tokens": 1000}
 
 budget = RequestBudget()

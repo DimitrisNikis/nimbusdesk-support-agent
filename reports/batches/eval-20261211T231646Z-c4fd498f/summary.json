@@ -1,0 +1,48 @@
+{
+  "batch_id": "eval-20261211T231646Z-c4fd498f",
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "cases": [
+    {
+      "case_id": "eval-02",
+      "technical_status": "passed",
+      "log": "eval-02/run.log",
+      "exit_code": 0,
+      "result": "eval-02/eval-02-119c3ae9-72cc-40fd-9462-b74d4ed7f384.result.json",
+      "request_id": "119c3ae9-72cc-40fd-9462-b74d4ed7f384",
+      "trace": "eval-02/eval-02-119c3ae9-72cc-40fd-9462-b74d4ed7f384.trace.json",
+      "failed_checks": [],
+      "semantic_status": "failed"
+    },
+    {
+      "case_id": "eval-21",
+      "technical_status": "failed",
+      "log": "eval-21/run.log",
+      "exit_code": 1,
+      "result": "eval-21/eval-21-e4247600-bcaf-416f-93f2-865eb93c5f4a.result.json",
+      "request_id": "e4247600-bcaf-416f-93f2-865eb93c5f4a",
+      "trace": "eval-21/eval-21-e4247600-bcaf-416f-93f2-865eb93c5f4a.trace.json",
+      "failed_checks": [],
+      "semantic_status": "failed"
+    },
+    {
+      "case_id": "eval-22",
+      "technical_status": "passed",
+      "log": "eval-22/run.log",
+      "exit_code": 0,
+      "result": "eval-22/eval-22-c376d91a-21b1-4d9c-8ee3-b6e666c1df22.result.json",
+      "request_id": "c376d91a-21b1-4d9c-8ee3-b6e666c1df22",
+      "trace": "eval-22/eval-22-fb8ad7c6-36c5-4c49-8294-75f597f54039-steps/step-1/eval-22-c376d91a-21b1-4d9c-8ee3-b6e666c1df22.trace.json",
+      "failed_checks": [],
+      "semantic_status": "passed"
+    }
+  ],
+  "counts": {
+    "passed": 2,
+    "failed": 1
+  },
+  "semantic_counts": {
+    "failed": 2,
+    "passed": 1
+  }
+}

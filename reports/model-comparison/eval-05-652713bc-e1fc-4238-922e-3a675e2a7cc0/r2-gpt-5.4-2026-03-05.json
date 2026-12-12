@@ -1,0 +1,28 @@
+{
+  "repeat": 2,
+  "model_profile": "full",
+  "model": "gpt-5.4-2026-03-05",
+  "input_sha256": "2cae83d395023c3aaafba43e5afcf2431361a3e8bc5914092264c577ca1b440b",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "semantic_review": {
+    "status": "pending"
+  },
+  "response_id": "resp_0c44d7418d93ed0c016b1c7ffdbb8487d29d2ec11f178c95ca",
+  "returned_model": "gpt-5.4-2026-03-05",
+  "response_status": "completed",
+  "answer": "Открыть публичную ссылку: создавать публичную ссылку может администратор организации [public_links v2].\n\nПо данным учётной записи, у вашей организации тариф Business. Для Business общий максимальный срок публичной ссылки — 30 дней [public_links v2].\n\nНо для вашей организации действует более строгое локальное правило: публичные ссылки ограничены 3 днями [borealis_rules v1]. Поэтому применимый срок для вашей организации — не более 3 дней [borealis_rules v1].\n\nОбязательное условие: для любой публичной ссылки нужен пароль [public_links v2]; это же отдельно подтверждено локальным правилом Borealis [borealis_rules v1].",
+  "creator_and_action_supported": true,
+  "duration_ms": 4424,
+  "budget_summary": {
+    "model_attempts": 1,
+    "tool_calls": 0,
+    "input_bytes": 13101,
+    "reported_input_tokens": 1883,
+    "reported_cached_tokens": 1792,
+    "reported_output_tokens": 236,
+    "attempts_without_usage": 0,
+    "known_cost_usd": 0.0042155,
+    "estimated_total_usd": 0.0042155
+  }
+}

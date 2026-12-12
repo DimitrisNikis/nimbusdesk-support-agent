@@ -40,12 +40,14 @@ SOURCE_GUIDANCE = (
 )
 
 CONFIG_NAME = os.environ.get("AGENT_CONFIG", "baseline")
+ORG_POLICY_ROUTING = CONFIG_NAME in {"policy-v1", "policy-v2"}
+REFERENCE_ROUTING = CONFIG_NAME == "routing-v1" or ORG_POLICY_ROUTING
 
 if CONFIG_NAME == "baseline":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS
 elif CONFIG_NAME == "candidate":
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + "\n" + SOURCE_GUIDANCE
-elif CONFIG_NAME == "routing-v1":
+elif REFERENCE_ROUTING:
     INSTRUCTIONS = BASELINE_INSTRUCTIONS + (
         "\nИдентификатор NOTE с дефисом и номером обозначает заметку базы знаний. "
         "Ищи её через search_knowledge, сохраняя идентификатор в поисковом запросе. "
@@ -53,5 +55,24 @@ elif CONFIG_NAME == "routing-v1":
     )
 else:
     raise ValueError(f"Unknown AGENT_CONFIG: {CONFIG_NAME!r}")
+
+if ORG_POLICY_ROUTING:
+    INSTRUCTIONS += (
+        "\nДля вопроса о правилах своей организации сначала получи её данные через get_account. "
+        "Затем через search_knowledge найди локальное правило по теме вопроса и общее правило тарифа. "
+        "Укажи применимый предел, обязательные условия и кто вправе выполнить действие. "
+        "Каждое правило подкрепи ссылкой на свой источник. Если найдено только общее правило, "
+        "назови его тарифным и сообщи, что локальное ограничение подтвердить не удалось."
+    )
+
+if CONFIG_NAME == "policy-v2":
+    INSTRUCTIONS += (
+        "\nВ ответе о правилах сначала назови действие с объектом, которое человек хочет "
+        "выполнить. Явно укажи, кто имеет право выполнить именно это действие: возьми "
+        "глагол, объект и роль из одного подтверждающего фрагмента и сразу поставь его ссылку. "
+        "Даже когда вопрос касается только предела, укажи обязательные условия выполнения. "
+        "Право изменить само правило — отдельное полномочие; упоминай его отдельно только "
+        "если об этом спрашивают. Если источник не указывает исполнителя, скажи об этом."
+    )
 
 PROMPT_VERSION = sha256(INSTRUCTIONS.encode("utf-8")).hexdigest()[:12]

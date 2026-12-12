@@ -1,0 +1,50 @@
+{
+  "source_request_id": "9ee5c252-59bc-4df9-86ae-eaa4f2ec2204",
+  "fixed_inputs": [
+    {
+      "role": "user",
+      "content": "На какой срок наша организация может открыть публичную ссылку?"
+    },
+    {
+      "type": "function_call",
+      "name": "get_account",
+      "call_id": "fixed_get_account",
+      "arguments": "{}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "fixed_get_account",
+      "output": "{\"tenant_id\": \"borealis\", \"name\": \"Borealis\", \"plan\": \"Business\", \"region\": \"us\", \"storage_used_gib\": 1200, \"storage_limit_gib\": 5000}"
+    },
+    {
+      "type": "function_call",
+      "name": "search_knowledge",
+      "call_id": "fixed_search_knowledge",
+      "arguments": "{\"query\": \"На какой срок наша организация может открыть публичную ссылку? Локальные правила организации Borealis. Общие правила тарифа Business.\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "fixed_search_knowledge",
+      "output": "{\"chunks\": [{\"source\": {\"document_id\": \"borealis_rules\", \"version\": 1}, \"chunk_id\": 1, \"title\": \"Правило организации Borealis\", \"text\": \"Организация Borealis ограничила публичные ссылки тремя днями. Это более строгое правило, чем лимит Business. Пароль обязателен. Изменить локальное правило может администратор Borealis.\", \"score\": 0.9092357212760631}, {\"source\": {\"document_id\": \"public_links\", \"version\": 2}, \"chunk_id\": 1, \"title\": \"Публичные ссылки\", \"text\": \"На Starter публичные ссылки отключены. На Team максимальный срок ссылки — 7 дней, на Business — 30 дней. Для любой публичной ссылки обязателен пароль. Ссылка даёт только чтение; создавать её может администратор организации.\", \"score\": 0.8857119611330025}, {\"source\": {\"document_id\": \"api_limits\", \"version\": 2}, \"chunk_id\": 1, \"title\": \"Ограничения API\", \"text\": \"Лимит запросов на организацию: Starter — 30 в минуту, Team — 120 в минуту, Business — 600 в минуту. При превышении возвращается 429 и Retry-After в секундах. Повторять запрос следует после указанной задержки. Повторные попытки учитываются в лимите.\", \"score\": 0.8337894181138639}]}"
+    }
+  ],
+  "input_sha256": "2cae83d395023c3aaafba43e5afcf2431361a3e8bc5914092264c577ca1b440b",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "model_profiles": {
+    "mini": "gpt-5.4-mini-2026-03-17",
+    "full": "gpt-5.4-2026-03-05"
+  },
+  "standard_usd_per_million_input_cached_output": {
+    "gpt-5.4-mini-2026-03-17": [
+      0.75,
+      0.075,
+      4.5
+    ],
+    "gpt-5.4-2026-03-05": [
+      2.5,
+      0.25,
+      15.0
+    ]
+  }
+}

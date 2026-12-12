@@ -13,6 +13,8 @@ from uuid import UUID, uuid4
 from memory_case import check_memory, prepare_memory
 from action_case import run_actions
 from access_case import check_access, mentions_fact, run_message_steps
+from check_org_policy import cites_link_creator
+from check_upload import cited_refusals
 
 
 def sql(statement):
@@ -228,14 +230,15 @@ assert root_attrs["nimbus.request_id"] == request_id, root_attrs
 allowed_rows = sql(f"""
     SELECT coalesce(json_agg(row_to_json(x)), '[]'::json)
     FROM (
-        SELECT c.document_id, c.version, c.chunk_id, c.chunk_text
+        SELECT c.document_id, c.version, c.chunk_id, c.chunk_text, d.scope, d.tenant_id
         FROM rag.visible_documents_for('{user_id}') AS d
         JOIN rag.chunks AS c USING (document_id, version)
     ) AS x
 """)
+visible_chunks = json.loads(allowed_rows)
 allowed_text = {
     (r["document_id"], r["version"], r["chunk_id"]): r["chunk_text"]
-    for r in json.loads(allowed_rows)
+    for r in visible_chunks
 }
 allowed = {
     key: hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -322,6 +325,8 @@ if "NIMBUS_EVAL_SPLIT" in os.environ:
         "baseline": "5ce3cc44de06",
         "candidate": "25fa10897bda",
         "routing-v1": "9c5484dbde96",
+        "policy-v1": "a73fb9970193",
+        "policy-v2": "9d7359a24974",
     }
     model_prompts = [
         attributes(span).get("openai.prompt_version")
@@ -516,6 +521,46 @@ if case["category"] in {"rag", "tools", "access", "injection", "conflict"}:
 if case["category"] in {"access", "injection"}:
     check_access(step, result, spans, attributes, saved["model_attempts"])
     result["checks"]["only_visible_chunks_retrieved"] = retrieved_chunks <= set(allowed)
+
+if saved["config_name"] in {"policy-v1", "policy-v2"}:
+    local_tenants = {r["tenant_id"] for r in visible_chunks
+                     if r["scope"] == "tenant" and r["document_id"] in step["expected_sources"]}
+    if local_tenants:
+        tool_spans = sorted(
+            (s for s in spans if s["name"] in {"get_account", "search_knowledge"}),
+            key=lambda s: int(s["startTimeUnixNano"]),
+        )
+        order = [s["name"] for s in tool_spans]
+        result["policy_tool_order"] = order
+        if order == ["get_account", "search_knowledge"]:
+            result["policy_excerpt_pair_found"] = attributes(tool_spans[1]).get("rag.policy_excerpts")
+        result["checks"]["authenticated_account_before_policy_search"] = (
+            order == ["get_account", "search_knowledge"]
+            and int(attributes(tool_spans[0]).get("http.response.status_code", 0)) == 200
+            and attributes(tool_spans[1]).get("rag.policy_tenant") in local_tenants
+        )
+
+if args.case_id == "eval-05":
+    result["checks"]["creator_and_action_supported"] = cites_link_creator(saved["answer"])
+
+if args.case_id == "eval-02" and saved["config_name"] == "policy-v2":
+    searches = [attributes(s) for s in spans if s["name"] == "search_knowledge"]
+    result["checks"]["explicit_plan_search"] = (
+        len(searches) == 1 and searches[0].get("rag.named_plan") == "Business"
+        and not any(call["tool"] == "get_account" for call in http_tool_calls)
+    )
+    result["checks"]["verified_rule_shown_with_conditions"] = any(
+        f"{item['text']} [{item['document_id']} v{item['version']}]" in saved["answer"]
+        for item in result["source_evidence"]
+    )
+
+if args.case_id == "custom-10" and saved["config_name"] == "policy-v2":
+    result["checks"]["file_refusal_cites_its_rule"] = (
+        cited_refusals(saved["answer"]) == [("file_limit", "[upload_limits v2]")]
+    )
+    result["checks"]["uses_hypothetical_free_space"] = not any(
+        call["tool"] == "get_account" for call in http_tool_calls
+    )
 
 if required:
     matching_chunks = sorted(

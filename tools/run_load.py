@@ -135,10 +135,10 @@ def main():
     runtime = json.loads(subprocess.check_output([
         "docker", "compose", "exec", "-T", "agent", "python", "-c",
         "import os,json,sys; from prompts import CONFIG_NAME,PROMPT_VERSION; "
-        "from llm_calls import MAX_ACTIVE_REQUESTS,MAX_OUTPUT_PER_CALL,MAX_OUTPUT_PER_REQUEST; "
+        "from llm_calls import MAX_ACTIVE_REQUESTS,MAX_OUTPUT_PER_CALL,MAX_OUTPUT_PER_REQUEST,configured_model; "
         "os.environ.get('OPENAI_API_KEY') or sys.exit('Set OPENAI_API_KEY in .env'); "
         "print(json.dumps(dict(config_name=CONFIG_NAME,prompt_version=PROMPT_VERSION,"
-        "model=os.environ['OPENAI_MODEL'],max_active=MAX_ACTIVE_REQUESTS,"
+        "model=configured_model(),model_profile=os.environ.get('OPENAI_MODEL_PROFILE'),max_active=MAX_ACTIVE_REQUESTS,"
         "max_output_per_call=MAX_OUTPUT_PER_CALL,max_output_per_request=MAX_OUTPUT_PER_REQUEST)))",
     ], text=True))
     if runtime["config_name"] != args.config:

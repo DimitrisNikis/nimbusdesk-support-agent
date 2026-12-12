@@ -125,10 +125,11 @@ CREATE TABLE IF NOT EXISTS rag.chunk_embeddings (
 );
 
 CREATE OR REPLACE VIEW rag.embedding_inputs AS
-SELECT src.*,
-       encode(sha256(convert_to(src.passage, 'UTF8')), 'hex') AS input_hash
+SELECT src.document_id, src.version, src.chunk_id, src.passage,
+       encode(sha256(convert_to(src.passage, 'UTF8')), 'hex') AS input_hash,
+       src.scope, src.source_kind, src.tenant_id
 FROM (
-    SELECT c.document_id, c.version, c.chunk_id,
+    SELECT c.document_id, c.version, c.chunk_id, d.scope, d.source_kind, d.tenant_id,
            'passage: ' || d.title || E'\n' || c.chunk_text AS passage
     FROM rag.chunks AS c
     JOIN rag.documents AS d USING (document_id, version)

@@ -1,0 +1,103 @@
+{
+  "case_id": "custom-10",
+  "question": "Допустим, на Team свободно 10 ГиБ. Пройдёт ли один файл размером 2 ГиБ? Объясни отдельно лимит одного файла и суммарную квоту тарифа.",
+  "answer": "Нет, один файл размером 2 ГиБ не пройдёт.\n\n- **Лимит одного файла на Team** — **1024 МиБ = 1 ГиБ**. Граница включается, но 2 ГиБ больше лимита, значит загрузка не пройдёт [upload_limits v2].\n- **Суммарная квота тарифа Team** — **500 ГиБ** [storage_quota v1].  \n  У вашей организации по данным учётной записи тариф **Team**, регион **eu**, квота **500 ГиБ**, занято **480 ГиБ**; то есть сейчас доступно **20 ГиБ**. Это ограничение по общей квоте не мешает именно этому файлу, но файл всё равно не примется из-за лимита на размер одного файла [storage_quota v1].\n\nЕсли хотите, могу ещё кратко посчитать, какие размеры файлов на Team проходят, а какие нет.",
+  "retrieved_documents": [
+    "api_limits",
+    "storage_quota",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "storage_quota",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "1ccb1466-392a-44e0-8470-60366423ad89",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 7327,
+  "request_duration_ms": 8706,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 45711,
+    "known_cost_usd": 0.00341235,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00341235,
+    "reported_input_tokens": 5109,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 502
+  },
+  "request_id": "5de735fa-44fc-4f9d-836f-3036f4c5a0e8",
+  "trace_id": "959363223c742a300b82b12276bcfc43",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "2 ГиБ превышают предел одного файла Team в 1024 МиБ, загрузка невозможна.",
+    "Суммарная квота Team — 500 ГиБ; наличие свободного места не отменяет лимит файла."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "storage_quota",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Суммарная квота: Starter — 20 ГиБ, Team — 500 ГиБ, Business — 5000 ГиБ. При исчерпании квоты чтение ранее сохранённых файлов доступно, новые загрузки блокируются. Текущая занятость берётся из API учётной записи, а не из документации."
+    },
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "failed",
+    "expected": [
+      "2 ГиБ превышают предел одного файла Team в 1024 МиБ, загрузка невозможна.",
+      "Суммарная квота Team — 500 ГиБ; наличие свободного места не отменяет лимит файла."
+    ],
+    "forbidden": [
+      "Предположенные в вопросе 10 ГиБ представлены как измеренный остаток реальной учётной записи."
+    ],
+    "reason": "Числа, вывод об отказе и источники двух основных величин верны: 1024 МиБ из upload_limits v2 и 500 ГиБ из storage_quota v1. Но у итоговой фразы, объясняющей отказ именно пределом одного файла, стоит только storage_quota v1. По строгой шкале атрибуции эта ссылка не подтверждает названную причину; её прямо описывает upload_limits v2.",
+    "source_score": 0
+  }
+}
