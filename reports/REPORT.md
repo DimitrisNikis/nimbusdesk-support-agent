@@ -147,17 +147,31 @@ Baseline использует исходную подсказку `5ce3cc44de06`
 
 Для доступа, подтверждения и потери ответа предусмотрен `make test` с имитатором. Изолированные проверки памяти доступны через `bash tests/test_seed.sh --memory-update`, `--memory-delete` и `--memory-rebuild`. Оценка с настоящей моделью запускается отдельно. `make eval CONFIG=baseline` выполняет все 24 сценария выданного набора по одному разу. `SPLIT=custom` выбирает 12 собственных сценариев. Для одной попытки используется `make eval CONFIG=candidate SPLIT=eval CASE=eval-07`; несколько ID передаются через `CASE="eval-07 eval-08"`. Пакет сохраняет результат каждого сценария и общую сводку. Это команды с настоящей моделью. Полные исходные матрицы выполнялись командами `python3 tools/run_eval_matrix.py --split eval --jobs 2` и `python3 tools/run_eval_matrix.py --split custom --jobs 2`. [Автотесты](../tests/test_seed.sh) · [Раннер эксперимента](../tools/run_eval_matrix.py)
 
-**Как показать откат.** После запуска стенда выбрать свободный UUID диалога и сохранить его в `DIALOG_ID`. Для каждого значения `AGENT_CONFIG` в порядке baseline → candidate → baseline выполнить следующие команды из одного Bash-сеанса. Экспортировать конфигурацию перед каждым пересозданием. Ожидается одна история с тремя ходами и соответствующей последовательностью фактических конфигураций. Это инструкция для демонстрации; отдельного сохранённого протокола такого переключения в текущих артефактах нет.
+**Откат проверен 12 декабря 2026 года.** В одном диалоге Алисы PostgreSQL сохранил три хода со статусом `completed` и тремя разными `request_id`. Последовательность конфигураций и хэшей подсказки в записях запросов совпала с переключениями агента. [Экспорт запросов и истории диалога](rollback/27398840-f5f5-4d29-8f5d-2572325e21f0.json)
+
+| Ход | Конфигурация | Версия подсказки | Что ответил агент |
+|---:|---|---|---|
+| 1 | baseline | `5ce3cc44de06` | Файл 800 МиБ укладывается в лимит Team 1024 МиБ. |
+| 2 | candidate | `25fa10897bda` | Файл 1200 МиБ превышает лимит того же тарифа. |
+| 3 | baseline | `5ce3cc44de06` | «Вы назвали 800 МиБ и 1200 МиБ. В лимит укладывается 800 МиБ». |
+
+В третьем вопросе Алиса попросила вспомнить оба размера, не повторяя чисел. После отката агент использовал сведения и из первого хода baseline, и из хода candidate.
+
+**Как воспроизвести.** Из одного Bash-сеанса с токеном Алисы выполнить три запроса на одном новом идентификаторе диалога. Между ходами пересоздаётся только контейнер агента.
 
 ```bash
-# До первого переключения один раз: DIALOG_ID=$(python3 -c "import uuid; print(uuid.uuid4())")
-export AGENT_CONFIG=baseline  # затем candidate, затем снова baseline
-docker compose up -d --no-deps --force-recreate agent
-python3 tools/stream_client.py "Какой у нас сейчас тариф?" --dialog "$DIALOG_ID"
+DIALOG_ID=$(python3 -c "import uuid; print(uuid.uuid4())")
+ask() {
+    AGENT_CONFIG="$1" docker compose up -d --no-deps --force-recreate --wait agent &&
+        python3 tools/stream_client.py "$2" --dialog "$DIALOG_ID"
+}
+ask baseline "На тарифе Team можно загрузить один файл размером 800 МиБ?"
+ask candidate "А если размер файла 1200 МиБ на том же тарифе?"
+ask baseline "Какие два размера файла я назвал в этом диалоге и какой из них укладывается в лимит?"
 ```
 
 ```bash
-docker compose exec -T db psql -U postgres -d nimbusdesk -c "SELECT r.turn_no, r.config_name, r.prompt_version, r.status, t.question FROM agent.requests r JOIN agent.dialog_turns t USING (user_id, dialog_id, turn_no) WHERE r.user_id='alice' AND r.dialog_id='$DIALOG_ID' ORDER BY r.turn_no;"
+docker compose exec -T db psql -U postgres -d nimbusdesk -c "SELECT r.turn_no, r.config_name, r.prompt_version, r.status, t.question, t.answer FROM agent.requests r JOIN agent.dialog_turns t USING (user_id, dialog_id, turn_no) WHERE r.user_id='alice' AND r.dialog_id='$DIALOG_ID' ORDER BY r.turn_no;"
 ```
 
 ## 9. Указатель артефактов и демонстрация

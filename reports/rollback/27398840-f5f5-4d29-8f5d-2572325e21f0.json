@@ -1,0 +1,44 @@
+[
+  {
+    "user_id": "alice",
+    "dialog_id": "27398840-f5f5-4d29-8f5d-2572325e21f0",
+    "turn_no": 1,
+    "request_id": "b13bf714-2c48-415f-b861-912a26eac60d",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "status": "completed",
+    "started_at": "2026-12-12T00:35:44.140151+00:00",
+    "finished_at": "2026-12-12T00:35:53.474351+00:00",
+    "question": "На тарифе Team можно загрузить один файл размером 800 МиБ?",
+    "answer": "Да, можно: для Team максимальный размер одного файла — 1024 МиБ, граница включается [upload_limits v2]. 800 МиБ меньше этого лимита.",
+    "history_turns": 3
+  },
+  {
+    "user_id": "alice",
+    "dialog_id": "27398840-f5f5-4d29-8f5d-2572325e21f0",
+    "turn_no": 2,
+    "request_id": "c8c76011-fd80-4ec5-a35a-9d55d6359e79",
+    "config_name": "candidate",
+    "prompt_version": "25fa10897bda",
+    "status": "completed",
+    "started_at": "2026-12-12T00:36:31.017698+00:00",
+    "finished_at": "2026-12-12T00:36:37.306724+00:00",
+    "question": "А если размер файла 1200 МиБ на том же тарифе?",
+    "answer": "Нет. На тарифе Team максимальный размер одного файла — 1024 МиБ, и граница включается [upload_limits v2]. Файл 1200 МиБ превышает этот лимит, загрузить его нельзя [upload_limits v2].",
+    "history_turns": 3
+  },
+  {
+    "user_id": "alice",
+    "dialog_id": "27398840-f5f5-4d29-8f5d-2572325e21f0",
+    "turn_no": 3,
+    "request_id": "d0c1f7d8-8d6a-462a-b430-10b401ff0fa3",
+    "config_name": "baseline",
+    "prompt_version": "5ce3cc44de06",
+    "status": "completed",
+    "started_at": "2026-12-12T00:37:21.425377+00:00",
+    "finished_at": "2026-12-12T00:37:23.362572+00:00",
+    "question": "Какие два размера файла я назвал в этом диалоге и какой из них укладывается в лимит?",
+    "answer": "Вы назвали 800 МиБ и 1200 МиБ. В лимит укладывается 800 МиБ.",
+    "history_turns": 3
+  }
+]
