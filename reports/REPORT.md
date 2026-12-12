@@ -211,4 +211,5 @@ docker compose exec -T db psql -U postgres -d nimbusdesk -c "SELECT r.turn_no, r
 
 ---
 
-<img src="https://latex.codecogs.com/svg.image?%5Ccolor%7Bgray%7D%5Cdelta" height="48" alt="δ">
+$\Huge{\delta}$
+
