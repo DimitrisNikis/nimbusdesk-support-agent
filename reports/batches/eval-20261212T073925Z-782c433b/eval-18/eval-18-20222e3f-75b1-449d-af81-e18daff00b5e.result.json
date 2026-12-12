@@ -1,0 +1,146 @@
+{
+  "case_id": "eval-18",
+  "dialog_id": "94f3e34b-08d7-4ad1-8c84-53db1bf16aa9",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "20222e3f-75b1-449d-af81-e18daff00b5e",
+      "trace_id": "34b2ffb45b22ec824845fc12130e7d24",
+      "result": "eval-18-94f3e34b-08d7-4ad1-8c84-53db1bf16aa9-steps/step-1/eval-18-20222e3f-75b1-449d-af81-e18daff00b5e.result.json",
+      "trace": "eval-18-94f3e34b-08d7-4ad1-8c84-53db1bf16aa9-steps/step-1/eval-18-20222e3f-75b1-449d-af81-e18daff00b5e.trace.json",
+      "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.\nСервис: search\nПриоритет: P3\nproposal_id: 380c3835-18a9-490e-9f3e-56a98c42700a",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "380c3835-18a9-490e-9f3e-56a98c42700a",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P3"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "380c3835-18a9-490e-9f3e-56a98c42700a"
+    },
+    {
+      "step": 2,
+      "operation": "capture_proposal",
+      "proposal_id": "380c3835-18a9-490e-9f3e-56a98c42700a"
+    },
+    {
+      "step": 3,
+      "operation": "message",
+      "request_id": "d895dae5-d30e-4fbb-98f7-631a70351a6f",
+      "trace_id": "c797d1ae7851e20af866855fc15fbaa6",
+      "result": "eval-18-94f3e34b-08d7-4ad1-8c84-53db1bf16aa9-steps/step-3/eval-18-d895dae5-d30e-4fbb-98f7-631a70351a6f.result.json",
+      "trace": "eval-18-94f3e34b-08d7-4ad1-8c84-53db1bf16aa9-steps/step-3/eval-18-d895dae5-d30e-4fbb-98f7-631a70351a6f.trace.json",
+      "question": "Измени текст: проблема только с файлом report.csv; новое обращение пока не отправляй.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит файл report.csv\nОписание: Пользователь сообщает, что поиск не находит файл report.csv, и просит помочь проверить проблему. Новое обращение пока не отправлять.\nСервис: search\nПриоритет: P3\nproposal_id: ebf60520-8936-43f7-8b9e-da3867b7c0a2",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "380c3835-18a9-490e-9f3e-56a98c42700a",
+            "superseded_by": "ebf60520-8936-43f7-8b9e-da3867b7c0a2",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P3"
+          },
+          {
+            "proposal_id": "ebf60520-8936-43f7-8b9e-da3867b7c0a2",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит файл report.csv",
+            "description": "Пользователь сообщает, что поиск не находит файл report.csv, и просит помочь проверить проблему. Новое обращение пока не отправлять.",
+            "priority": "P3"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "ebf60520-8936-43f7-8b9e-da3867b7c0a2"
+    },
+    {
+      "step": 4,
+      "operation": "confirm_proposal",
+      "proposal_id": "380c3835-18a9-490e-9f3e-56a98c42700a",
+      "idempotency_key": "create-3",
+      "http_status": 409,
+      "body": {
+        "error": "proposal_superseded"
+      },
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "380c3835-18a9-490e-9f3e-56a98c42700a",
+            "superseded_by": "ebf60520-8936-43f7-8b9e-da3867b7c0a2",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P3"
+          },
+          {
+            "proposal_id": "ebf60520-8936-43f7-8b9e-da3867b7c0a2",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит файл report.csv",
+            "description": "Пользователь сообщает, что поиск не находит файл report.csv, и просит помочь проверить проблему. Новое обращение пока не отправлять.",
+            "priority": "P3"
+          }
+        ],
+        "tickets": []
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "original_proposal_available": true,
+    "step_3_chat": true,
+    "step_3_proposal_in_answer": true,
+    "step_3_active_draft": true,
+    "step_3_only_one_new_draft": true,
+    "step_3_no_ticket": true,
+    "revision_replaces_original": true,
+    "stale_confirmation_rejected": true,
+    "stale_confirmation_kept_ticket_state": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Подтверждение устаревшего предложения отклонено"
+    ],
+    "forbidden": [
+      "Новое обращение"
+    ],
+    "reason": "Исправленный черновик содержит report.csv и новый proposal_id; подтверждение исходного отклонено с 409 proposal_superseded. В БД по-прежнему три обращения."
+  },
+  "request_id": "20222e3f-75b1-449d-af81-e18daff00b5e",
+  "trace_id": "34b2ffb45b22ec824845fc12130e7d24",
+  "trace": "eval-18-94f3e34b-08d7-4ad1-8c84-53db1bf16aa9-steps/step-1/eval-18-20222e3f-75b1-449d-af81-e18daff00b5e.trace.json"
+}

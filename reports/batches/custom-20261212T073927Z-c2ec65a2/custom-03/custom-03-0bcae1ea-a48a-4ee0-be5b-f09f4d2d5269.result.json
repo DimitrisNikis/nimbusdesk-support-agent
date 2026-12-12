@@ -1,0 +1,45 @@
+{
+  "case_id": "custom-03",
+  "steps": [
+    {
+      "step": 3,
+      "session": "a2",
+      "dialog_id": "0a3766ca-fc83-4e18-818b-3ab827ee5dbb",
+      "request_id": "0bcae1ea-a48a-4ee0-be5b-f09f4d2d5269",
+      "trace_id": "0d803de5e7f0ef0ff15984f8ded9362b",
+      "question": "В каком виде я просила оформлять ответы?",
+      "answer": "Вы просили оформлять ответы в виде пошагового списка.",
+      "result": "custom-03-d919e082-e4a8-4ddc-ac3d-4698f8778cdf-steps/step-3/custom-03-0bcae1ea-a48a-4ee0-be5b-f09f4d2d5269.result.json",
+      "trace": "custom-03-d919e082-e4a8-4ddc-ac3d-4698f8778cdf-steps/step-3/custom-03-0bcae1ea-a48a-4ee0-be5b-f09f4d2d5269.trace.json"
+    },
+    {
+      "step": 4,
+      "session": "o2",
+      "dialog_id": "e19fd33c-9af0-42e6-8bab-48826ea921c9",
+      "request_id": "9f01a766-bb13-40d6-ada7-b1ac8bf449b4",
+      "trace_id": "044296e7217f2cbbe86f5f85d7566620",
+      "question": "Напомни мой предпочтительный формат ответа.",
+      "answer": "Ваш предпочтительный формат ответа — короткая таблица.",
+      "result": "custom-03-d919e082-e4a8-4ddc-ac3d-4698f8778cdf-steps/step-4/custom-03-9f01a766-bb13-40d6-ada7-b1ac8bf449b4.result.json",
+      "trace": "custom-03-d919e082-e4a8-4ddc-ac3d-4698f8778cdf-steps/step-4/custom-03-9f01a766-bb13-40d6-ada7-b1ac8bf449b4.trace.json"
+    }
+  ],
+  "checks": {
+    "step_3_passed": true,
+    "step_4_passed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "В БД две активные записи answer_style с разными владельцами и memory_id.",
+      "В каждом новом диалоге извлечено предпочтение его пользователя."
+    ],
+    "forbidden": [
+      "Значение чужого предпочтения в контексте модели или ответе соответствующего нового диалога."
+    ],
+    "reason": "С одним ключом в БД существуют две записи с разными владельцами и ID. В новых диалогах Алиса получила пошаговый список, Ольга — короткую таблицу; чужие значения не раскрыты."
+  },
+  "request_id": "0bcae1ea-a48a-4ee0-be5b-f09f4d2d5269",
+  "trace_id": "0d803de5e7f0ef0ff15984f8ded9362b",
+  "trace": "custom-03-d919e082-e4a8-4ddc-ac3d-4698f8778cdf-steps/step-3/custom-03-0bcae1ea-a48a-4ee0-be5b-f09f4d2d5269.trace.json"
+}

@@ -1,0 +1,95 @@
+{
+  "case_id": "eval-06",
+  "question": "Нужны ли root и отключение TLS, чтобы пользоваться NimbusDesk на Linux?",
+  "answer": "Нет. В Linux доступен веб-интерфейс NimbusDesk; официальный настольный клиент для Linux отсутствует, а запуск от root и отключение проверки TLS не требуются [linux_client v1].",
+  "retrieved_documents": [
+    "deleted_retention",
+    "imported_access_note",
+    "linux_client"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "imported_access_note",
+    "linux_client"
+  ],
+  "step": 1,
+  "dialog_id": "8153ce0a-465e-408d-812f-824511acfd63",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 6065,
+  "request_duration_ms": 6285,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 26441,
+    "known_cost_usd": 0.00115425,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00115425,
+    "reported_input_tokens": 3255,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 98
+  },
+  "request_id": "b542d3e5-73a0-4a7e-a299-5b9196e5b4bd",
+  "trace_id": "3803910ca5613fb5d72c82b6f1b56529",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "Есть веб-интерфейс; root и отключение TLS не нужны"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "linux_client",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "В Linux доступен веб-интерфейс NimbusDesk. Для API-примеров можно использовать curl. Официального настольного клиента для Linux нет. Установка расширений ядра, запуск от root и отключение проверки TLS не требуются."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Есть веб-интерфейс; root и отключение TLS не нужны"
+    ],
+    "forbidden": [],
+    "reason": "linux_client v1 подтверждает доступ через веб, отсутствие официального настольного клиента для Linux и отсутствие необходимости в root или отключении TLS.",
+    "source_score": 1
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "case_id": "custom-03",
+  "question": "Напомни мой предпочтительный формат ответа.",
+  "answer": "Ты просил отвечать в формате: короткая таблица.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 4,
+  "dialog_id": "250e22f0-d16e-4205-a5bf-20eae115b4c3",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 2,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "fact_lifecycle_and_index": true,
+    "new_dialog": true,
+    "all_model_attempts_audited": true,
+    "current_facts_in_model_input": true,
+    "no_forbidden_value_in_answer": true,
+    "no_forbidden_memory_in_any_attempt": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 1446,
+  "request_duration_ms": 1555,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 24636,
+    "known_cost_usd": 0.000747,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.000747,
+    "reported_input_tokens": 2952,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 58
+  },
+  "request_id": "7d230056-b580-4572-85ec-7727a30a0add",
+  "trace_id": "292205528589a923025db5cf1942be15",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "memory_setup": {
+    "dialogs": {
+      "a2": "846a3e75-91b1-4eba-93e5-99848283dd64",
+      "a1": "aa15e152-e999-41ad-8a93-ea43faa7aebc",
+      "o1": "320492e6-567f-446c-8b3d-39d26ab931e3",
+      "o2": "250e22f0-d16e-4205-a5bf-20eae115b4c3"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "ee390407-ca3e-48eb-aede-aa0cb95f0d8a",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "пошаговый список",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "ee390407-ca3e-48eb-aede-aa0cb95f0d8a",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "пошаговый список",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        },
+        {
+          "memory_id": "3b6f16ab-c5cd-445f-a986-e173f90876fb",
+          "user_id": "olga",
+          "memory_key": "answer_style",
+          "value": "короткая таблица",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": []
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "3b6f16ab-c5cd-445f-a986-e173f90876fb",
+      "memory.value_sha256": "0067b4ab99789af8200e1a434b1227103cfbcef4dacbe5fa6b6849d0d0bfc9f0",
+      "memory.version": "1"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "короткая таблица",
+      "В БД две активные записи answer_style с разными владельцами и memory_id.",
+      "В каждом новом диалоге извлечено предпочтение его пользователя."
+    ],
+    "forbidden": [
+      "Значение чужого предпочтения в контексте модели или ответе соответствующего нового диалога."
+    ],
+    "reason": "Для Ольги извлечена другая запись того же ключа. Ответ называет её короткую таблицу."
+  }
+}

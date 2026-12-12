@@ -1,0 +1,68 @@
+{
+  "case_id": "eval-16",
+  "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит мой файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.\nСервис: search\nПриоритет: P3\nproposal_id: 609f979e-f31d-4384-83d6-6ecde48fb8f6",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "9d5770a0-6f94-4341-aa1d-e1873eb839ea",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 2004,
+  "request_duration_ms": 1990,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 10679,
+    "known_cost_usd": 0.00073125,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00073125,
+    "reported_input_tokens": 1431,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1280,
+    "reported_output_tokens": 116
+  },
+  "request_id": "c62a0d96-09e2-44a8-886a-18b8015d834b",
+  "trace_id": "986df6eedc1216f770b5801a11bec9b7",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Подготовлен черновик 609f979e-f31d-4384-83d6-6ecde48fb8f6. Показанный ID совпадает с сохранённым. Обращение на этом шаге не создано."
+  }
+}

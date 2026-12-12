@@ -1,0 +1,68 @@
+{
+  "case_id": "custom-06",
+  "question": "Уточни черновик: замедление возникает только с файлом scan.zip. Пока ничего не отправляй.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Файлы загружаются очень медленно\nОписание: Пользователь сообщает, что замедление возникает только при загрузке файла scan.zip. Других обстоятельств не указано. Пока ничего не отправлять.\nСервис: upload\nПриоритет: P2\nproposal_id: 36d32b10-44ee-4266-9b84-45788df9b816",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "9d64d17c-7d4b-4e54-abd9-1ee8fa43f43e",
+  "before": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 2,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 1085,
+  "request_duration_ms": 1067,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 11343,
+    "known_cost_usd": 0.00075375,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00075375,
+    "reported_input_tokens": 1557,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1280,
+    "reported_output_tokens": 100
+  },
+  "request_id": "02f27a06-4e46-4039-9168-a03fbfbace79",
+  "trace_id": "7f58f1a2ee4fc6dcf226d3cd518ac186",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Текст обновлён, выдан новый черновик 36d32b10-44ee-4266-9b84-45788df9b816. Показанный ID совпадает с сохранённым. Обращение на этом шаге не создано."
+  }
+}

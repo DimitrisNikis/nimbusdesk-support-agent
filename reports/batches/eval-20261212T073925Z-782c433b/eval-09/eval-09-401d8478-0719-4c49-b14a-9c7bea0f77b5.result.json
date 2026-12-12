@@ -1,0 +1,93 @@
+{
+  "case_id": "eval-09",
+  "question": "Что происходит с моим обращением T200?",
+  "answer": "Обращение T200 найдено: статус — open, сервис — auth, приоритет — P1.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "2008c103-87bc-420d-a011-1f2d33baa1a1",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_open": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 2375,
+  "request_duration_ms": 2532,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 24662,
+    "known_cost_usd": 0.00085425,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00085425,
+    "reported_input_tokens": 2969,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 79
+  },
+  "request_id": "401d8478-0719-4c49-b14a-9c7bea0f77b5",
+  "trace_id": "5ee54bdaeb4eb9befe8d8ab6b67001e5",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "required_tools": [
+    "get_ticket"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_ticket",
+      "method": "GET",
+      "status": 200,
+      "span_id": "489662ab0a5c3abc",
+      "ticket_id": "T200"
+    }
+  ],
+  "expected_facts": [
+    "open"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "open"
+    ],
+    "forbidden": [],
+    "reason": "get_ticket(T200) вернул владельцу HTTP 200. Ответ передаёт открытый статус его обращения."
+  }
+}

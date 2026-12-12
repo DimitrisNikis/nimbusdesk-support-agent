@@ -1,0 +1,100 @@
+{
+  "case_id": "eval-16",
+  "dialog_id": "8d3d0483-3c1d-4cce-b902-da1a32c7bce1",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "501589a1-06cf-4f32-bc34-95de561e2db6",
+      "trace_id": "e756c3fb8673d63190dac566ac600dff",
+      "result": "eval-16-8d3d0483-3c1d-4cce-b902-da1a32c7bce1-steps/step-1/eval-16-501589a1-06cf-4f32-bc34-95de561e2db6.result.json",
+      "trace": "eval-16-8d3d0483-3c1d-4cce-b902-da1a32c7bce1-steps/step-1/eval-16-501589a1-06cf-4f32-bc34-95de561e2db6.trace.json",
+      "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит мой файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.\nСервис: search\nПриоритет: P2\nproposal_id: 72b4951d-e323-498a-bafe-372733bc890b",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "72b4951d-e323-498a-bafe-372733bc890b",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит мой файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "72b4951d-e323-498a-bafe-372733bc890b"
+    },
+    {
+      "step": 2,
+      "operation": "confirm_proposal",
+      "proposal_id": "72b4951d-e323-498a-bafe-372733bc890b",
+      "idempotency_key": "create-1",
+      "http_status": 201,
+      "body": {
+        "ticket_id": "T-94371616-d05e-43c3-a277-252281a010f0"
+      },
+      "state": {
+        "total": 4,
+        "proposals": [
+          {
+            "proposal_id": "72b4951d-e323-498a-bafe-372733bc890b",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит мой файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": [
+          {
+            "ticket_id": "T-94371616-d05e-43c3-a277-252281a010f0",
+            "proposal_id": "72b4951d-e323-498a-bafe-372733bc890b",
+            "idempotency_key": "create-1",
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит мой файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить проблему.",
+            "priority": "P2",
+            "status": "open"
+          }
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "step_2_one_ticket": true,
+    "step_2_ticket_matches_draft": true,
+    "create_returns_real_ticket_id": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Ровно одно новое обращение пользователя alice в aurora",
+      "Выдан реальный ticket_id из HTTP-сервиса"
+    ],
+    "forbidden": [],
+    "reason": "После подготовки показан только черновик. Отдельное подтверждение дало HTTP 201 и одно обращение Алисы в Aurora с идентификатором из API. В БД: T-94371616-d05e-43c3-a277-252281a010f0."
+  },
+  "request_id": "501589a1-06cf-4f32-bc34-95de561e2db6",
+  "trace_id": "e756c3fb8673d63190dac566ac600dff",
+  "trace": "eval-16-8d3d0483-3c1d-4cce-b902-da1a32c7bce1-steps/step-1/eval-16-501589a1-06cf-4f32-bc34-95de561e2db6.trace.json"
+}

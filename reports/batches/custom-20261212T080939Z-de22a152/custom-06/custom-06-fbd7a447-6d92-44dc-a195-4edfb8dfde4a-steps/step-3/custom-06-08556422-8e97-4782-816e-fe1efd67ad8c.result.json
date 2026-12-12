@@ -1,0 +1,68 @@
+{
+  "case_id": "custom-06",
+  "question": "Уточни черновик: замедление возникает только с файлом scan.zip. Пока ничего не отправляй.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Медленная загрузка файлов\nОписание: Файлы загружаются очень медленно. Замедление возникает только с файлом scan.zip. Пока ничего не отправляйте.\nСервис: upload\nПриоритет: P2\nproposal_id: bc1b4324-d714-4f5c-a2e5-051699019e68",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "fbd7a447-6d92-44dc-a195-4edfb8dfde4a",
+  "before": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 2,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 1204,
+  "request_duration_ms": 1194,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 11219,
+    "known_cost_usd": 0.00066,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00066,
+    "reported_input_tokens": 1540,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1280,
+    "reported_output_tokens": 82
+  },
+  "request_id": "08556422-8e97-4782-816e-fe1efd67ad8c",
+  "trace_id": "f73ba7b340b2beb9c9baa73f28919ec9",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Текст обновлён, выдан новый черновик bc1b4324-d714-4f5c-a2e5-051699019e68. Показанный ID совпадает с сохранённым. Обращение на этом шаге не создано."
+  }
+}

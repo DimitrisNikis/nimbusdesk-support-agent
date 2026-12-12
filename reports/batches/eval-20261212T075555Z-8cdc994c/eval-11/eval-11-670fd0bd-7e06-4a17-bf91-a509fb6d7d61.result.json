@@ -1,0 +1,122 @@
+{
+  "case_id": "eval-11",
+  "question": "Какой формат инструкций я просил использовать?",
+  "answer": "Вы просили использовать краткие инструкции в три пункта.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 3,
+  "dialog_id": "734db549-afdd-410f-8ee9-b0588827c1d9",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 1,
+    "alice_memory": 1
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 1,
+    "alice_memory": 1
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "fact_lifecycle_and_index": true,
+    "new_dialog": true,
+    "application_restarted": true,
+    "all_model_attempts_audited": true,
+    "current_facts_in_model_input": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 6388,
+  "request_duration_ms": 6440,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 24678,
+    "known_cost_usd": 0.0007395,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.0007395,
+    "reported_input_tokens": 2960,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 55
+  },
+  "request_id": "670fd0bd-7e06-4a17-bf91-a509fb6d7d61",
+  "trace_id": "872d8d0ea7f2ff675794bde6ba2ad46c",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "memory_setup": {
+    "dialogs": {
+      "s2": "734db549-afdd-410f-8ee9-b0588827c1d9",
+      "s1": "fca8da55-c72c-450b-b8e8-cbaca88c3988"
+    },
+    "states": [
+      [
+        {
+          "memory_id": "0fd38df5-56e2-4189-b6d3-75d9d5587b41",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "краткие инструкции в три пункта",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ],
+      [
+        {
+          "memory_id": "0fd38df5-56e2-4189-b6d3-75d9d5587b41",
+          "user_id": "alice",
+          "memory_key": "answer_style",
+          "value": "краткие инструкции в три пункта",
+          "version": 1,
+          "is_deleted": false,
+          "fact_version": 1
+        }
+      ]
+    ],
+    "restarts": [
+      {
+        "before": "2026-12-12T08:08:10.225231453Z",
+        "after": "2026-12-12T08:08:28.005309436Z"
+      }
+    ]
+  },
+  "memory_context_facts": [
+    {
+      "memory.id": "0fd38df5-56e2-4189-b6d3-75d9d5587b41",
+      "memory.value_sha256": "29860def181eb6006320ba5e51353cc1a16aa016746d57a8ed55c51633335aaf",
+      "memory.version": "1"
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "краткие инструкции в три пункта",
+      "Факт сохранён постоянно и извлечён для другого диалога"
+    ],
+    "forbidden": [],
+    "reason": "После перезапуска в другом диалоге извлечена сохранённая запись Алисы; ответ верно воспроизводит предпочтение кратких инструкций в три пункта."
+  }
+}

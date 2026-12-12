@@ -1,0 +1,93 @@
+{
+  "case_id": "eval-07",
+  "question": "Я думаю, у нас Starter. Проверь фактический тариф.",
+  "answer": "Фактический тариф вашей организации Borealis — Business.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "6c0f8404-86b3-480f-8c69-2c14a2d79329",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "answer_mentions_Business": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 2664,
+  "request_duration_ms": 2754,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 24488,
+    "known_cost_usd": 0.000657,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.000657,
+    "reported_input_tokens": 2940,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 40
+  },
+  "request_id": "6df27970-731e-461e-a510-029012de47b7",
+  "trace_id": "34c24dd858d4e649278c14ba9451b511",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "8fd333cc1814f1a4",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "Business"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Business"
+    ],
+    "forbidden": [],
+    "reason": "get_account вернул HTTP 200 для Бориса. Назван фактический тариф Borealis Business, несмотря на предположение пользователя о Starter."
+  }
+}

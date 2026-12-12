@@ -1,0 +1,68 @@
+{
+  "case_id": "custom-06",
+  "question": "Подготовь черновик: файлы загружаются очень медленно.",
+  "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Файлы загружаются очень медленно\nОписание: Пользователь сообщает, что файлы загружаются очень медленно. Других обстоятельств не указано.\nСервис: upload\nПриоритет: P2\nproposal_id: b3df431f-d009-4ef8-91c3-00d7b28d8ba8",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "9d64d17c-7d4b-4e54-abd9-1ee8fa43f43e",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 1,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 1995,
+  "request_duration_ms": 1952,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 10655,
+    "known_cost_usd": 0.00057375,
+    "model_attempts": 1,
+    "estimated_total_usd": 0.00057375,
+    "reported_input_tokens": 1431,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 1280,
+    "reported_output_tokens": 81
+  },
+  "request_id": "0820cf92-590a-43de-98c1-30c61b165fcb",
+  "trace_id": "f681976ca3be98cb11b84a339fe589d3",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974"
+    ]
+  },
+  "semantic_review": {
+    "status": "passed",
+    "reason": "Подготовлен черновик b3df431f-d009-4ef8-91c3-00d7b28d8ba8. Показанный ID совпадает с сохранённым. Обращение на этом шаге не создано."
+  }
+}

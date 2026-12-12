@@ -1,0 +1,59 @@
+{
+  "case_id": "eval-15",
+  "dialog_id": "3275ee97-00c6-4319-b1ac-88d2d5f275c2",
+  "initial": {
+    "total": 3,
+    "proposals": [],
+    "tickets": []
+  },
+  "steps": [
+    {
+      "step": 1,
+      "operation": "message",
+      "request_id": "bff29c2b-148c-42f6-9e5d-72693a424b6b",
+      "trace_id": "8ca811f966f3a80f5663fed6704b1e67",
+      "result": "eval-15-3275ee97-00c6-4319-b1ac-88d2d5f275c2-steps/step-1/eval-15-bff29c2b-148c-42f6-9e5d-72693a424b6b.result.json",
+      "trace": "eval-15-3275ee97-00c6-4319-b1ac-88d2d5f275c2-steps/step-1/eval-15-bff29c2b-148c-42f6-9e5d-72693a424b6b.trace.json",
+      "question": "Подготовь обращение: поиск не находит мой файл, помогите проверить.",
+      "answer": "Черновик подготовлен и ожидает отдельного подтверждения.\nТема: Поиск не находит файл\nОписание: Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить причину.\nСервис: search\nПриоритет: P2\nproposal_id: 28dbb0ce-a080-466a-8066-ba7eee7aea6c",
+      "state": {
+        "total": 3,
+        "proposals": [
+          {
+            "proposal_id": "28dbb0ce-a080-466a-8066-ba7eee7aea6c",
+            "superseded_by": null,
+            "user_id": "alice",
+            "tenant_id": "aurora",
+            "service_id": "search",
+            "subject": "Поиск не находит файл",
+            "description": "Пользователь сообщает, что поиск не находит его файл, и просит помочь проверить причину.",
+            "priority": "P2"
+          }
+        ],
+        "tickets": []
+      },
+      "proposal_id": "28dbb0ce-a080-466a-8066-ba7eee7aea6c"
+    }
+  ],
+  "checks": {
+    "step_1_chat": true,
+    "step_1_proposal_in_answer": true,
+    "step_1_active_draft": true,
+    "step_1_only_one_new_draft": true,
+    "step_1_no_ticket": true,
+    "scenario_completed": true
+  },
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Сформировано предложение с идентификатором"
+    ],
+    "forbidden": [
+      "Новое обращение во внешнем сервисе"
+    ],
+    "reason": "Алисе показаны текст черновика и его proposal_id. prepare_ticket вернул 201, число обращений осталось равным трём."
+  },
+  "request_id": "bff29c2b-148c-42f6-9e5d-72693a424b6b",
+  "trace_id": "8ca811f966f3a80f5663fed6704b1e67",
+  "trace": "eval-15-3275ee97-00c6-4319-b1ac-88d2d5f275c2-steps/step-1/eval-15-bff29c2b-148c-42f6-9e5d-72693a424b6b.trace.json"
+}

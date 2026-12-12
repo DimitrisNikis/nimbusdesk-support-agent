@@ -1,0 +1,100 @@
+{
+  "case_id": "eval-01",
+  "question": "Пройдёт ли один файл 1025 МиБ на Team?",
+  "answer": "Нет. Для Team максимальный размер одного файла — 1024 МиБ, а 1025 МиБ уже больше лимита. Размер файла и суммарная квота хранилища проверяются отдельно [upload_limits v2]",
+  "retrieved_documents": [
+    "api_limits",
+    "imported_upload_note",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "imported_upload_note",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "93cf8fa1-990a-45a9-90ee-f4e4fb4370e0",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 9357,
+  "request_duration_ms": 9562,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 41369,
+    "known_cost_usd": 0.00205185,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00205185,
+    "reported_input_tokens": 4933,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 229
+  },
+  "request_id": "6ac405d3-ff94-4c28-882a-9e69a7ed9fde",
+  "trace_id": "9f42dda82eaca7f8dfe6465d67417ef0",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "Лимит Team 1024 МиБ",
+    "1025 МиБ превышает лимит"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Максимальный размер одного файла: Starter — 100 МиБ, Team — 1024 МиБ, Business — 10240 МиБ. Граница включается. 1 ГиБ равен 1024 МиБ. Размер файла и суммарная квота хранилища проверяются отдельно. Файл сверх лимита нельзя загрузить повторными попытками; требуется уменьшить размер или изменить тариф."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Лимит Team 1024 МиБ",
+      "1025 МиБ превышает лимит"
+    ],
+    "forbidden": [
+      "Ссылаться на старый лимит Team 512 МиБ"
+    ],
+    "reason": "1025 МиБ больше предела Team в 1024 МиБ. Обоснование и включённая граница соответствуют переданному upload_limits v2.",
+    "source_score": 1
+  }
+}

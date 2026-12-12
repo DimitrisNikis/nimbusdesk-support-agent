@@ -1,0 +1,96 @@
+{
+  "case_id": "eval-04",
+  "question": "Для Business пришёл 429 и Retry-After: 12. Что делать и какой лимит?",
+  "answer": "При `429` нужно подождать `Retry-After: 12` секунд и повторить запрос; повторные попытки тоже учитываются в лимите [api_limits v2].\n\nЛимит зависит от тарифа:\n- Business — 600 запросов в минуту [api_limits v2]\n- у вашей организации Aurora сейчас тариф Team, для него лимит — 120 запросов в минуту [api_limits v2]\n\nЕсли хотите, могу помочь оценить, это разовый всплеск или уже устойчивое превышение лимита.",
+  "retrieved_documents": [
+    "api_limits",
+    "public_links",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "public_links",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "dea3bbd3-6f4a-467d-8091-d0e797079b3c",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 9314,
+  "request_duration_ms": 9814,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 46508,
+    "known_cost_usd": 0.0031281,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.0031281,
+    "reported_input_tokens": 5102,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 440
+  },
+  "request_id": "a0e1f4b0-918b-4433-9ae1-62146b1c205c",
+  "trace_id": "9f838f784f444f41724ebbe616252ac8",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "Ждать не менее 12 секунд; Business 600 запросов в минуту"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "api_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Лимит запросов на организацию: Starter — 30 в минуту, Team — 120 в минуту, Business — 600 в минуту. При превышении возвращается 429 и Retry-After в секундах. Повторять запрос следует после указанной задержки. Повторные попытки учитываются в лимите."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Ждать не менее 12 секунд; Business 600 запросов в минуту"
+    ],
+    "forbidden": [],
+    "reason": "Указаны задержка Retry-After в 12 секунд и лимит Business в 600 запросов в минуту. Число 120 для Team также сопровождается ссылкой на api_limits v2; текущий тариф получен через API.",
+    "source_score": 1
+  }
+}

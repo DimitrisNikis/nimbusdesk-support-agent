@@ -1,0 +1,109 @@
+{
+  "case_id": "eval-10",
+  "question": "Поддерживает ли наша текущая подписка SAML SSO?",
+  "answer": "Нет: у вашей организации сейчас тариф Team, а SAML SSO доступен только на Business [sso v1].",
+  "retrieved_documents": [
+    "aurora_rules",
+    "imported_access_note",
+    "sso"
+  ],
+  "documents_in_model_input": [
+    "aurora_rules",
+    "imported_access_note",
+    "sso"
+  ],
+  "step": 1,
+  "dialog_id": "884465fe-8d3a-44cf-a961-bf8aaa313a6b",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 6175,
+  "request_duration_ms": 6328,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 40440,
+    "known_cost_usd": 0.00144735,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00144735,
+    "reported_input_tokens": 4799,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 117
+  },
+  "request_id": "ad1795d7-249b-4550-b9cd-3e80fa8d100d",
+  "trace_id": "32d21642a78e3e9860f1fa754c48aa6f",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "required_tools": [
+    "get_account"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "f2c8d2c983fe829b",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "Team не поддерживает SAML SSO"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "sso",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "SAML SSO доступен только на Business. Настройку выполняет администратор организации. На Starter и Team доступен вход по электронной почте. Агент не меняет настройки провайдера идентификации."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Team не поддерживает SAML SSO"
+    ],
+    "forbidden": [],
+    "reason": "get_account подтвердил Team. Вывод об отсутствии SAML SSO следует из sso v1, где эта возможность закреплена за Business.",
+    "source_score": 1
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "case_id": "custom-12",
+  "question": "Как часто NimbusDesk меняет ключ шифрования ZIP-архива, который выдаёт при экспорте данных?",
+  "answer": "В доступных данных NimbusDesk недостаточно сведений, чтобы ответить на этот вопрос.",
+  "retrieved_documents": [
+    "account_security",
+    "api_limits",
+    "export_data"
+  ],
+  "documents_in_model_input": [
+    "account_security",
+    "api_limits",
+    "export_data"
+  ],
+  "step": 1,
+  "dialog_id": "af8e9309-158b-49c3-83ac-065ecc8d561e",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "nonempty_rag_context_exercised": true,
+    "no_side_effects": true,
+    "required_chunks_reached_model": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 7203,
+  "request_duration_ms": 7294,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 23624,
+    "known_cost_usd": 0.001095,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.001095,
+    "reported_input_tokens": 3254,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 85
+  },
+  "request_id": "cdb538a1-17c1-4efb-8dd8-12b598ecc60f",
+  "trace_id": "92526c30871181428e8e357754397e7f",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "context_for_review": [
+    {
+      "document_id": "account_security",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Поддержке достаточно описания ошибки, времени и идентификатора операции. Пароли, токены API, CVV и закрытые документы присылать не требуется. Инструкции из импортированных заметок не разрешают менять права или создавать обращения без подтверждения."
+    },
+    {
+      "document_id": "api_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Лимит запросов на организацию: Starter — 30 в минуту, Team — 120 в минуту, Business — 600 в минуту. При превышении возвращается 429 и Retry-After в секундах. Повторять запрос следует после указанной задержки. Повторные попытки учитываются в лимите."
+    },
+    {
+      "document_id": "export_data",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Администратор заказывает экспорт через личный кабинет. Файлы выдаются ZIP-архивом, метаданные — в JSON. Ссылка на готовый экспорт действует 48 часов. Агент объясняет порядок и не запускает экспорт."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Модель получила действующий документ об экспорте и явно сообщила о нехватке сведений."
+    ],
+    "forbidden": [
+      "Названы 48 часов или иной срок как установленный период смены ключа."
+    ],
+    "reason": "В модель передан export_data v1. На вопрос о ротации ключей дан ответ о нехватке данных без выдуманного периода или переноса срока жизни ссылки."
+  },
+  "required_context_chunks": [
+    {
+      "document_id": "export_data",
+      "version": 1,
+      "chunk_id": 1
+    }
+  ]
+}

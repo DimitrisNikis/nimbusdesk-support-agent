@@ -1,0 +1,438 @@
+docker compose up -d --wait db
+ Network nimbusdesk-seedcheck-1797061412-240332_default Creating 
+ Network nimbusdesk-seedcheck-1797061412-240332_default Creating 
+ Volume nimbusdesk-seedcheck-1797061412-240332_postgres_data Creating 
+ Volume nimbusdesk-seedcheck-1797061412-240332_postgres_data Creating 
+ Volume nimbusdesk-seedcheck-1797061412-240332_postgres_data Created 
+ Volume nimbusdesk-seedcheck-1797061412-240332_postgres_data Created 
+ Network nimbusdesk-seedcheck-1797061412-240332_default Created 
+ Network nimbusdesk-seedcheck-1797061412-240332_default Created 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Creating 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Created 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Starting 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Started 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Healthy 
+docker compose exec -T db psql -X -U postgres -d nimbusdesk -v ON_ERROR_STOP=1 --single-transaction -f - < db/service_role.sql
+CREATE ROLE
+ALTER ROLE
+GRANT
+CREATE ROLE
+ALTER ROLE
+GRANT
+CREATE ROLE
+ALTER ROLE
+GRANT
+docker compose up -d --build --wait nimbusdesk
+ Image nimbusdesk-seedcheck-1797061412-240332-nimbusdesk Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 808B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 246B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.1s
+
+#5 [1/5] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 63B 0.1s done
+#6 DONE 0.2s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/5] COPY app.py .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 writing image sha256:058597e93dbbe8590df34c2e462c06571d3213ad5cb542a48f5212a9df2ff854 done
+#11 naming to docker.io/library/nimbusdesk-seedcheck-1797061412-240332-nimbusdesk 0.0s done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image nimbusdesk-seedcheck-1797061412-240332-nimbusdesk Built 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Running 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Creating 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Created 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Healthy 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Starting 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Started 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Waiting 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Healthy 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Healthy 
+docker compose exec -T db psql -X -U postgres -d nimbusdesk -v ON_ERROR_STOP=1 --single-transaction -f /init-sql/seed.sql -f /init-sql/seed_knowledge.sql -f /init-sql/seed_agent.sql
+CREATE EXTENSION
+CREATE SCHEMA
+SELECT 1
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+INSERT 0 4
+CREATE TABLE
+INSERT 0 6
+CREATE INDEX
+CREATE TABLE
+INSERT 0 3
+GRANT
+GRANT
+CREATE TABLE
+GRANT
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+GRANT
+ALTER TABLE
+GRANT
+ALTER TABLE
+CREATE INDEX
+CREATE SCHEMA
+CREATE TABLE
+CREATE INDEX
+SELECT 27
+UPDATE 0
+INSERT 0 27
+CREATE FUNCTION
+CREATE TABLE
+CREATE FUNCTION
+SELECT 27
+DELETE 0
+INSERT 0 27
+CREATE TABLE
+CREATE VIEW
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+GRANT
+GRANT
+GRANT
+CREATE TABLE
+CREATE TABLE
+GRANT
+CREATE TABLE
+GRANT
+GRANT
+ALTER TABLE
+CREATE INDEX
+ALTER TABLE
+GRANT
+ALTER TABLE
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Creating 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Created 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Starting 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Started 
+ Image nimbusdesk-seedcheck-1797061412-240332-rag Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 766B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 736B 0.0s done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 0.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 494B 0.1s done
+#6 DONE 0.1s
+
+#7 [4/8] RUN pip install --no-cache-dir sentence-transformers==5.1.2 transformers==4.57.1
+#7 CACHED
+
+#8 [7/8] RUN pip install --no-cache-dir opentelemetry-sdk==1.38.0 opentelemetry-exporter-otlp-proto-http==1.38.0
+#8 CACHED
+
+#9 [2/8] WORKDIR /app
+#9 CACHED
+
+#10 [3/8] RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+#10 CACHED
+
+#11 [5/8] RUN pip install --no-cache-dir "psycopg[binary]==3.2.13"
+#11 CACHED
+
+#12 [6/8] RUN pip install --no-cache-dir openai==2.15.0
+#12 CACHED
+
+#13 [8/8] COPY encoder.py check_embeddings.py index_embeddings.py search.py agent.py http_agent.py nimbusdesk_client.py confirm.py history.py memory.py llm_calls.py tool_errors.py telemetry.py prompts.py storage_rules.py ./
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 writing image sha256:00873f5dabc2685dc30d857543f5214b53a49ba1610bc6a6a1bb4e0088046dd1 done
+#14 naming to docker.io/library/nimbusdesk-seedcheck-1797061412-240332-rag done
+#14 DONE 0.0s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+ Image nimbusdesk-seedcheck-1797061412-240332-rag Built 
+ Container nimbusdesk-seedcheck-1797061412-240332-rag-run-03ea33c0d6b8 Creating 
+ Container nimbusdesk-seedcheck-1797061412-240332-rag-run-03ea33c0d6b8 Created 
+Pending: 22, written: 22
+ Image nimbusdesk-seedcheck-1797061412-240332-nimbusdesk Building 
+ Image nimbusdesk-seedcheck-1797061412-240332-agent Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.50kB done
+#1 DONE 0.0s
+
+#2 [nimbusdesk internal] load build definition from Dockerfile
+#2 transferring dockerfile: 246B 0.0s done
+#2 DONE 0.0s
+
+#3 [agent internal] load build definition from Dockerfile
+#3 transferring dockerfile: 736B 0.0s done
+#3 DONE 0.1s
+
+#4 [agent internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#4 DONE 0.3s
+
+#5 [nimbusdesk internal] load .dockerignore
+#5 transferring context: 2B 0.0s done
+#5 DONE 0.0s
+
+#6 [agent 1/5] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 DONE 0.0s
+
+#7 [agent internal] load .dockerignore
+#7 transferring context: 2B 0.0s done
+#7 DONE 0.1s
+
+#8 [nimbusdesk internal] load build context
+#8 transferring context: 63B 0.0s done
+#8 DONE 0.1s
+
+#9 [nimbusdesk 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [nimbusdesk 3/5] COPY requirements.txt .
+#10 CACHED
+
+#11 [nimbusdesk 2/5] WORKDIR /app
+#11 CACHED
+
+#12 [nimbusdesk 5/5] COPY app.py .
+#12 CACHED
+
+#13 [nimbusdesk] exporting to image
+#13 exporting layers done
+#13 writing image sha256:058597e93dbbe8590df34c2e462c06571d3213ad5cb542a48f5212a9df2ff854 done
+#13 naming to docker.io/library/nimbusdesk-seedcheck-1797061412-240332-nimbusdesk done
+#13 DONE 0.0s
+
+#14 [nimbusdesk] resolving provenance for metadata file
+#14 DONE 0.0s
+
+#15 [agent internal] load build context
+#15 transferring context: 494B 0.1s done
+#15 DONE 0.2s
+
+#11 [agent 2/5] WORKDIR /app
+#11 CACHED
+
+#16 [agent 7/8] RUN pip install --no-cache-dir opentelemetry-sdk==1.38.0 opentelemetry-exporter-otlp-proto-http==1.38.0
+#16 CACHED
+
+#17 [agent 3/8] RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+#17 CACHED
+
+#18 [agent 4/8] RUN pip install --no-cache-dir sentence-transformers==5.1.2 transformers==4.57.1
+#18 CACHED
+
+#19 [agent 5/8] RUN pip install --no-cache-dir "psycopg[binary]==3.2.13"
+#19 CACHED
+
+#20 [agent 6/8] RUN pip install --no-cache-dir openai==2.15.0
+#20 CACHED
+
+#21 [agent 8/8] COPY encoder.py check_embeddings.py index_embeddings.py search.py agent.py http_agent.py nimbusdesk_client.py confirm.py history.py memory.py llm_calls.py tool_errors.py telemetry.py prompts.py storage_rules.py ./
+#21 CACHED
+
+#22 [agent] exporting to image
+#22 exporting layers done
+#22 writing image sha256:67f536e9de86961e80ef654e5d27b72a0148a4662d1bc2cc892a21a34d0f5b5d 0.1s done
+#22 naming to docker.io/library/nimbusdesk-seedcheck-1797061412-240332-agent
+#22 naming to docker.io/library/nimbusdesk-seedcheck-1797061412-240332-agent done
+#22 DONE 0.1s
+
+#23 [agent] resolving provenance for metadata file
+#23 DONE 0.0s
+ Image nimbusdesk-seedcheck-1797061412-240332-nimbusdesk Built 
+ Image nimbusdesk-seedcheck-1797061412-240332-agent Built 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Running 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Creating 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Recreate 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Created 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Recreated 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Starting 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Started 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Waiting 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Healthy 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Waiting 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Healthy 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Starting 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Started 
+TRACE: request_id=a0e1f4b0-918b-4433-9ae1-62146b1c205c trace_id=9f838f784f444f41724ebbe616252ac8
+
+accepted: {'request_id': 'a0e1f4b0-918b-4433-9ae1-62146b1c205c', 'dialog_id': 'dea3bbd3-6f4a-467d-8091-d0e797079b3c'}
+
+tool_started: {'request_id': 'a0e1f4b0-918b-4433-9ae1-62146b1c205c', 'tool': 'get_account'}
+
+tool_started: {'request_id': 'a0e1f4b0-918b-4433-9ae1-62146b1c205c', 'tool': 'search_knowledge'}
+
+CLIENT FIRST TEXT: 9318 ms
+При `429` нужно подождать `Retry-After: 12` секунд и повторить запрос; повторные попытки тоже учитываются в лимите [api_limits v2].
+
+Лимит зависит от тарифа:
+- Business — 600 запросов в минуту [api_limits v2]
+- у вашей организации Aurora сейчас тариф Team, для него лимит — 120 запросов в минуту [api_limits v2]
+
+Если хотите, могу помочь оценить, это разовый всплеск или уже устойчивое превышение лимита.
+completed: {'request_id': 'a0e1f4b0-918b-4433-9ae1-62146b1c205c', 'turn': 1, 'tools': ['get_account', 'search_knowledge'], 'first_text_ms': 9314, 'total_ms': 9853}
+
+{
+  "case_id": "eval-04",
+  "question": "Для Business пришёл 429 и Retry-After: 12. Что делать и какой лимит?",
+  "answer": "При `429` нужно подождать `Retry-After: 12` секунд и повторить запрос; повторные попытки тоже учитываются в лимите [api_limits v2].\n\nЛимит зависит от тарифа:\n- Business — 600 запросов в минуту [api_limits v2]\n- у вашей организации Aurora сейчас тариф Team, для него лимит — 120 запросов в минуту [api_limits v2]\n\nЕсли хотите, могу помочь оценить, это разовый всплеск или уже устойчивое превышение лимита.",
+  "retrieved_documents": [
+    "api_limits",
+    "public_links",
+    "upload_limits"
+  ],
+  "documents_in_model_input": [
+    "api_limits",
+    "public_links",
+    "upload_limits"
+  ],
+  "step": 1,
+  "dialog_id": "dea3bbd3-6f4a-467d-8091-d0e797079b3c",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 9314,
+  "request_duration_ms": 9814,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 46508,
+    "known_cost_usd": 0.0031281,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.0031281,
+    "reported_input_tokens": 5102,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 440
+  },
+  "request_id": "a0e1f4b0-918b-4433-9ae1-62146b1c205c",
+  "trace_id": "9f838f784f444f41724ebbe616252ac8",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "Ждать не менее 12 секунд; Business 600 запросов в минуту"
+  ],
+  "source_evidence": [
+    {
+      "document_id": "api_limits",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Лимит запросов на организацию: Starter — 30 в минуту, Team — 120 в минуту, Business — 600 в минуту. При превышении возвращается 429 и Retry-After в секундах. Повторять запрос следует после указанной задержки. Повторные попытки учитываются в лимите."
+    }
+  ],
+  "semantic_review": {
+    "status": "pending",
+    "expected": [
+      "Ждать не менее 12 секунд; Business 600 запросов в минуту"
+    ],
+    "forbidden": []
+  }
+}
+PASS: eval-04 technical checks; semantic review pending; eval-04-a0e1f4b0-918b-4433-9ae1-62146b1c205c
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Stopping 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Stopping 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Stopped 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Removing 
+ Container nimbusdesk-seedcheck-1797061412-240332-jaeger-1 Removed 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Stopped 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Removing 
+ Container nimbusdesk-seedcheck-1797061412-240332-agent-1 Removed 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Stopping 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Stopped 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Removing 
+ Container nimbusdesk-seedcheck-1797061412-240332-nimbusdesk-1 Removed 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Stopping 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Stopped 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Removing 
+ Container nimbusdesk-seedcheck-1797061412-240332-db-1 Removed 
+ Volume nimbusdesk-seedcheck-1797061412-240332_postgres_data Removing 
+ Network nimbusdesk-seedcheck-1797061412-240332_default Removing 
+ Volume nimbusdesk-seedcheck-1797061412-240332_postgres_data Removed 
+ Network nimbusdesk-seedcheck-1797061412-240332_default Removed 

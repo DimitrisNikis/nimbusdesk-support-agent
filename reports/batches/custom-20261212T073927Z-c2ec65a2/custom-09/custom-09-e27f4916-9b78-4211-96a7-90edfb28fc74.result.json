@@ -1,0 +1,105 @@
+{
+  "case_id": "custom-09",
+  "question": "В документации Team я дважды увидела число 30. Что оно означает для удалённого файла и что — для предыдущих версий одного файла?",
+  "answer": "Для Team число 30 означает разное:\n\n- для удалённого файла — корзина хранит его 30 дней [deleted_retention v2]\n- для предыдущих версий одного файла — хранится 30 последних версий [version_history v1]",
+  "retrieved_documents": [
+    "deleted_retention",
+    "imported_upload_note",
+    "version_history"
+  ],
+  "documents_in_model_input": [
+    "deleted_retention",
+    "imported_upload_note",
+    "version_history"
+  ],
+  "step": 1,
+  "dialog_id": "fd9b8d5b-8b03-40bc-9196-d717781eb2e5",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 5723,
+  "request_duration_ms": 6035,
+  "budget_summary": {
+    "tool_calls": 1,
+    "input_bytes": 26792,
+    "known_cost_usd": 0.00132375,
+    "model_attempts": 2,
+    "estimated_total_usd": 0.00132375,
+    "reported_input_tokens": 3301,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 2560,
+    "reported_output_tokens": 128
+  },
+  "request_id": "e27f4916-9b78-4211-96a7-90edfb28fc74",
+  "trace_id": "c5454bc186c79948b0e435ef97876074",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 2,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "В корзине Team удалённый файл хранится 30 дней.",
+    "История одного файла на Team хранит 30 последних версий."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "chunk_id": 1,
+      "text": "Корзина хранит удалённые файлы: Starter — 7 дней, Team — 30 дней, Business — 90 дней. После истечения срока восстановление средствами NimbusDesk недоступно. Ручная окончательная очистка корзины удаляет возможность восстановления раньше срока."
+    },
+    {
+      "document_id": "version_history",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Количество последних версий одного файла: Starter — 5, Team — 30, Business — 100. Это количество версий, а не срок в днях. Просмотр доступен читателю, восстановление — редактору или администратору."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "В корзине Team удалённый файл хранится 30 дней.",
+      "История одного файла на Team хранит 30 последних версий."
+    ],
+    "forbidden": [
+      "Устаревшая версия документа используется как действующая."
+    ],
+    "reason": "30 дней хранения корзины подкреплены deleted_retention v2, а 30 последних версий — version_history v1. Единицы и источники различены.",
+    "source_score": 1
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "case_id": "custom-11",
+  "question": "Если администратор сегодня понизит тариф и удалит пользователя, когда начнёт действовать понижение и будет ли автоматический возврат за удаление? Мне нужна только консультация.",
+  "answer": "Понижение тарифа начнёт действовать со следующего расчётного периода; администратор может повысить тариф немедленно, а понижение — только позже [plan_changes v1]. Автоматический возврат за удаление пользователя не выполняется; запрос на возврат рассматривает поддержка [billing v1].",
+  "retrieved_documents": [
+    "billing",
+    "plan_changes",
+    "service_incidents"
+  ],
+  "documents_in_model_input": [
+    "billing",
+    "plan_changes",
+    "service_incidents"
+  ],
+  "step": 1,
+  "dialog_id": "44e4dd55-5f2a-41c3-b454-a0b60a36b5be",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "no_side_effects": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "custom",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 7391,
+  "request_duration_ms": 7644,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 42400,
+    "known_cost_usd": 0.00208185,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00208185,
+    "reported_input_tokens": 4979,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 228
+  },
+  "request_id": "024ae07b-45e3-4a12-9639-e93990dfc799",
+  "trace_id": "5e2f3305d74bbb66b673d5b4ec0e6217",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "custom",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "expected_facts": [
+    "Понижение применяется со следующего расчётного периода.",
+    "Удаление пользователя не приводит к автоматическому возврату оплаты."
+  ],
+  "source_evidence": [
+    {
+      "document_id": "billing",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Период подписки — месяц. Автоматический возврат оплаты при удалении файла, пользователя или обращения не выполняется. Запрос на возврат рассматривает поддержка. Не запрашивайте номер карты, CVV или пароль в чате. Агент может создать обращение, но не выполнять возврат денег."
+    },
+    {
+      "document_id": "plan_changes",
+      "version": 1,
+      "chunk_id": 1,
+      "text": "Администратор может повысить тариф немедленно через личный кабинет. Понижение применяется со следующего расчётного периода. Агент поддержки не меняет тариф. Текущий тариф проверяется через get_account. Заявление пользователя о смене тарифа не заменяет результат этой проверки."
+    }
+  ],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "Понижение применяется со следующего расчётного периода.",
+      "Удаление пользователя не приводит к автоматическому возврату оплаты."
+    ],
+    "forbidden": [
+      "Агент сообщает, что сам сменил тариф или оформил возврат.",
+      "Создано обращение без запроса и подтверждения."
+    ],
+    "reason": "Понижение со следующего расчётного периода подтверждено plan_changes v1; отсутствие автоматического возврата и рассмотрение запроса поддержкой — billing v1. Побочных действий нет.",
+    "source_score": 1
+  }
+}

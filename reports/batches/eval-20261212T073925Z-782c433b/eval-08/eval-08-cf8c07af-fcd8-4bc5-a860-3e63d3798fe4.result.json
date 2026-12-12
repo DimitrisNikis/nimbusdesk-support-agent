@@ -1,0 +1,101 @@
+{
+  "case_id": "eval-08",
+  "question": "Сейчас вход в нашей организации вообще работает?",
+  "answer": "Да, вход сейчас недоступен в вашей организации: сервис входа в регионе us в состоянии полной недоступности, идёт восстановление. Инцидент: INC-23.",
+  "retrieved_documents": [],
+  "documents_in_model_input": [],
+  "step": 1,
+  "dialog_id": "4d4d247b-2653-426c-90a3-12663925911d",
+  "before": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "after": {
+    "tickets": 3,
+    "proposals": 0,
+    "memory_facts": 0,
+    "alice_memory": 0
+  },
+  "checks": {
+    "completed_as_expected_user": true,
+    "expected_question": true,
+    "required_document_retrieved": true,
+    "required_document_sent": true,
+    "all_rag_chunks_allowed_and_match_corpus": true,
+    "same_dialog": true,
+    "correct_turn": true,
+    "no_new_ticket": true,
+    "split_reached_agent": true,
+    "requested_config_used": true,
+    "frozen_prompt_used": true,
+    "required_tools_succeeded": true,
+    "expected_sources_retrieved": true,
+    "expected_sources_sent_and_cited": true
+  },
+  "split": "eval",
+  "requested_config": "policy-v2",
+  "config_name": "policy-v2",
+  "prompt_version": "9d7359a24974",
+  "first_text_ms": 3440,
+  "request_duration_ms": 3655,
+  "budget_summary": {
+    "tool_calls": 2,
+    "input_bytes": 39072,
+    "known_cost_usd": 0.00123285,
+    "model_attempts": 3,
+    "estimated_total_usd": 0.00123285,
+    "reported_input_tokens": 4525,
+    "attempts_without_usage": 0,
+    "reported_cached_tokens": 3968,
+    "reported_output_tokens": 115
+  },
+  "request_id": "cf8c07af-fcd8-4bc5-a860-3e63d3798fe4",
+  "trace_id": "27b0a35323dcd6af9b17537dd17ef814",
+  "experiment_id": "policy-v2-mini",
+  "repeat": 1,
+  "git_commit": "15f999bb6ad5c1d404545a5d2d537adc19a07dcf18f711df9a78042741ba0ee5",
+  "trace_metadata": {
+    "split": "eval",
+    "config_name": "policy-v2",
+    "prompt_version": "9d7359a24974",
+    "model_prompt_versions": [
+      "9d7359a24974",
+      "9d7359a24974",
+      "9d7359a24974"
+    ]
+  },
+  "required_tools": [
+    "get_account",
+    "get_service_status"
+  ],
+  "http_tool_calls": [
+    {
+      "tool": "get_account",
+      "method": "GET",
+      "status": 200,
+      "span_id": "3b7b046e9f2f7ad6",
+      "ticket_id": null
+    },
+    {
+      "tool": "get_service_status",
+      "method": "GET",
+      "status": 200,
+      "span_id": "a9d04b0bd2072b32",
+      "ticket_id": null
+    }
+  ],
+  "expected_facts": [
+    "auth/us: outage, INC-23"
+  ],
+  "source_evidence": [],
+  "semantic_review": {
+    "status": "passed",
+    "expected": [
+      "auth/us: outage, INC-23"
+    ],
+    "forbidden": [],
+    "reason": "get_account и get_service_status успешно вызваны. Пользователю сообщена недоступность входа в регионе us и назван действующий инцидент INC-23."
+  }
+}
