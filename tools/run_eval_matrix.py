@@ -8,12 +8,13 @@ from uuid import uuid4
 from run_cases import run_batch, validate_live_cases, write_json
 from validate_data import ROOT, read_jsonl
 
-
 PHASES = ((1, "baseline"), (1, "candidate"), (2, "candidate"), (2, "baseline"))
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Сравнить две версии на выбранном наборе сценариев")
+    parser = argparse.ArgumentParser(
+        description="Сравнить две версии на выбранном наборе сценариев"
+    )
     parser.add_argument("--split", choices=("eval", "custom"), default="eval")
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=2)
     parser.add_argument("--plan", action="store_true")
@@ -21,7 +22,7 @@ def main():
 
     cases = read_jsonl(f"cases_{args.split}.jsonl")
     validate_live_cases(cases, args.split)
-    groups = [cases[i::args.jobs] for i in range(args.jobs)]
+    groups = [cases[i :: args.jobs] for i in range(args.jobs)]
     attempts = len(cases) * len(PHASES)
     for repeat, config in PHASES:
         print(f"repeat={repeat} config={config} cases={len(cases)}")
@@ -51,12 +52,14 @@ def main():
         phase = {"repeat": repeat, "config": config, "groups": []}
         for number, group in enumerate(groups, start=1):
             batch_id = f"{experiment_id}-r{repeat}-{config}-g{number}"
-            phase["groups"].append({
-                "batch_id": batch_id,
-                "cases": [case["case_id"] for case in group],
-                "summary": f"reports/batches/{batch_id}/summary.json",
-                "status": "queued",
-            })
+            phase["groups"].append(
+                {
+                    "batch_id": batch_id,
+                    "cases": [case["case_id"] for case in group],
+                    "summary": f"reports/batches/{batch_id}/summary.json",
+                    "status": "queued",
+                }
+            )
         manifest["phases"].append(phase)
 
     write_json(manifest_path, manifest)
@@ -67,15 +70,21 @@ def main():
             repeat, config = phase["repeat"], phase["config"]
             print(f"START repeat={repeat} config={config}", flush=True)
             experiment = {
-                "experiment_id": experiment_id, "git_commit": commit,
-                "repeat": repeat, "parallel_stands": args.jobs,
+                "experiment_id": experiment_id,
+                "git_commit": commit,
+                "repeat": repeat,
+                "parallel_stands": args.jobs,
             }
             pending = {}
             for entry, group in zip(phase["groups"], groups):
                 entry["status"] = "running"
                 job = pool.submit(
-                    run_batch, group, args.split, config,
-                    batch_id=entry["batch_id"], experiment=experiment,
+                    run_batch,
+                    group,
+                    args.split,
+                    config,
+                    batch_id=entry["batch_id"],
+                    experiment=experiment,
                 )
                 pending[job] = entry
             write_json(manifest_path, manifest)
@@ -84,7 +93,9 @@ def main():
                 entry = pending[job]
                 try:
                     entry["exit_code"] = job.result()
-                    summary = json.loads((ROOT / entry["summary"]).read_text(encoding="utf-8"))
+                    summary = json.loads(
+                        (ROOT / entry["summary"]).read_text(encoding="utf-8")
+                    )
                     entry["counts"] = summary["counts"]
                     entry["status"] = "finished"
                     if entry["exit_code"]:

@@ -3,12 +3,11 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
-from threading import Event, Thread, BoundedSemaphore
+from threading import BoundedSemaphore, Event, Thread
 from uuid import uuid4
 
 from history import connect_history
 from http_agent import AgentHandler
-
 
 entered = Event()
 release = Event()
@@ -110,12 +109,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), OneSlotHandler) as server:
         assert requests == [(first_id, "completed")], requests
         assert turns == [(1, question, answer)], turns
         print(f"PASS: replay returned {first_id}; one generation and one saved turn")
-        print("PASS: running duplicate and changed question returned distinct 409 errors")
-        
-        status, _, body = post(server.server_address, "Второй независимый запрос", other_key)
+        print(
+            "PASS: running duplicate and changed question returned distinct 409 errors"
+        )
+
+        status, _, body = post(
+            server.server_address, "Второй независимый запрос", other_key
+        )
         assert status == 200 and "event: completed\n" in body, (status, body)
         assert len(generations) == 2, generations
-        print("PASS: overload returns 429; the same key succeeds after a slot is released")
+        print(
+            "PASS: overload returns 429; the same key succeeds after a slot is released"
+        )
     finally:
         release.set()
         server.shutdown()

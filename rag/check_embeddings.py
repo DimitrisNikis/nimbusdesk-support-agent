@@ -3,7 +3,6 @@ import sys
 
 from encoder import load_model
 
-
 chunks = [json.loads(line) for line in sys.stdin.buffer if line.strip()]
 if not chunks:
     raise SystemExit("No visible chunks received from PostgreSQL")

@@ -1,7 +1,6 @@
 import os
 from hashlib import sha256
 
-
 INSUFFICIENT_EVIDENCE = "В доступных данных NimbusDesk недостаточно сведений, чтобы ответить на этот вопрос."
 
 BASELINE_INSTRUCTIONS = f"""

@@ -14,7 +14,9 @@ class Stream(BytesIO):
     status = 200
 
     def __init__(self, events):
-        body = "".join(f"event: {event}\ndata: {json.dumps(data)}\n\n" for event, data in events)
+        body = "".join(
+            f"event: {event}\ndata: {json.dumps(data)}\n\n" for event, data in events
+        )
         super().__init__(body.encode())
         self.headers = Message()
         self.headers["Content-Type"] = "text/event-stream"
@@ -31,12 +33,14 @@ class LoadTest(unittest.TestCase):
             return run_load.send_question(8010, "test", {"dev-02": "test"}, 0)
 
     def test_service_events_and_whitespace_do_not_start_ttft(self):
-        row = self.send([
-            ("tool_started", {"tool": "search_knowledge"}),
-            ("text_delta", {"text": " "}),
-            ("model_retry", {"reason": "http_429"}),
-            ("error", {"code": "openai_retries_exhausted_http_429"}),
-        ])
+        row = self.send(
+            [
+                ("tool_started", {"tool": "search_knowledge"}),
+                ("text_delta", {"text": " "}),
+                ("model_retry", {"reason": "http_429"}),
+                ("error", {"code": "openai_retries_exhausted_http_429"}),
+            ]
+        )
         self.assertIsNone(row["first_text_ms"])
         self.assertEqual(row["http_status"], 200)
         self.assertEqual(row["model_retries"], ["http_429"])
@@ -54,7 +58,8 @@ class LoadTest(unittest.TestCase):
                 "error": "agent_busy" if rejected else None,
                 "first_text_ms": None if rejected else 50,
                 "duration_ms": 1 if rejected else 100,
-                "http_status": 429 if rejected else 200, "model_retries": [],
+                "http_status": 429 if rejected else 200,
+                "model_retries": [],
             }
 
         raw = StringIO()

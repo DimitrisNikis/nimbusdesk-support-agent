@@ -1,6 +1,5 @@
-import os
-
 import json
+import os
 import socket
 import struct
 from contextlib import closing
@@ -12,7 +11,6 @@ from uuid import uuid4
 
 from history import connect_history
 from http_agent import AgentHandler
-
 
 resume = Event()
 dialog_id = uuid4()
@@ -55,7 +53,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
             client.request(
                 "POST",
                 "/chat",
-                body=json.dumps({"question": "Проверка отмены", "dialog_id": str(dialog_id)}),
+                body=json.dumps(
+                    {"question": "Проверка отмены", "dialog_id": str(dialog_id)}
+                ),
                 headers={
                     "Authorization": f"Bearer {os.environ.get('NIMBUSDESK_USER_TOKEN', 'test-alice')}",
                     "Content-Type": "application/json",
@@ -63,7 +63,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
             )
 
             # В Linux-контейнере закрытие сокета с этими параметрами отправляет TCP RST.
-            client.sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+            client.sock.setsockopt(
+                socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)
+            )
 
             with client.getresponse() as response:
                 assert response.status == 200, response.status
@@ -73,7 +75,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), AgentHandler) as server:
                 if os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"):
                     trace_id = response.getheader("X-Trace-ID")
                     assert trace_id and len(trace_id) == 32, trace_id
-                    print(f"TRACE: request_id={request_id} trace_id={trace_id}", flush=True)
+                    print(
+                        f"TRACE: request_id={request_id} trace_id={trace_id}",
+                        flush=True,
+                    )
 
                 event = None
                 for raw_line in response:

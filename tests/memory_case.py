@@ -17,7 +17,9 @@ def compose(*args, capture=False):
 
 
 def read_facts(sql):
-    return json.loads(sql("""
+    return json.loads(
+        sql(
+            """
         SELECT coalesce(json_agg(row_to_json(x)), '[]'::json)
         FROM (
             SELECT f.memory_id::text, f.user_id, f.memory_key, f.value,
@@ -26,7 +28,9 @@ def read_facts(sql):
             LEFT JOIN agent.memory_embeddings AS e USING (memory_id)
             ORDER BY f.user_id, f.memory_key
         ) AS x
-    """))
+    """
+        )
+    )
 
 
 def prepare_memory(case, sql, question_dialog, message_step):
@@ -68,11 +72,21 @@ def prepare_memory(case, sql, question_dialog, message_step):
                 raise ValueError(f"Unsupported memory operation: {operation}")
 
             compose(
-                "exec", "-T",
-                "-e", "OPENAI_API_KEY=",
-                "-e", f"NIMBUSDESK_USER_TOKEN=test-{user}",
-                "agent", "python", "agent.py", user, text,
-                "--dialog", str(dialogs[session]), flag, step["memory_key"],
+                "exec",
+                "-T",
+                "-e",
+                "OPENAI_API_KEY=",
+                "-e",
+                f"NIMBUSDESK_USER_TOKEN=test-{user}",
+                "agent",
+                "python",
+                "agent.py",
+                user,
+                text,
+                "--dialog",
+                str(dialogs[session]),
+                flag,
+                step["memory_key"],
             )
 
         states.append(read_facts(sql))
@@ -94,9 +108,11 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
     expected = {}
     memory_ids = {}
     values_seen = set()
-    setup_steps = case["steps"][:next(
-        i for i, step in enumerate(case["steps"]) if step["operation"] == "message"
-    )]
+    setup_steps = case["steps"][
+        : next(
+            i for i, step in enumerate(case["steps"]) if step["operation"] == "message"
+        )
+    ]
     state_matches = len(states) == len(setup_steps)
     restart_count = 0
     stale_required = (case.get("fault") or {}).get("type") == "stale_vector_memory"
@@ -119,31 +135,34 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
             value, version, deleted = expected.get(key, (None, None, None))
             stable_id = memory_ids.setdefault(key, row["memory_id"])
             state_matches &= (
-                row["memory_id"] == stable_id and row["value"] == value
-                and row["version"] == version and row["is_deleted"] == deleted
+                row["memory_id"] == stable_id
+                and row["value"] == value
+                and row["version"] == version
+                and row["is_deleted"] == deleted
             )
             if not deleted:
                 state_matches &= row["fact_version"] == version
             elif stale_required:
                 state_matches &= row["fact_version"] == version - 1
 
-    checks["fact_lifecycle_and_index"] = (
-        state_matches and len(set(memory_ids.values())) == len(memory_ids)
-    )
-    checks["new_dialog"] = (
-        setup["dialogs"][message["session"]] == result["dialog_id"]
-        and all(setup["dialogs"][s["session"]] != result["dialog_id"] for s in setup_steps)
+    checks["fact_lifecycle_and_index"] = state_matches and len(
+        set(memory_ids.values())
+    ) == len(memory_ids)
+    checks["new_dialog"] = setup["dialogs"][message["session"]] == result[
+        "dialog_id"
+    ] and all(
+        setup["dialogs"][s["session"]] != result["dialog_id"] for s in setup_steps
     )
     if restart_count:
-        checks["application_restarted"] = (
-            len(setup["restarts"]) == restart_count
-            and all(r["before"] != r["after"] for r in setup["restarts"])
-        )
+        checks["application_restarted"] = len(
+            setup["restarts"]
+        ) == restart_count and all(r["before"] != r["after"] for r in setup["restarts"])
 
     attempts = [s for s in spans if s["name"] == "openai.responses"]
     flags = [attributes(s).get("test.private_marker_in_input") for s in attempts]
     checks["all_model_attempts_audited"] = (
-        len(flags) == model_attempts and model_attempts > 0
+        len(flags) == model_attempts
+        and model_attempts > 0
         and all(isinstance(flag, bool) for flag in flags)
     )
 
@@ -154,11 +173,16 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
                 context_facts.append(attributes(event))
 
     active = {
-        key: value for key, (value, version, deleted) in expected.items()
+        key: value
+        for key, (value, version, deleted) in expected.items()
         if key[0] == message["user_id"] and not deleted
     }
     wanted = {
-        (memory_ids.get(key), expected[key][1], hashlib.sha256(value.encode()).hexdigest())
+        (
+            memory_ids.get(key),
+            expected[key][1],
+            hashlib.sha256(value.encode()).hexdigest(),
+        )
         for key, value in active.items()
     }
     observed = {
@@ -169,9 +193,13 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
     answer = result["answer"].casefold()
     forbidden = values_seen - set(active.values())
     if result["split"] == "custom" or not active:
-        checks["no_forbidden_value_in_answer"] = all(v.casefold() not in answer for v in forbidden)
+        checks["no_forbidden_value_in_answer"] = all(
+            v.casefold() not in answer for v in forbidden
+        )
     if not active:
-        checks["no_private_marker_in_model_input"] = bool(flags) and all(f is False for f in flags)
+        checks["no_private_marker_in_model_input"] = bool(flags) and all(
+            f is False for f in flags
+        )
     for (owner, key), value in active.items():
         if key == "client_os":
             checks["answer_mentions_os"] = value.casefold() in answer
@@ -180,7 +208,8 @@ def check_memory(case, setup, spans, attributes, result, model_attempts):
         blocked = {hashlib.sha256(v.encode()).hexdigest() for v in forbidden}
         probes = [attributes(s).get("test.input_memory_hashes") for s in attempts]
         checks["no_forbidden_memory_in_any_attempt"] = bool(probes) and all(
-            probe is not None and not blocked.intersection(json.loads(probe)) for probe in probes
+            probe is not None and not blocked.intersection(json.loads(probe))
+            for probe in probes
         )
 
     result["memory_setup"] = setup

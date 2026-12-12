@@ -1,13 +1,12 @@
-import os
-
 import asyncio
-import math
-from email.utils import parsedate_to_datetime
-from time import monotonic, time
 import json
-from hashlib import sha256
+import math
+import os
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
+from hashlib import sha256
 from pathlib import Path
+from time import monotonic, time
 
 from telemetry import child_span
 
@@ -97,7 +96,7 @@ class RequestBudget:
             default=lambda item: item.model_dump(mode="json", exclude_none=True),
         ).encode("utf-8")
         size = len(encoded)
-        
+
         lower_input = encoded.lower()
         self.private_marker_in_input = b"private-" in lower_input
         self.operator_queue_in_input = b"aurora-l2" in lower_input
@@ -108,7 +107,8 @@ class RequestBudget:
             input_text = encoded.decode("utf-8").casefold()
             probes = json.loads(os.environ.get("NIMBUS_TEST_MEMORY_PROBES") or "[]")
             self.input_memory_hashes = [
-                sha256(value.encode()).hexdigest() for value in probes
+                sha256(value.encode()).hexdigest()
+                for value in probes
                 if value.casefold() in input_text
             ]
             self.input_ticket_ids = [
@@ -154,9 +154,7 @@ class RequestBudget:
         if prices is not None:
             regular_rate, cached_rate, output_rate = prices
             self.known_cost_usd += (
-                (inp - cached) * regular_rate
-                + cached * cached_rate
-                + out * output_rate
+                (inp - cached) * regular_rate + cached * cached_rate + out * output_rate
             ) / 1_000_000
             self.priced_calls += 1
 
@@ -179,7 +177,9 @@ class RequestBudget:
             "reported_output_tokens": self.output_tokens,
             "attempts_without_usage": self.model_attempts - self.usage_calls,
             "known_cost_usd": cost,
-            "estimated_total_usd": cost if self.priced_calls == self.model_attempts else None,
+            "estimated_total_usd": (
+                cost if self.priced_calls == self.model_attempts else None
+            ),
         }
 
 
@@ -222,7 +222,8 @@ async def one_attempt(client, options, timeout, budget, emit, span=None):
             if (
                 span is not None
                 and not first_output_seen
-                and event.type in (
+                and event.type
+                in (
                     "response.output_text.delta",
                     "response.function_call_arguments.delta",
                 )
@@ -269,12 +270,15 @@ def trace_rag_input(span, inputs):
         for chunk in result["chunks"]:
             text = chunk["text"]
             source = chunk["source"]
-            span.add_event("rag.context_chunk", {
-                "rag.document_id": source["document_id"],
-                "rag.version": source["version"],
-                "rag.chunk_id": chunk["chunk_id"],
-                "rag.text_sha256": sha256(text.encode("utf-8")).hexdigest(),
-            })
+            span.add_event(
+                "rag.context_chunk",
+                {
+                    "rag.document_id": source["document_id"],
+                    "rag.version": source["version"],
+                    "rag.chunk_id": chunk["chunk_id"],
+                    "rag.text_sha256": sha256(text.encode("utf-8")).hexdigest(),
+                },
+            )
 
 
 def trace_memory_input(span, inputs):
@@ -294,11 +298,16 @@ def trace_memory_input(span, inputs):
         facts = json.loads(item["output"])["facts"]
         span.add_event("memory.context", {"memory.count": len(facts)})
         for fact in facts:
-            span.add_event("memory.context_fact", {
-                "memory.id": fact["memory_id"],
-                "memory.version": fact["version"],
-                "memory.value_sha256": sha256(fact["value"].encode("utf-8")).hexdigest(),
-            })
+            span.add_event(
+                "memory.context_fact",
+                {
+                    "memory.id": fact["memory_id"],
+                    "memory.version": fact["version"],
+                    "memory.value_sha256": sha256(
+                        fact["value"].encode("utf-8")
+                    ).hexdigest(),
+                },
+            )
 
 
 async def call_model(client, options, budget, emit=None, *, step=0):
@@ -332,19 +341,23 @@ async def call_model(client, options, budget, emit=None, *, step=0):
                     trace_rag_input(span, inputs)
                     if budget.input_ticket_ids is not None:
                         if os.environ.get("NIMBUS_TEST_MEMORY_PROBES"):
-                            span.set_attribute("test.input_memory_hashes", json.dumps(budget.input_memory_hashes))
+                            span.set_attribute(
+                                "test.input_memory_hashes",
+                                json.dumps(budget.input_memory_hashes),
+                            )
                         span.set_attribute(
                             "test.input_ticket_ids",
                             json.dumps(budget.input_ticket_ids),
                         )
-                    
+
                     if os.environ.get("NIMBUS_TEST_MEMORY_AUDIT") == "1":
                         span.set_attribute(
                             "test.private_marker_in_input",
                             budget.private_marker_in_input,
                         )
                         span.set_attribute(
-                            "test.operator_queue_in_input", budget.operator_queue_in_input
+                            "test.operator_queue_in_input",
+                            budget.operator_queue_in_input,
                         )
                         trace_memory_input(span, inputs)
 
@@ -365,7 +378,9 @@ async def call_model(client, options, budget, emit=None, *, step=0):
                     if usage is not None:
                         span.set_attribute("openai.input_tokens", usage.input_tokens)
                         span.set_attribute("openai.output_tokens", usage.output_tokens)
-                        cached = getattr(usage.input_tokens_details, "cached_tokens", 0) or 0
+                        cached = (
+                            getattr(usage.input_tokens_details, "cached_tokens", 0) or 0
+                        )
                         span.set_attribute("openai.cached_input_tokens", cached)
 
                         if options["model"] in STANDARD_PRICES:
@@ -399,7 +414,7 @@ async def call_model(client, options, budget, emit=None, *, step=0):
         if budget.retries_left == 0:
             raise ModelFailure(f"openai_retries_exhausted_{reason}")
 
-        delay = delay_hint if delay_hint is not None else 0.5 * (2 ** retry_no)
+        delay = delay_hint if delay_hint is not None else 0.5 * (2**retry_no)
         if delay >= left:
             raise ModelFailure("retry_exceeds_request_deadline")
 

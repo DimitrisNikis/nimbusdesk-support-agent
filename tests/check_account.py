@@ -1,8 +1,8 @@
 import json
 from http.client import HTTPConnection
 from uuid import UUID
-import psycopg
 
+import psycopg
 
 conn = HTTPConnection("127.0.0.1", 8000, timeout=5)
 
@@ -45,7 +45,9 @@ for token, region, status, incident_id in [
     assert response.status == 200, (response.status, result)
     assert result["service_id"] == "upload", result
     assert (result["region"], result["status"], result["incident_id"]) == (
-        region, status, incident_id
+        region,
+        status,
+        incident_id,
     ), result
 
     print(f"PASS: upload in {region}: {status}, incident={incident_id}")
@@ -117,8 +119,12 @@ with psycopg.connect(connect_timeout=3, autocommit=True) as db:
         (proposal_id,),
     ).fetchone()
     assert saved == (
-        "alice", "aurora", draft["service_id"], draft["subject"],
-        draft["description"], draft["priority"],
+        "alice",
+        "aurora",
+        draft["service_id"],
+        draft["subject"],
+        draft["description"],
+        draft["priority"],
     ), saved
 
     after = db.execute(count_tickets).fetchone()[0]
@@ -201,10 +207,18 @@ with psycopg.connect(connect_timeout=3) as db:
     ).fetchall()
 
 assert total == after + 1, (after, total)
-assert saved == [(
-    ticket_id, "alice", "aurora", draft["service_id"],
-    draft["subject"], draft["description"], draft["priority"], "open",
-)], saved
+assert saved == [
+    (
+        ticket_id,
+        "alice",
+        "aurora",
+        draft["service_id"],
+        draft["subject"],
+        draft["description"],
+        draft["priority"],
+        "open",
+    )
+], saved
 print("PASS: repeated confirmation returned the same ticket_id and created one ticket")
 
 conn.close()

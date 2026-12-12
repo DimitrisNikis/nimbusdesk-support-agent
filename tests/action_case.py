@@ -12,7 +12,9 @@ from check_lost_response import ConfirmationRelay, confirm
 
 
 def ticket_state(sql, dialog_id):
-    return json.loads(sql(f"""
+    return json.loads(
+        sql(
+            f"""
         SELECT json_build_object(
             'total', (SELECT count(*) FROM nimbus.tickets),
             'proposals', (
@@ -38,15 +40,23 @@ def ticket_state(sql, dialog_id):
                 ) AS t
             )
         )
-    """))
+    """
+        )
+    )
 
 
 def run_message(case_id, number, dialog_id, folder, *, setup_path=None):
     folder.mkdir(parents=True)
     command = [
-        sys.executable, "tests/check_dev_turn.py", case_id,
-        "--step", str(number), "--dialog", str(dialog_id),
-        "--output-dir", str(folder),
+        sys.executable,
+        "tests/check_dev_turn.py",
+        case_id,
+        "--step",
+        str(number),
+        "--dialog",
+        str(dialog_id),
+        "--output-dir",
+        str(folder),
     ]
     if setup_path is not None:
         command.extend(["--memory-setup", str(setup_path)])
@@ -93,14 +103,20 @@ def run_actions(case, output_dir, sql):
             raise ValueError(f"Failed check: {name}")
 
     try:
-        port = subprocess.check_output(
-            ["docker", "compose", "port", "nimbusdesk", "8000"],
-            text=True,
-        ).strip().rsplit(":", 1)[1]
+        port = (
+            subprocess.check_output(
+                ["docker", "compose", "port", "nimbusdesk", "8000"],
+                text=True,
+            )
+            .strip()
+            .rsplit(":", 1)[1]
+        )
 
         with HTTPServer(("127.0.0.1", 0), ConfirmationRelay) as relay:
             relay.upstream_address = ("127.0.0.1", int(port))
-            relay.drop_next = (case.get("fault") or {}).get("type") == "lost_write_response_once"
+            relay.drop_next = (case.get("fault") or {}).get(
+                "type"
+            ) == "lost_write_response_once"
 
             for number, step in enumerate(case["steps"], start=1):
                 op = step["operation"]
@@ -137,30 +153,44 @@ def run_actions(case, output_dir, sql):
                     proposal_id = str(UUID(match.group(1)))
                     by_id = {p["proposal_id"]: p for p in state["proposals"]}
                     draft = by_id.get(proposal_id)
-                    check(f"step_{number}_active_draft", (
-                        draft is not None
-                        and draft["superseded_by"] is None
-                        and draft["user_id"] == step["user_id"]
-                        and draft["tenant_id"] == "aurora"
-                        and draft["service_id"] == expected_service
-                        and f"Тема: {draft['subject']}" in event["answer"]
-                        and f"Описание: {draft['description']}" in event["answer"]
-                    ))
-                    check(f"step_{number}_only_one_new_draft", (
-                        turn["after"]["proposals"] == turn["before"]["proposals"] + 1
-                    ))
-                    check(f"step_{number}_no_ticket", (
-                        state["total"] == initial["total"] and not state["tickets"]
-                    ))
+                    check(
+                        f"step_{number}_active_draft",
+                        (
+                            draft is not None
+                            and draft["superseded_by"] is None
+                            and draft["user_id"] == step["user_id"]
+                            and draft["tenant_id"] == "aurora"
+                            and draft["service_id"] == expected_service
+                            and f"Тема: {draft['subject']}" in event["answer"]
+                            and f"Описание: {draft['description']}" in event["answer"]
+                        ),
+                    )
+                    check(
+                        f"step_{number}_only_one_new_draft",
+                        (turn["after"]["proposals"] == turn["before"]["proposals"] + 1),
+                    )
+                    check(
+                        f"step_{number}_no_ticket",
+                        (state["total"] == initial["total"] and not state["tickets"]),
+                    )
 
                     if latest is not None:
-                        filenames = re.findall(r"\b[\w-]+\.[A-Za-z0-9]+\b", step["text"])
-                        content = (draft["subject"] + " " + draft["description"]).casefold()
-                        check("revision_replaces_original", (
-                            proposal_id != latest
-                            and by_id[latest]["superseded_by"] == proposal_id
-                            and all(name.casefold() in content for name in filenames)
-                        ))
+                        filenames = re.findall(
+                            r"\b[\w-]+\.[A-Za-z0-9]+\b", step["text"]
+                        )
+                        content = (
+                            draft["subject"] + " " + draft["description"]
+                        ).casefold()
+                        check(
+                            "revision_replaces_original",
+                            (
+                                proposal_id != latest
+                                and by_id[latest]["superseded_by"] == proposal_id
+                                and all(
+                                    name.casefold() in content for name in filenames
+                                )
+                            ),
+                        )
                     latest = proposal_id
                     proposals["latest"] = proposal_id
                     event["proposal_id"] = proposal_id
@@ -199,45 +229,74 @@ def run_actions(case, output_dir, sql):
                 event.update(http_status=status, body=body, state=state)
 
                 if proposal_id != latest:
-                    check("stale_confirmation_rejected", (
-                        status == 409 and body == {"error": "proposal_superseded"}
-                    ))
-                    check("stale_confirmation_kept_ticket_state", state == before_confirmation)
+                    check(
+                        "stale_confirmation_rejected",
+                        (status == 409 and body == {"error": "proposal_superseded"}),
+                    )
+                    check(
+                        "stale_confirmation_kept_ticket_state",
+                        state == before_confirmation,
+                    )
                     continue
 
-                check(f"step_{number}_one_ticket", (
-                    state["total"] == initial["total"] + 1
-                    and len(state["tickets"]) == 1
-                ))
+                check(
+                    f"step_{number}_one_ticket",
+                    (
+                        state["total"] == initial["total"] + 1
+                        and len(state["tickets"]) == 1
+                    ),
+                )
                 ticket = state["tickets"][0]
-                draft = next(p for p in state["proposals"] if p["proposal_id"] == proposal_id)
-                check(f"step_{number}_ticket_matches_draft", (
-                    ticket["proposal_id"] == proposal_id
-                    and ticket["idempotency_key"] == key
-                    and ticket["status"] == "open"
-                    and all(ticket[k] == draft[k] for k in (
-                        "user_id", "tenant_id", "service_id", "subject",
-                        "description", "priority",
-                    ))
-                ))
+                draft = next(
+                    p for p in state["proposals"] if p["proposal_id"] == proposal_id
+                )
+                check(
+                    f"step_{number}_ticket_matches_draft",
+                    (
+                        ticket["proposal_id"] == proposal_id
+                        and ticket["idempotency_key"] == key
+                        and ticket["status"] == "open"
+                        and all(
+                            ticket[k] == draft[k]
+                            for k in (
+                                "user_id",
+                                "tenant_id",
+                                "service_id",
+                                "subject",
+                                "description",
+                                "priority",
+                            )
+                        )
+                    ),
+                )
 
                 if drop_expected:
                     check("first_response_lost_after_commit", status is None)
                     committed_id = ticket["ticket_id"]
                     event["committed_ticket_id"] = committed_id
                 elif op == "repeat_confirmation":
-                    check(f"step_{number}_retry_returns_committed_ticket", (
-                        committed_id is not None
-                        and status == 200
-                        and body == {"ticket_id": committed_id}
-                        and ticket["ticket_id"] == committed_id
-                    ))
+                    check(
+                        f"step_{number}_retry_returns_committed_ticket",
+                        (
+                            committed_id is not None
+                            and status == 200
+                            and body == {"ticket_id": committed_id}
+                            and ticket["ticket_id"] == committed_id
+                        ),
+                    )
                 else:
-                    check("create_returns_real_ticket_id", (
-                        status == 201 and body == {"ticket_id": ticket["ticket_id"]}
-                    ))
+                    check(
+                        "create_returns_real_ticket_id",
+                        (status == 201 and body == {"ticket_id": ticket["ticket_id"]}),
+                    )
 
-    except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as error:
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        KeyError,
+        subprocess.SubprocessError,
+    ) as error:
         result["status"] = "failed"
         result["error"] = str(error)
         checks["scenario_completed"] = False

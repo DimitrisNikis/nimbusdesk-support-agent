@@ -1,12 +1,10 @@
-import os
-
-import psycopg
 import hashlib
 import json
+import os
 from uuid import uuid4
 
+import psycopg
 from psycopg.rows import dict_row
-
 
 HISTORY_TURNS = 6
 
@@ -62,7 +60,13 @@ def save_turn(db, user_id, dialog_id, turn_no, question, answer):
 
 
 def register_request(
-    user_id, requested_dialog_id, question, key, *, config_name, prompt_version,
+    user_id,
+    requested_dialog_id,
+    question,
+    key,
+    *,
+    config_name,
+    prompt_version,
     on_new=None,
 ):
     request_id = uuid4()
@@ -88,8 +92,13 @@ def register_request(
             RETURNING request_id::text, dialog_id
             """,
             (
-                request_id, user_id, dialog_id, key, fingerprint,
-                config_name, prompt_version,
+                request_id,
+                user_id,
+                dialog_id,
+                key,
+                fingerprint,
+                config_name,
+                prompt_version,
             ),
         )
         created = cur.fetchone()

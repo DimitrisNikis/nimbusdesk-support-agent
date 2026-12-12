@@ -1,10 +1,8 @@
 import json
 
 import psycopg
-from psycopg.rows import dict_row
-
 from encoder import MODEL_ID, load_model
-
+from psycopg.rows import dict_row
 
 with psycopg.connect(connect_timeout=5, row_factory=dict_row) as conn:
     pending = conn.execute(

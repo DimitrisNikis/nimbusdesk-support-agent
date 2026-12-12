@@ -3,7 +3,6 @@ from uuid import uuid4
 from history import connect_history, save_turn, start_turn
 from memory import recall_memory, remember
 
-
 user_id = "alice"
 key = "client_os"
 first_dialog = uuid4()
@@ -15,7 +14,9 @@ with connect_history() as db:
 
     original_id, version = remember(db, user_id, key, "Linux")
     assert version == 1, version
-    save_turn(db, user_id, first_dialog, turn, "Запомни мою ОС: Linux.", "Запомнил: Linux.")
+    save_turn(
+        db, user_id, first_dialog, turn, "Запомни мою ОС: Linux.", "Запомнил: Linux."
+    )
 
 with connect_history() as db:
     turn, _ = start_turn(db, user_id, first_dialog)
@@ -24,7 +25,9 @@ with connect_history() as db:
     updated_id, version = remember(db, user_id, key, "macOS")
     assert updated_id == original_id, (original_id, updated_id)
     assert version == 2, version
-    save_turn(db, user_id, first_dialog, turn, "Измени мою ОС на macOS.", "Обновлено: macOS.")
+    save_turn(
+        db, user_id, first_dialog, turn, "Измени мою ОС на macOS.", "Обновлено: macOS."
+    )
 
 print(f"PASS: memory_id={original_id} stayed the same; version changed from 1 to 2")
 

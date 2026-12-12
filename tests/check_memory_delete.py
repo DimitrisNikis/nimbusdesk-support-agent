@@ -5,7 +5,6 @@ from uuid import uuid4
 from history import connect_history, save_turn, start_turn
 from memory import recall_memory, remember
 
-
 user_id = "alice"
 key = "private_note"
 value = "PRIVATE-MEMORY-593"
@@ -19,7 +18,9 @@ with connect_history() as db:
 
     memory_id, version = remember(db, user_id, key, value)
     assert version == 1, version
-    save_turn(db, user_id, first_dialog, turn, f"Запомни: {value}", "Заметка сохранена.")
+    save_turn(
+        db, user_id, first_dialog, turn, f"Запомни: {value}", "Заметка сохранена."
+    )
 
 with connect_history() as db:
     before = recall_memory(db, user_id, question)
@@ -36,8 +37,14 @@ print("PASS: Alice could retrieve the note before deletion", flush=True)
 
 subprocess.run(
     [
-        sys.executable, "agent.py", user_id, "Забудь мою личную заметку.",
-        "--dialog", str(first_dialog), "--forget", key,
+        sys.executable,
+        "agent.py",
+        user_id,
+        "Забудь мою личную заметку.",
+        "--dialog",
+        str(first_dialog),
+        "--forget",
+        key,
     ],
     check=True,
 )

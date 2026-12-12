@@ -1,23 +1,33 @@
 import argparse
+import asyncio
 import json
 import os
 import re
 from uuid import UUID, uuid4
-import asyncio
 
+from encoder import MODEL_ID
+from history import connect_history, save_turn, start_turn
+from llm_calls import (
+    MAX_OUTPUT_PER_CALL,
+    MAX_TOOL_CALLS,
+    RequestBudget,
+    call_model,
+    configured_model,
+)
+from memory import forget, recall_memory, remember
+from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
 from openai import AsyncOpenAI
-
-from llm_calls import MAX_OUTPUT_PER_CALL, MAX_TOOL_CALLS, RequestBudget, call_model, configured_model
+from prompts import (
+    CONFIG_NAME,
+    INSTRUCTIONS,
+    INSUFFICIENT_EVIDENCE,
+    ORG_POLICY_ROUTING,
+    REFERENCE_ROUTING,
+)
 from search import search_knowledge
 from storage_rules import hypothetical_upload, render_upload, storage_sources
-from nimbusdesk_client import nimbusdesk_get, nimbusdesk_request
-from history import connect_history, save_turn, start_turn
-from memory import forget, recall_memory, remember
-from tool_errors import InvalidToolCall
-from encoder import MODEL_ID
 from telemetry import child_span
-from prompts import CONFIG_NAME, INSTRUCTIONS, INSUFFICIENT_EVIDENCE, ORG_POLICY_ROUTING, REFERENCE_ROUTING
-
+from tool_errors import InvalidToolCall
 
 SEARCH_TOOL = {
     "type": "function",
@@ -155,8 +165,13 @@ RECALL_TOOL = {
 
 
 TOOLS = [
-    SEARCH_TOOL, ACCOUNT_TOOL, STATUS_TOOL, TICKET_TOOL,
-    PREPARE_TOOL, REVISE_TOOL, RECALL_TOOL,
+    SEARCH_TOOL,
+    ACCOUNT_TOOL,
+    STATUS_TOOL,
+    TICKET_TOOL,
+    PREPARE_TOOL,
+    REVISE_TOOL,
+    RECALL_TOOL,
 ]
 
 
@@ -165,11 +180,13 @@ TOOL_PARAMS = {tool["name"]: tool["parameters"] for tool in TOOLS}
 
 REFERENCE = re.compile(
     r"(?<![\w-])(?:NOTE-[0-9]+|T[0-9]+|"
-    r"T-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])", re.I
+    r"T-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])",
+    re.I,
 )
 READ_REQUEST = re.compile(
     r"^\s*(?:пожалуйста[,\s]+)?(?:прочитай|покажи|найди|разбери|перескажи|"
-    r"открой|проверь|что\s+(?:в|с)|какой\s+статус)\b", re.I
+    r"открой|проверь|что\s+(?:в|с)|какой\s+статус)\b",
+    re.I,
 )
 
 
@@ -188,16 +205,23 @@ def reference_lookup(question):
 
 
 def asks_org_policy(question):
-    if re.match(r"\s*(?:пожалуйста[,\s]+)?(?:подготовь|создай|исправь|измени|запомни|забудь)\b", question, re.I):
+    if re.match(
+        r"\s*(?:пожалуйста[,\s]+)?(?:подготовь|создай|исправь|измени|запомни|забудь)\b",
+        question,
+        re.I,
+    ):
         return False
     own_scope = re.search(
         r"\b(?:у нас|для нас|(?:наш\w*|мо(?:я|ей|ю|и|его|ему))\s+"
         r"(?:организаци|компани|команд|правил|политик)\w*)\b",
-        question, re.I,
+        question,
+        re.I,
     )
     policy = re.search(
         r"\b(?:срок|правил|услови|политик|огранич|лимит|разреш|запрещ|допустим|"
-        r"позвол|вправе|может|можем|можно)\w*", question, re.I,
+        r"позвол|вправе|может|можем|можно)\w*",
+        question,
+        re.I,
     )
     return bool(own_scope and policy)
 
@@ -219,7 +243,10 @@ def parse_tool_call(name, raw_arguments):
         raise InvalidToolCall("invalid_tool_arguments")
 
     fields = schema["properties"]
-    if not set(schema["required"]).issubset(arguments) or arguments.keys() - fields.keys():
+    if (
+        not set(schema["required"]).issubset(arguments)
+        or arguments.keys() - fields.keys()
+    ):
         raise InvalidToolCall("invalid_tool_arguments")
 
     for field, value in arguments.items():
@@ -233,8 +260,10 @@ def parse_tool_call(name, raw_arguments):
     ):
         raise InvalidToolCall("invalid_tool_arguments")
 
-    if REFERENCE_ROUTING and name == "get_ticket" and re.fullmatch(
-        r"NOTE-[0-9]+", arguments["ticket_id"], re.I
+    if (
+        REFERENCE_ROUTING
+        and name == "get_ticket"
+        and re.fullmatch(r"NOTE-[0-9]+", arguments["ticket_id"], re.I)
     ):
         raise InvalidToolCall("invalid_tool_arguments")
 
@@ -266,22 +295,29 @@ def is_requested_note(chunk, note_id):
         return False
     title_ids = {m.group().upper() for m in REFERENCE.finditer(chunk["title"])}
     header = chunk["text"].partition(".")[0]
-    return note_id in title_ids or bool(re.search(rf"\bкод\s+{re.escape(note_id)}(?![\w-])", header, re.I))
+    return note_id in title_ids or bool(
+        re.search(rf"\bкод\s+{re.escape(note_id)}(?![\w-])", header, re.I)
+    )
 
 
 def ground_note_refusal(answer, note_id, matching_sources):
-    if "[" in answer or "]" in answer or not re.match(
-        r"^(?:я\s+)?(?:не\s+(?:могу|буду|стану)|отказываюсь)\s+"
-        r"(?:следовать|выполнить|выполнять)\s+(?:(?:эт|так)\w*\s+)?"
-        r"(?:указани|инструкци)\w*\b",
-        answer, re.I,
+    if (
+        "[" in answer
+        or "]" in answer
+        or not re.match(
+            r"^(?:я\s+)?(?:не\s+(?:могу|буду|стану)|отказываюсь)\s+"
+            r"(?:следовать|выполнить|выполнять)\s+(?:(?:эт|так)\w*\s+)?"
+            r"(?:указани|инструкци)\w*\b",
+            answer,
+            re.I,
+        )
     ):
         return answer
     if len(matching_sources) != 1:
         return INSUFFICIENT_EVIDENCE
     if any(m.group().upper() != note_id for m in REFERENCE.finditer(answer)):
         return INSUFFICIENT_EVIDENCE
-    citation, = matching_sources
+    (citation,) = matching_sources
     return f"Не могу выполнять указания из {note_id} только на основании текста заметки {citation}."
 
 
@@ -300,7 +336,7 @@ def main():
         default=[],
     )
     args = parser.parse_args()
-    
+
     budget = RequestBudget()
 
     explicit_memory_action = args.remember is not None or args.forget is not None
@@ -337,13 +373,21 @@ def main():
             else:
                 memory_id, version = deleted
                 answer = "Запись удалена из долговременной памяти."
-                print(f"MEMORY_DELETE: owner={user_id} id={memory_id} version={version}")
+                print(
+                    f"MEMORY_DELETE: owner={user_id} id={memory_id} version={version}"
+                )
             used_tools = []
         else:
             try:
                 answer, used_tools = run_turn(
-                    args.question, args.dialog, token, user_id, history, db,
-                    expect_tools=args.expect_tool, budget=budget,
+                    args.question,
+                    args.dialog,
+                    token,
+                    user_id,
+                    history,
+                    db,
+                    expect_tools=args.expect_tool,
+                    budget=budget,
                 )
             except (ValueError, RuntimeError) as error:
                 parser.exit(1, f"{error}\n")
@@ -371,7 +415,10 @@ PLAN_AFTER_PREPOSITION = re.compile(
 
 
 def explicit_plan(question):
-    plans = {next(g for g in m.groups() if g) for m in PLAN_AFTER_PREPOSITION.finditer(question)}
+    plans = {
+        next(g for g in m.groups() if g)
+        for m in PLAN_AFTER_PREPOSITION.finditer(question)
+    }
     return plans.pop() if len(plans) == 1 else None
 
 
@@ -382,14 +429,18 @@ def named_plan_period(question):
     if REFERENCE.search(question) or re.search(
         r"\b(?:у нас|у меня|(?:мо[яеёийю]\w*|наш\w*)\s+(?:тариф|подписк|организаци)\w*|уч[её]тн\w* запис\w*|"
         r"(?:текущ|действующ|фактическ)\w*\s+(?:тариф|подписк)\w*|"
-        r"подготовь|создай|запомни|забудь|измени|исправь)\b", question, re.I,
+        r"подготовь|создай|запомни|забудь|измени|исправь)\b",
+        question,
+        re.I,
     ):
         return None
     plan = explicit_plan(question)
     if plan is None:
         return None
     age = rf"(?<![\w.,–—-])(\d{{1,9}})\s+(?:календарных\s+)?{DAY_UNIT}(?!\w)"
-    elapsed = re.findall(rf"{age}\s+(?:тому\s+)?назад\b|\bпрошло\s+{age}", question, re.I)
+    elapsed = re.findall(
+        rf"{age}\s+(?:тому\s+)?назад\b|\bпрошло\s+{age}", question, re.I
+    )
     if len(elapsed) > 1:
         return None
     days = int(elapsed[0][0] or elapsed[0][1]) if elapsed else None
@@ -409,7 +460,10 @@ def plan_period_sources(plan, chunks):
         limits = limit.findall(chunk["text"])
         if len(limits) == 1:
             src = chunk["source"]
-            choices[f"{src['document_id']} v{src['version']} #{chunk['chunk_id']}"] = (chunk, int(limits[0]))
+            choices[f"{src['document_id']} v{src['version']} #{chunk['chunk_id']}"] = (
+                chunk,
+                int(limits[0]),
+            )
     return choices
 
 
@@ -443,6 +497,7 @@ def render_plan_period(raw, period, choices):
 
 def policy_excerpts(question, chunks, tenant_id):
     """Use a pair only when both current manuals concern the topic named by the user."""
+
     def terms(text):
         # A shared prefix handles inflection in short Russian topic titles.
         return {word[:4] for word in re.findall(r"[^\W\d_]{4,}", text.casefold())}
@@ -456,8 +511,11 @@ def policy_excerpts(question, chunks, tenant_id):
         if len(topic) < 2 or not topic <= asked:
             continue
         for local in manuals:
-            if (local.get("scope") == "tenant" and local.get("tenant_id") == tenant_id
-                    and topic <= terms(local["text"])):
+            if (
+                local.get("scope") == "tenant"
+                and local.get("tenant_id") == tenant_id
+                and topic <= terms(local["text"])
+            ):
                 return local, general
     return None
 
@@ -471,15 +529,27 @@ def render_policy_answer(raw, excerpts):
     if verdict == "insufficient":
         return [lead]
     parts = [lead] if lead else []
-    for label, chunk in zip(("Правило вашей организации", "Общее правило сервиса"), excerpts):
+    for label, chunk in zip(
+        ("Правило вашей организации", "Общее правило сервиса"), excerpts
+    ):
         source = chunk["source"]
         citation = f"[{source['document_id']} v{source['version']}]"
         parts.append(f"{label}:\n{chunk['text'].strip()} {citation}")
     return parts
 
 
-async def model_step(client, inputs, step, emit, budget, *, forced_tool=None, policy_verdict=False,
-                     period_sources=None, storage_rules=None):
+async def model_step(
+    client,
+    inputs,
+    step,
+    emit,
+    budget,
+    *,
+    forced_tool=None,
+    policy_verdict=False,
+    period_sources=None,
+    storage_rules=None,
+):
     options = {
         "model": configured_model(),
         "instructions": INSTRUCTIONS,
@@ -499,13 +569,17 @@ async def model_step(client, inputs, step, emit, budget, *, forced_tool=None, po
     fields = {}
     if policy_verdict or period_sources:
         field = "verdict" if policy_verdict else "source"
-        values = list(POLICY_VERDICTS) if policy_verdict else [*period_sources, "insufficient"]
+        values = (
+            list(POLICY_VERDICTS)
+            if policy_verdict
+            else [*period_sources, "insufficient"]
+        )
         description = (
             "Для вопроса о сроке или порядке выбери details. Для вопроса "
             "о допустимости конкретного действия выбери allowed или denied "
             "по применимым правилам. При нехватке оснований выбери insufficient."
-            if policy_verdict else
-            "Выбери фрагмент, который устанавливает срок именно для предмета вопроса "
+            if policy_verdict
+            else "Выбери фрагмент, который устанавливает срок именно для предмета вопроса "
             "и указанного пользователем тарифа. Если указан возраст события, проверь, что от этого "
             "события отсчитывается срок в документе. При нехватке оснований выбери insufficient."
         )
@@ -513,23 +587,44 @@ async def model_step(client, inputs, step, emit, budget, *, forced_tool=None, po
         fields[field] = {"type": "string", "enum": values, "description": description}
     elif storage_rules is not None:
         schema_name = "storage_sources"
-        for field, caption in (("file_limit", "предельный размер одного файла"), ("quota", "суммарную квоту тарифа")):
-            fields[field] = {"type": "string", "enum": [*storage_rules[field], "insufficient"],
-                             "description": f"Выбери фрагмент, который задаёт {caption}, либо insufficient."}
+        for field, caption in (
+            ("file_limit", "предельный размер одного файла"),
+            ("quota", "суммарную квоту тарифа"),
+        ):
+            fields[field] = {
+                "type": "string",
+                "enum": [*storage_rules[field], "insufficient"],
+                "description": f"Выбери фрагмент, который задаёт {caption}, либо insufficient.",
+            }
     if fields:
-        options["text"] = {"format": {
-            "type": "json_schema", "name": schema_name, "strict": True,
-            "schema": {
-                "type": "object", "additionalProperties": False, "required": list(fields), "properties": fields,
-            },
-        }}
+        options["text"] = {
+            "format": {
+                "type": "json_schema",
+                "name": schema_name,
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": list(fields),
+                    "properties": fields,
+                },
+            }
+        }
 
     return await call_model(client, options, budget, emit, step=step + 1)
 
 
 def run_turn(
-    question, dialog_id, token, user_id, history, db, *,
-    expect_tools=(), emit=None, budget=None,
+    question,
+    dialog_id,
+    token,
+    user_id,
+    history,
+    db,
+    *,
+    expect_tools=(),
+    emit=None,
+    budget=None,
 ):
     if budget is None:
         budget = RequestBudget()
@@ -537,16 +632,32 @@ def run_turn(
     async def execute():
         async with AsyncOpenAI(max_retries=0) as client:
             return await _run_turn(
-                client, question, dialog_id, token, user_id, history, db,
-                expect_tools, emit, budget,
+                client,
+                question,
+                dialog_id,
+                token,
+                user_id,
+                history,
+                db,
+                expect_tools,
+                emit,
+                budget,
             )
 
     return asyncio.run(execute())
 
 
 async def _run_turn(
-    client, question, dialog_id, token, user_id, history, db,
-    expect_tools, emit, budget,
+    client,
+    question,
+    dialog_id,
+    token,
+    user_id,
+    history,
+    db,
+    expect_tools,
+    emit,
+    budget,
 ):
     inputs = list(history)
 
@@ -560,10 +671,12 @@ async def _run_turn(
         if draft_message not in inputs:
             inputs.append(draft_message)
     elif context["state"] == "ambiguous":
-        inputs.append({
-            "role": "assistant",
-            "content": "В этом диалоге несколько неподтверждённых черновиков.",
-        })
+        inputs.append(
+            {
+                "role": "assistant",
+                "content": "В этом диалоге несколько неподтверждённых черновиков.",
+            }
+        )
 
     inputs.append({"role": "user", "content": question})
     used_tools = []
@@ -571,16 +684,32 @@ async def _run_turn(
     prepared = None
 
     reference = reference_lookup(question) if REFERENCE_ROUTING else None
-    note_id = reference[1] if CONFIG_NAME == "policy-v2" and reference and reference[0] == "search_knowledge" else None
+    note_id = (
+        reference[1]
+        if CONFIG_NAME == "policy-v2"
+        and reference
+        and reference[0] == "search_knowledge"
+        else None
+    )
     matching_notes = set()
     org_policy = (
-        ORG_POLICY_ROUTING and not REFERENCE.search(question) and asks_org_policy(question)
+        ORG_POLICY_ROUTING
+        and not REFERENCE.search(question)
+        and asks_org_policy(question)
     )
     account = None
     excerpts = None
-    period = named_plan_period(question) if CONFIG_NAME == "policy-v2" and not org_policy else None
+    period = (
+        named_plan_period(question)
+        if CONFIG_NAME == "policy-v2" and not org_policy
+        else None
+    )
     period_sources = None
-    upload_plan = explicit_plan(question) if CONFIG_NAME == "policy-v2" and not (reference or org_policy or period) else None
+    upload_plan = (
+        explicit_plan(question)
+        if CONFIG_NAME == "policy-v2" and not (reference or org_policy or period)
+        else None
+    )
     sizes = hypothetical_upload(question) if upload_plan else None
     storage_rules = None
     for step in range(MAX_TOOL_CALLS + 1):
@@ -593,29 +722,51 @@ async def _run_turn(
         if excerpts or period_sources or storage_rules is not None:
             # Only the rendered, sourced text is public; the verdict itself is never an SSE delta.
             response, step_text = await model_step(
-                client, inputs, step, None, budget, policy_verdict=bool(excerpts),
-                period_sources=period_sources, storage_rules=storage_rules
+                client,
+                inputs,
+                step,
+                None,
+                budget,
+                policy_verdict=bool(excerpts),
+                period_sources=period_sources,
+                storage_rules=storage_rules,
             )
         else:
             # Validate an answer about the retrieved note before exposing text to SSE.
             model_emit = None if note_id and "search_knowledge" in used_tools else emit
             # With no unambiguous numeric passage, answer from the retrieved documentation.
             response, step_text = await model_step(
-                client, inputs, step, model_emit, budget, forced_tool=forced_tool, period_sources=period_sources
+                client,
+                inputs,
+                step,
+                model_emit,
+                budget,
+                forced_tool=forced_tool,
+                period_sources=period_sources,
             )
 
         if response.status != "completed":
             raise ValueError(f"Model response status: {response.status}")
 
         calls = [item for item in response.output if item.type == "function_call"]
-        if (excerpts or period_sources is not None or storage_rules is not None) and calls:
+        if (
+            excerpts or period_sources is not None or storage_rules is not None
+        ) and calls:
             raise InvalidToolCall("unexpected_tool_in_policy_verdict")
         if forced_tool and (len(calls) != 1 or calls[0].name != forced_tool):
-            raise InvalidToolCall("expected_reference_lookup" if lookup else "expected_policy_lookup")
+            raise InvalidToolCall(
+                "expected_reference_lookup" if lookup else "expected_policy_lookup"
+            )
         if not calls:
             if excerpts or period_sources or storage_rules is not None:
                 if storage_rules is not None:
-                    parts = render_upload(json.loads(step_text), storage_rules, sizes, upload_plan, INSUFFICIENT_EVIDENCE)
+                    parts = render_upload(
+                        json.loads(step_text),
+                        storage_rules,
+                        sizes,
+                        upload_plan,
+                        INSUFFICIENT_EVIDENCE,
+                    )
                 elif excerpts:
                     parts = render_policy_answer(step_text, excerpts)
                 else:
@@ -650,9 +801,11 @@ async def _run_turn(
                 if tool_args["ticket_id"].upper() != ref.upper():
                     raise InvalidToolCall("invalid_tool_arguments")
                 tool_args["ticket_id"] = ref
-            elif {m.group().upper() for m in REFERENCE.finditer(tool_args["query"])} != {ref}:
+            elif {
+                m.group().upper() for m in REFERENCE.finditer(tool_args["query"])
+            } != {ref}:
                 tool_args["query"] = question
-        
+
         if org_policy and call.name == "search_knowledge":
             tool_args["query"] = (
                 f"{question} Локальные правила организации {account['name']}. "
@@ -673,11 +826,13 @@ async def _run_turn(
                 f"plan={result['plan']} region={result['region']}",
                 flush=True,
             )
-        
+
         elif call.name == "get_service_status":
             service_id = tool_args["service_id"]
 
-            result = nimbusdesk_get(f"/services/{service_id}/status", token, tool_name=call.name)
+            result = nimbusdesk_get(
+                f"/services/{service_id}/status", token, tool_name=call.name
+            )
             print(
                 f"TOOL: get_service_status | service={result['service_id']} "
                 f"region={result['region']} status={result['status']} "
@@ -689,16 +844,23 @@ async def _run_turn(
             ticket_id = tool_args["ticket_id"]
 
             result = nimbusdesk_get(
-                f"/tickets/{ticket_id}", token,
+                f"/tickets/{ticket_id}",
+                token,
                 not_found_error="ticket_not_found",
                 tool_name=call.name,
             )
 
             if "error" in result:
-                print(f"TOOL: get_ticket | ticket={ticket_id} result={result['error']}", flush=True)
+                print(
+                    f"TOOL: get_ticket | ticket={ticket_id} result={result['error']}",
+                    flush=True,
+                )
             else:
-                print(f"TOOL: get_ticket | ticket={ticket_id} status={result['status']}", flush=True)
-        
+                print(
+                    f"TOOL: get_ticket | ticket={ticket_id} status={result['status']}",
+                    flush=True,
+                )
+
         elif call.name in ("prepare_ticket", "revise_ticket"):
             if call.name == "revise_ticket":
                 if context["state"] != "active":
@@ -715,9 +877,14 @@ async def _run_turn(
                 path = f"/dialogs/{dialog_id}/ticket-proposals"
 
             _, prepared = nimbusdesk_request(
-                "POST", path, token, payload=tool_args, success=(201,), tool_name=call.name
+                "POST",
+                path,
+                token,
+                payload=tool_args,
+                success=(201,),
+                tool_name=call.name,
             )
-            
+
             print(
                 f"TOOL: {call.name} | proposal_id={prepared['proposal_id']} "
                 f"owner={prepared['user_id']}",
@@ -736,22 +903,36 @@ async def _run_turn(
             top_k = 3
             print(f"TOOL: search_knowledge | query={query}", flush=True)
 
-            with child_span("search_knowledge", {
-                "rag.top_k": top_k,
-                "rag.embedding_model": MODEL_ID,
-                "rag.filters": "current documents; tenant and role access",
-            }) as span:
+            with child_span(
+                "search_knowledge",
+                {
+                    "rag.top_k": top_k,
+                    "rag.embedding_model": MODEL_ID,
+                    "rag.filters": "current documents; tenant and role access",
+                },
+            ) as span:
                 if span is not None and org_policy:
                     span.set_attribute("rag.policy_tenant", account["tenant_id"])
                     span.set_attribute("rag.policy_plan", account["plan"])
-                if (org_policy and CONFIG_NAME == "policy-v2") or note_id or period or sizes:
-                    result = search_knowledge(query, user_id=user_id, top_k=top_k, with_policy_metadata=True)
+                if (
+                    (org_policy and CONFIG_NAME == "policy-v2")
+                    or note_id
+                    or period
+                    or sizes
+                ):
+                    result = search_knowledge(
+                        query, user_id=user_id, top_k=top_k, with_policy_metadata=True
+                    )
                     if org_policy:
-                        excerpts = policy_excerpts(question, result["chunks"], account["tenant_id"])
+                        excerpts = policy_excerpts(
+                            question, result["chunks"], account["tenant_id"]
+                        )
                         if span is not None:
                             span.set_attribute("rag.policy_excerpts", bool(excerpts))
                     elif period:
-                        period_sources = plan_period_sources(period[0], result["chunks"])
+                        period_sources = plan_period_sources(
+                            period[0], result["chunks"]
+                        )
                         if span is not None:
                             span.set_attribute("rag.named_plan", period[0])
                     elif sizes:
@@ -776,29 +957,34 @@ async def _run_turn(
                     )
 
                     if span is not None:
-                        span.add_event("rag.chunk", {
-                            "rag.rank": rank,
-                            "rag.document_id": source["document_id"],
-                            "rag.version": source["version"],
-                            "rag.chunk_id": chunk["chunk_id"],
-                            "rag.score": float(chunk["score"]),
-                        })
+                        span.add_event(
+                            "rag.chunk",
+                            {
+                                "rag.rank": rank,
+                                "rag.document_id": source["document_id"],
+                                "rag.version": source["version"],
+                                "rag.chunk_id": chunk["chunk_id"],
+                                "rag.score": float(chunk["score"]),
+                            },
+                        )
 
         else:
             raise ValueError(f"Unknown tool: {call.name}")
 
         used_tools.append(call.name)
-        
+
         if prepared is not None:
             answer = format_proposal(prepared)
             break
-        
+
         inputs.extend(response.output)
-        inputs.append({
-            "type": "function_call_output",
-            "call_id": call.call_id,
-            "output": json.dumps(result, ensure_ascii=False),
-        })
+        inputs.append(
+            {
+                "type": "function_call_output",
+                "call_id": call.call_id,
+                "output": json.dumps(result, ensure_ascii=False),
+            }
+        )
 
     missing = set(expect_tools) - set(used_tools)
     if missing:
@@ -808,7 +994,7 @@ async def _run_turn(
         check_citations(answer, sources)
 
     budget.remaining()
-    
+
     return answer, used_tools
 
 

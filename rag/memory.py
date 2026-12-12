@@ -65,7 +65,7 @@ def forget(db, user_id, key):
         """,
         (user_id, key),
     ).fetchone()
-    
+
 
 def recall_memory(db, user_id, query):
     if not isinstance(query, str) or not query.strip():
@@ -93,7 +93,7 @@ def recall_memory(db, user_id, query):
             for memory_id, key, value, version in rows
         ]
     }
-    
+
 
 def rebuild_memory_index(db):
     pending = db.execute(

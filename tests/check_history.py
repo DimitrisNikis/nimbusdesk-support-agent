@@ -27,7 +27,9 @@ turn, history = exchange("boris", shared_id, "Какой у нас тариф?",
 assert (turn, history) == (1, []), (turn, history)
 print("PASS: Boris cannot see Alice's history with the same dialog_id")
 
-turn, history = exchange("alice", shared_id, "А если файл чуть больше?", "Он превысит лимит.")
+turn, history = exchange(
+    "alice", shared_id, "А если файл чуть больше?", "Он превысит лимит."
+)
 assert turn == 2, turn
 assert history == [
     {"role": "user", "content": question},

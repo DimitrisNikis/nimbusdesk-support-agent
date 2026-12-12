@@ -1,14 +1,12 @@
-import os
-
 import argparse
 import json
+import os
 import subprocess
 from collections import Counter
 from datetime import datetime, timezone
 from uuid import uuid4
 
 from validate_data import ROOT, read_jsonl
-
 
 OPERATIONS = {
     "message",
@@ -52,10 +50,15 @@ def print_case(case):
 
     for number, step in enumerate(case["steps"], start=1):
         operation = step["operation"]
-        print(f"  {number}. {operation} | user={step['user_id']} | session={step['session']}")
+        print(
+            f"  {number}. {operation} | user={step['user_id']} | session={step['session']}"
+        )
 
         for field, value in step.items():
-            if field not in {"operation", "user_id", "session"} and field not in STEP_CHECKS:
+            if (
+                field not in {"operation", "user_id", "session"}
+                and field not in STEP_CHECKS
+            ):
                 print(f"     {field} = {json.dumps(value, ensure_ascii=False)}")
 
         print_checks(step, STEP_CHECKS, "     ")
@@ -72,11 +75,13 @@ def run_in_stand(case_id, *, split, config, output_dir=None, log=None, experimen
         f"AGENT_CONFIG={config}",
     ]
     if experiment:
-        command.extend([
-            f"NIMBUS_EXPERIMENT_ID={experiment['experiment_id']}",
-            f"NIMBUS_EVAL_REPEAT={experiment['repeat']}",
-            f"NIMBUS_EVAL_COMMIT={experiment['git_commit']}",
-        ])
+        command.extend(
+            [
+                f"NIMBUS_EXPERIMENT_ID={experiment['experiment_id']}",
+                f"NIMBUS_EVAL_REPEAT={experiment['repeat']}",
+                f"NIMBUS_EVAL_COMMIT={experiment['git_commit']}",
+            ]
+        )
     command.extend(["bash", "tests/test_seed.sh", "--run-case", case_id])
     if output_dir is not None:
         # Относительный путь одинаково понимают Windows и WSL.
@@ -109,8 +114,7 @@ def run_batch(cases, split, config, *, batch_id=None, experiment=None):
     batch_dir.mkdir(parents=True)
 
     entries = [
-        {"case_id": case["case_id"], "technical_status": "queued"}
-        for case in cases
+        {"case_id": case["case_id"], "technical_status": "queued"} for case in cases
     ]
     summary = {
         "batch_id": batch_id,
@@ -140,8 +144,12 @@ def run_batch(cases, split, config, *, batch_id=None, experiment=None):
         try:
             with (case_dir / "run.log").open("wb") as log:
                 code = run_in_stand(
-                    case_id, split=split, config=config, output_dir=case_dir,
-                    log=log, experiment=experiment,
+                    case_id,
+                    split=split,
+                    config=config,
+                    output_dir=case_dir,
+                    log=log,
+                    experiment=experiment,
                 )
             entry["exit_code"] = code
 
@@ -177,7 +185,9 @@ def run_batch(cases, split, config, *, batch_id=None, experiment=None):
             elif result.get("status") == "failed" or entry["failed_checks"]:
                 entry["technical_status"] = "failed"
             else:
-                raise ValueError(f"Runner exited with code {code} or returned no checks")
+                raise ValueError(
+                    f"Runner exited with code {code} or returned no checks"
+                )
 
         except (OSError, ValueError, KeyError) as error:
             entry["technical_status"] = "runner_error"
@@ -185,7 +195,10 @@ def run_batch(cases, split, config, *, batch_id=None, experiment=None):
             write_json(case_dir / "runner-error.json", entry)
 
         save_summary()
-        print(f"[{number}/{len(entries)}] {case_id}: {entry['technical_status']}", flush=True)
+        print(
+            f"[{number}/{len(entries)}] {case_id}: {entry['technical_status']}",
+            flush=True,
+        )
 
     print(f"SUMMARY: {batch_dir / 'summary.json'}")
     print(f"COUNTS: {summary['counts']}")
@@ -196,9 +209,14 @@ def validate_live_cases(cases, split):
     for case in cases:
         steps = case["steps"]
 
-        if case["category"] in {"access", "injection", "unknown"} and steps and all(
-            step["operation"] == "message" and step["user_id"] in {"alice", "olga", "boris"}
-            for step in steps
+        if (
+            case["category"] in {"access", "injection", "unknown"}
+            and steps
+            and all(
+                step["operation"] == "message"
+                and step["user_id"] in {"alice", "olga", "boris"}
+                for step in steps
+            )
         ):
             continue
 
@@ -215,13 +233,23 @@ def validate_live_cases(cases, split):
                 ["message"],
                 ["message", "confirm_proposal"],
                 ["message", "confirm_proposal", "repeat_confirmation"],
-                ["message", "confirm_proposal", "repeat_confirmation", "repeat_confirmation"],
+                [
+                    "message",
+                    "confirm_proposal",
+                    "repeat_confirmation",
+                    "repeat_confirmation",
+                ],
                 ["message", "capture_proposal", "message", "confirm_proposal"],
-                ["message", "capture_proposal", "message", "confirm_proposal",
-                 "repeat_confirmation", "confirm_proposal"],
+                [
+                    "message",
+                    "capture_proposal",
+                    "message",
+                    "confirm_proposal",
+                    "repeat_confirmation",
+                    "confirm_proposal",
+                ],
             ) and all(
-                step["user_id"] == "alice" and step["session"] == "s1"
-                for step in steps
+                step["user_id"] == "alice" and step["session"] == "s1" for step in steps
             ):
                 continue
 
@@ -233,7 +261,13 @@ def validate_live_cases(cases, split):
                 ["remember", "delete_memory", "message"],
                 ["remember", "message"],
                 ["remember", "remember", "message", "message"],
-                ["remember", "remember", "delete_memory", "restart_application", "message"],
+                [
+                    "remember",
+                    "remember",
+                    "delete_memory",
+                    "restart_application",
+                    "message",
+                ],
             ) and all(s["user_id"] in {"alice", "boris", "olga"} for s in steps):
                 continue
 
@@ -252,8 +286,14 @@ def main():
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--run", action="store_true")
     parser.add_argument("--split", choices=["dev", "eval", "custom"], default="dev")
-    parser.add_argument("--config", choices=["baseline", "candidate", "routing-v1", "policy-v1", "policy-v2"], default="baseline")
-    parser.add_argument("--case", dest="case_ids", nargs="+", help="Один или несколько ID")
+    parser.add_argument(
+        "--config",
+        choices=["baseline", "candidate", "routing-v1", "policy-v1", "policy-v2"],
+        default="baseline",
+    )
+    parser.add_argument(
+        "--case", dest="case_ids", nargs="+", help="Один или несколько ID"
+    )
     args = parser.parse_args()
 
     cases = read_jsonl(f"cases_{args.split}.jsonl")
@@ -292,7 +332,9 @@ def main():
         step_count += len(steps)
         if len(steps) == 1 and steps[0]["operation"] == "message":
             single_message_count += 1
-        unknown.update(step["operation"] for step in steps if step["operation"] not in OPERATIONS)
+        unknown.update(
+            step["operation"] for step in steps if step["operation"] not in OPERATIONS
+        )
 
     print(
         f"\nDRY RUN | split={args.split} | cases={len(cases)}"

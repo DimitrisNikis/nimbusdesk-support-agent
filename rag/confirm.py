@@ -7,7 +7,9 @@ from nimbusdesk_client import nimbusdesk_request
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Confirm a saved NimbusDesk ticket proposal")
+    parser = argparse.ArgumentParser(
+        description="Confirm a saved NimbusDesk ticket proposal"
+    )
     parser.add_argument("proposal_id", type=UUID)
     parser.add_argument("--idempotency-key", required=True)
     args = parser.parse_args()
@@ -31,7 +33,9 @@ def main():
     except RuntimeError as error:
         parser.exit(1, f"{error}\n")
     except (OSError, HTTPException) as error:
-        parser.exit(1, f"Connection error: {error}. Retry with the same idempotency key.\n")
+        parser.exit(
+            1, f"Connection error: {error}. Retry with the same idempotency key.\n"
+        )
 
     print(f"HTTP {status}")
     print(f"ticket_id={result['ticket_id']}")

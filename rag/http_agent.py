@@ -1,16 +1,22 @@
 import json
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import BoundedSemaphore
 from time import perf_counter, time_ns
 from uuid import UUID, uuid4
-from contextlib import ExitStack
-from threading import BoundedSemaphore
 
-from history import connect_history, finish_request, register_request, save_turn, start_turn
-from nimbusdesk_client import nimbusdesk_request
+from history import (
+    connect_history,
+    finish_request,
+    register_request,
+    save_turn,
+    start_turn,
+)
 from llm_calls import MAX_ACTIVE_REQUESTS, ModelFailure, RequestBudget
-from tool_errors import InvalidToolCall, ToolUnavailable
-from telemetry import chat_span
+from nimbusdesk_client import nimbusdesk_request
 from prompts import CONFIG_NAME, PROMPT_VERSION
+from telemetry import chat_span
+from tool_errors import InvalidToolCall, ToolUnavailable
 
 
 class ClientGone(Exception):
@@ -23,7 +29,7 @@ class ServerBusy(Exception):
 
 class AgentHandler(BaseHTTPRequestHandler):
     slots = BoundedSemaphore(MAX_ACTIVE_REQUESTS)
-    
+
     def send_json(self, status, payload):
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         try:
@@ -38,7 +44,7 @@ class AgentHandler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
-    
+
     def do_POST(self):
         with ExitStack() as cleanup:
             self.handle_chat(cleanup)
@@ -65,7 +71,9 @@ class AgentHandler(BaseHTTPRequestHandler):
             question = body["question"]
             if not isinstance(question, str) or not question.strip():
                 raise ValueError
-            requested_dialog_id = UUID(body["dialog_id"]) if "dialog_id" in body else None
+            requested_dialog_id = (
+                UUID(body["dialog_id"]) if "dialog_id" in body else None
+            )
         except (ValueError, TypeError, KeyError, AttributeError):
             self.send_error(400, "Invalid question or dialog_id")
             return
@@ -97,7 +105,10 @@ class AgentHandler(BaseHTTPRequestHandler):
 
         try:
             action, record = register_request(
-                user_id, requested_dialog_id, question, key,
+                user_id,
+                requested_dialog_id,
+                question,
+                key,
                 config_name=CONFIG_NAME,
                 prompt_version=PROMPT_VERSION,
                 on_new=reserve_slot,
@@ -115,14 +126,17 @@ class AgentHandler(BaseHTTPRequestHandler):
         first_text_ms = None
 
         if action == "completed":
-            self.send_json(200, {
-                "request_id": request_id,
-                "dialog_id": str(dialog_id),
-                "status": "completed",
-                "turn": record["turn_no"],
-                "answer": record["answer"],
-                "replayed": True,
-            })
+            self.send_json(
+                200,
+                {
+                    "request_id": request_id,
+                    "dialog_id": str(dialog_id),
+                    "status": "completed",
+                    "turn": record["turn_no"],
+                    "answer": record["answer"],
+                    "replayed": True,
+                },
+            )
             return
 
         if action != "new":
@@ -132,12 +146,15 @@ class AgentHandler(BaseHTTPRequestHandler):
                 "cancelled": "request_cancelled",
                 "failed": "request_failed",
             }
-            self.send_json(409, {
-                "request_id": request_id,
-                "error": errors[action],
-            })
+            self.send_json(
+                409,
+                {
+                    "request_id": request_id,
+                    "error": errors[action],
+                },
+            )
             return
-        
+
         span = cleanup.enter_context(chat_span(request_id, dialog_id, started_ns))
         trace_id = None
         if span is not None:
@@ -148,7 +165,9 @@ class AgentHandler(BaseHTTPRequestHandler):
         def emit(event, data):
             nonlocal first_text_ms
             payload = {"request_id": request_id, **data}
-            frame = f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+            frame = (
+                f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+            )
             try:
                 self.wfile.write(frame.encode("utf-8"))
                 self.wfile.flush()
@@ -157,16 +176,21 @@ class AgentHandler(BaseHTTPRequestHandler):
 
             if event == "text_delta" and data["text"].strip() and first_text_ms is None:
                 first_text_ms = round((perf_counter() - started) * 1000)
-                
+
                 if span is not None:
-                    span.add_event("first_text", {"nimbus.first_text_ms": first_text_ms})
+                    span.add_event(
+                        "first_text", {"nimbus.first_text_ms": first_text_ms}
+                    )
 
             if event == "model_retry" and span is not None:
-                span.add_event("model_retry", {
-                    "retry.reason": data["reason"],
-                    "retry.number": data["retry"],
-                    "retry.delay_s": data["delay_s"],
-                })
+                span.add_event(
+                    "model_retry",
+                    {
+                        "retry.reason": data["reason"],
+                        "retry.number": data["retry"],
+                        "retry.delay_s": data["delay_s"],
+                    },
+                )
 
         try:
             try:
@@ -189,21 +213,31 @@ class AgentHandler(BaseHTTPRequestHandler):
                 )
                 turn, history = start_turn(db, user_id, dialog_id)
                 answer, tools = self.server.run_turn(
-                    question, dialog_id, token, user_id, history, db,
-                    emit=emit, budget=budget,
+                    question,
+                    dialog_id,
+                    token,
+                    user_id,
+                    history,
+                    db,
+                    emit=emit,
+                    budget=budget,
                 )
                 if first_text_ms is None:
                     emit("text_delta", {"text": answer})
-                
+
                 budget.remaining()
-                
+
                 save_turn(db, user_id, dialog_id, turn, question, answer)
-                finish_request(db, request_id, "completed", first_text_ms, turn, budget=budget)
+                finish_request(
+                    db, request_id, "completed", first_text_ms, turn, budget=budget
+                )
 
         except ClientGone:
             with connect_history() as db:
-                finish_request(db, request_id, "cancelled", first_text_ms, budget=budget)
-            
+                finish_request(
+                    db, request_id, "cancelled", first_text_ms, budget=budget
+                )
+
             if span is not None:
                 span.set_attribute("nimbus.request.status", "cancelled")
 
@@ -218,7 +252,9 @@ class AgentHandler(BaseHTTPRequestHandler):
                 span.set_attribute("error.type", type(error).__name__)
             print(f"FAILED: {request_id} {type(error).__name__}", flush=True)
             try:
-                known_error = isinstance(error, (ModelFailure, ToolUnavailable, InvalidToolCall))
+                known_error = isinstance(
+                    error, (ModelFailure, ToolUnavailable, InvalidToolCall)
+                )
                 code = str(error) if known_error else "request_failed"
                 emit("error", {"code": code})
             except ClientGone:
@@ -229,12 +265,15 @@ class AgentHandler(BaseHTTPRequestHandler):
             span.set_attribute("nimbus.request.status", "completed")
 
         try:
-            emit("completed", {
-                "turn": turn,
-                "tools": tools,
-                "first_text_ms": first_text_ms,
-                "total_ms": round((perf_counter() - started) * 1000),
-            })
+            emit(
+                "completed",
+                {
+                    "turn": turn,
+                    "tools": tools,
+                    "first_text_ms": first_text_ms,
+                    "total_ms": round((perf_counter() - started) * 1000),
+                },
+            )
         except ClientGone:
             pass
 

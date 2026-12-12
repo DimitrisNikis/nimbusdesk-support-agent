@@ -65,9 +65,13 @@ if __name__ == "__main__":
             try:
                 confirm(relay, path, headers)
             except RemoteDisconnected:
-                assert not relay.drop_next, "Connection closed before NimbusDesk returned 201"
+                assert (
+                    not relay.drop_next
+                ), "Connection closed before NimbusDesk returned 201"
             else:
-                raise AssertionError("The client unexpectedly received the first response")
+                raise AssertionError(
+                    "The client unexpectedly received the first response"
+                )
 
             lookup_sql = """
                 SELECT ticket_id FROM nimbus.tickets
@@ -77,7 +81,9 @@ if __name__ == "__main__":
             saved = db.execute(lookup_sql, params).fetchall()
             assert len(saved) == 1, saved
             ticket_id = saved[0][0]
-            print(f"PASS: client lost the response; database already contains {ticket_id}")
+            print(
+                f"PASS: client lost the response; database already contains {ticket_id}"
+            )
 
             status, result = confirm(relay, path, headers)
             assert status == 200, (status, result)

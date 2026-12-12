@@ -44,12 +44,14 @@ def verify(db):
 
     result = recall_memory(db, "alice", "Для какой ОС я просил инструкции?")
     assert result == {
-        "facts": [{
-            "memory_id": str(active[0]),
-            "key": "client_os",
-            "value": "Linux",
-            "version": 1,
-        }]
+        "facts": [
+            {
+                "memory_id": str(active[0]),
+                "key": "client_os",
+                "value": "Linux",
+                "version": 1,
+            }
+        ]
     }, result
 
 

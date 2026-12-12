@@ -5,7 +5,6 @@ import psycopg
 from flask import Flask, abort, request
 from psycopg.rows import dict_row
 
-
 app = Flask(__name__)
 USER_BY_TOKEN = json.loads(os.environ.get("NIMBUSDESK_TOKENS") or "{}")
 
@@ -197,8 +196,15 @@ def prepare_ticket(proposal_id=None, dialog_id=None):
                       service_id, subject, description, priority
             """,
             (
-                user_id, owner["tenant_id"], service_id, subject, description,
-                priority, dialog_id, proposal_id, user_id,
+                user_id,
+                owner["tenant_id"],
+                service_id,
+                subject,
+                description,
+                priority,
+                dialog_id,
+                proposal_id,
+                user_id,
             ),
         ).fetchone()
 

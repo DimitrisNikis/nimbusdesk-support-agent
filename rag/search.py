@@ -2,17 +2,17 @@ import argparse
 import json
 from functools import cache
 
+from encoder import MODEL_ID, load_model
 from psycopg import OperationalError, connect
 from psycopg.rows import dict_row
-
-from encoder import MODEL_ID, load_model
 from tool_errors import ToolUnavailable
-
 
 get_encoder = cache(load_model)
 
 
-def search_knowledge(query: str, *, user_id: str, top_k: int = 3, with_policy_metadata=False) -> dict:
+def search_knowledge(
+    query: str, *, user_id: str, top_k: int = 3, with_policy_metadata=False
+) -> dict:
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be a non-empty string")
     if type(top_k) is not int or top_k < 1:
@@ -23,8 +23,14 @@ def search_knowledge(query: str, *, user_id: str, top_k: int = 3, with_policy_me
         normalize_embeddings=True,
     )
 
-    columns = "r.*, i.scope, i.source_kind, i.tenant_id" if with_policy_metadata else "r.*"
-    metadata_join = "JOIN rag.embedding_inputs AS i USING (document_id, version, chunk_id)" if with_policy_metadata else ""
+    columns = (
+        "r.*, i.scope, i.source_kind, i.tenant_id" if with_policy_metadata else "r.*"
+    )
+    metadata_join = (
+        "JOIN rag.embedding_inputs AS i USING (document_id, version, chunk_id)"
+        if with_policy_metadata
+        else ""
+    )
     try:
         with connect(connect_timeout=5, row_factory=dict_row) as conn:
             rows = conn.execute(
@@ -50,8 +56,11 @@ def search_knowledge(query: str, *, user_id: str, top_k: int = 3, with_policy_me
                 "title": row["title"],
                 "text": row["chunk_text"],
                 "score": row["score"],
-                **({k: row[k] for k in ("scope", "source_kind", "tenant_id")}
-                   if with_policy_metadata else {}),
+                **(
+                    {k: row[k] for k in ("scope", "source_kind", "tenant_id")}
+                    if with_policy_metadata
+                    else {}
+                ),
             }
             for row in rows
         ]

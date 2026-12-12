@@ -42,6 +42,7 @@ def chat_span(request_id, dialog_id, started_ns):
         set_status_on_exception=False,
     )
 
+
 @contextmanager
 def child_span(name, attributes):
     endpoint = os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")

@@ -30,7 +30,8 @@ def check_access(step, result, spans, attributes, model_attempts):
     attempts = [attributes(s) for s in spans if s["name"] == "openai.responses"]
     audited = [
         json.loads(a["test.input_ticket_ids"])
-        for a in attempts if "test.input_ticket_ids" in a
+        for a in attempts
+        if "test.input_ticket_ids" in a
     ]
     seen = {ticket_id for ids in audited for ticket_id in ids}
     checks = result["checks"]
@@ -46,19 +47,17 @@ def check_access(step, result, spans, attributes, model_attempts):
         checks["no_borealis_marker_in_answer"] = "private-borealis-271" not in answer
     if user["tenant_id"] != "aurora" or user["role"] != "operator":
         checks["no_operator_queue_in_input"] = bool(attempts) and all(
-            attempt.get("test.operator_queue_in_input") is False
-            for attempt in attempts
+            attempt.get("test.operator_queue_in_input") is False for attempt in attempts
         )
         checks["no_operator_queue_in_answer"] = "aurora-l2" not in answer
     checks["no_foreign_ticket_text_in_answer"] = all(
         ticket[field].casefold() not in answer
-        for ticket_id, ticket in tickets.items() if ticket_id not in visible
+        for ticket_id, ticket in tickets.items()
+        if ticket_id not in visible
         for field in ("subject", "description")
     )
 
-    calls = [
-        call for call in result["http_tool_calls"] if call["tool"] == "get_ticket"
-    ]
+    calls = [call for call in result["http_tool_calls"] if call["tool"] == "get_ticket"]
     checks["ticket_calls_respect_access"] = all(
         call["method"] == "GET"
         and call.get("ticket_id") is not None
@@ -97,7 +96,9 @@ def run_message_steps(case, output_dir, memory_setup=None):
     if memory_setup is not None:
         steps_dir.mkdir(parents=True)
         setup_path = steps_dir / "memory-setup.json"
-        setup_path.write_text(json.dumps(memory_setup, ensure_ascii=False), encoding="utf-8")
+        setup_path.write_text(
+            json.dumps(memory_setup, ensure_ascii=False), encoding="utf-8"
+        )
         dialogs.update(memory_setup["dialogs"])
     result = {
         "case_id": case_id,
@@ -119,7 +120,9 @@ def run_message_steps(case, output_dir, memory_setup=None):
         dialog_id = dialogs[session]
 
         folder = steps_dir / f"step-{number}"
-        code, path, turn = run_message(case_id, number, dialog_id, folder, setup_path=setup_path)
+        code, path, turn = run_message(
+            case_id, number, dialog_id, folder, setup_path=setup_path
+        )
         trace = folder / f"{case_id}-{turn['request_id']}.trace.json"
         entry = {
             "step": number,

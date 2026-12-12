@@ -1,12 +1,12 @@
+import argparse
 import json
 import os
-import argparse
 from contextlib import closing
 from http.client import HTTPConnection
 from time import perf_counter
 from uuid import UUID
-from sse import events
 
+from sse import events
 
 parser = argparse.ArgumentParser()
 parser.add_argument("question")
@@ -37,7 +37,9 @@ with closing(HTTPConnection("127.0.0.1", port, timeout=120)) as conn:
 
     trace_id = response.getheader("X-Trace-ID")
     if trace_id:
-        print(f"TRACE: request_id={response.getheader('X-Request-ID')} trace_id={trace_id}")
+        print(
+            f"TRACE: request_id={response.getheader('X-Request-ID')} trace_id={trace_id}"
+        )
 
     if response.headers.get_content_type() == "application/json":
         replay = json.load(response)
