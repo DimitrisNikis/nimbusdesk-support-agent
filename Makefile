@@ -1,5 +1,5 @@
 MAKEFLAGS += --no-print-directory
-.PHONY: up up-core health down clean seed test eval load compare-models
+.PHONY: up up-core health down clean seed test release-check eval load compare-models
 
 CONFIG ?= baseline
 SPLIT ?= eval
@@ -38,6 +38,13 @@ seed:
 test:
 	python3 -B tests/test_load.py
 	bash tests/test_seed.sh
+
+release-check: export OPENAI_API_KEY :=
+release-check: test
+	HF_HUB_OFFLINE="$${HF_HUB_OFFLINE:-0}" bash tests/test_seed.sh --memory-update
+	bash tests/test_seed.sh --memory-delete
+	bash tests/test_seed.sh --memory-rebuild
+	@echo "PASS: release checks completed"
 
 eval:
 	python3 -B tools/run_cases.py --run --split "$(SPLIT)" --config "$(CONFIG)" $(if $(strip $(CASE)),--case $(CASE),--all)

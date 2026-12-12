@@ -66,7 +66,7 @@ case "${1:-}" in
         memory_python() {
             docker compose run --rm --no-deps -T \
                 -e OPENAI_API_KEY= \
-                -e HF_HUB_OFFLINE=1 \
+                -e "HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-1}" \
                 -e NIMBUSDESK_USER_TOKEN=test-alice \
                 -v nimbusdesk-project_model_cache:/model-cache \
                 rag python "$@"
